@@ -29,6 +29,34 @@
       "when": 1795725029765,
       "tag": "0003_plan_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795884517188,
+      "tag": "0004_program_renewal_answer",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795886289163,
+      "tag": "0005_logging_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795888429764,
+      "tag": "0006_run_log",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795889714994,
+      "tag": "0007_running_goal_reached",
+      "breakpoints": true
     }
   ]
 }

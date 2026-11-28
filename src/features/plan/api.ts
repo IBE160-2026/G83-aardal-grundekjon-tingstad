@@ -4,11 +4,15 @@
 
 import "server-only";
 
-export { dismissWelcomeHintAction } from "./actions";
+export { chooseProgramAction, dismissWelcomeHintAction } from "./actions";
 export { SessionDetailView } from "./components/session-view";
 export { WeekView } from "./components/week-view";
 export { isHintDismissed, WELCOME_HINT } from "./hints";
+export { recordFinishedSession } from "./goal";
+export { chooseRenewal } from "./renewal";
+export type { RenewalAnswer } from "./renewal";
 export { previewReplan, replanFromToday, startsNewProgram } from "./replan";
 export type { ReplanPreview, ReplanResult } from "./replan";
+export { dayName as sessionDayName, sessionName as sessionTitle } from "./view";
 export { ensureCurrentWeek, getCurrentWeek, getSession } from "./week";
 export type { CurrentWeek, SessionDetail } from "./week";

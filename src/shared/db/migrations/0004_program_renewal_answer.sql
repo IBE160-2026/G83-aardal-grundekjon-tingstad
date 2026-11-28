@@ -1,0 +1,2 @@
+ALTER TABLE "program" ADD COLUMN "renewal_answer" text;--> statement-breakpoint
+ALTER TABLE "program" ADD CONSTRAINT "program_renewal_answer_valid" CHECK ("program"."renewal_answer" IS NULL OR "program"."renewal_answer" IN ('new', 'continue'));

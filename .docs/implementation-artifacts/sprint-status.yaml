@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 20:09
-last_updated: 11-28-2026 17:45
+last_updated: 11-28-2026 20:10
 project: flexpt
 project_key: NOKEY
 tracking_system: file-system
@@ -51,14 +51,14 @@ development_status:
   2-4-onboarding: done
   2-5-a-new-week-starts: review
   2-6-edit-my-profile-and-running-goal: review
-  2-7-the-8-week-strength-program: backlog
+  2-7-the-8-week-strength-program: review
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-log-a-strength-session: backlog
-  3-2-log-a-run: backlog
-  3-3-finish-a-session: backlog
-  3-4-next-week-builds-on-my-logs: backlog
+  epic-3: in-progress
+  3-1-log-a-strength-session: review
+  3-2-log-a-run: review
+  3-3-finish-a-session: review
+  3-4-next-week-builds-on-my-logs: review
   3-5-see-previous-and-recommended-load-and-pace: backlog
   3-6-the-finished-session-popup: backlog
   3-7-training-history: backlog

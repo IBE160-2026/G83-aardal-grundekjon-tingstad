@@ -8,6 +8,7 @@ import {
   generateFirstWeek,
   changedDays,
   generateNextWeek,
+  generateRenewedWeek,
   inferSessionsPerWeek,
   replanWeek,
   startingRunDistances,
@@ -555,6 +556,162 @@ describe("replanning the rest of the week (Story 2.6)", () => {
     const fewer: WeekPlan = { ...current, sessions: current.sessions.slice(0, 2) };
     expect(changedDays(current, fewer)).toEqual([
       { date: "2026-11-28", before: current.sessions[2], after: null },
+    ]);
+  });
+});
+
+describe("a new program after 8 weeks (Story 2.7, R13)", () => {
+  const renew = (
+    profile: StrengthProfile,
+    loads: { exerciseId: string; loadKg: number }[] = [],
+  ) => {
+    const old = week(profile).sessions as StrengthSession[];
+    const previousExerciseIds = old.flatMap((s) => s.exercises.map((e) => e.exerciseId));
+    const renewed = generateRenewedWeek({
+      profile,
+      exercises,
+      previousExerciseIds,
+      loads,
+      programStart: MONDAY,
+      today: MONDAY,
+    });
+    return { old, previousExerciseIds, renewed: renewed.sessions as StrengthSession[] };
+  };
+
+  it("keeps the focus, the days and the templates", () => {
+    const { old, renewed } = renew(profileB);
+    expect(renewed.map((s) => [s.date, s.template])).toEqual(old.map((s) => [s.date, s.template]));
+  });
+
+  it("swaps every exercise whose pattern has an unused alternative where the user trains", () => {
+    for (const profile of [profileA, profileB, profileE]) {
+      const location = profile.equipment;
+      const { previousExerciseIds, renewed } = renew(profile);
+      for (const session of renewed) {
+        for (const e of session.exercises) {
+          if (previousExerciseIds.includes(e.exerciseId)) {
+            // Kept only when the pattern has no other exercise than the ones the session used.
+            const others = exercises.filter(
+              (x) =>
+                x.pattern === e.pattern &&
+                (location === "gym" || x.location === "both") &&
+                !previousExerciseIds.includes(x.id),
+            );
+            expect(others, `${e.exerciseId} kept although an alternative exists`).toEqual([]);
+          }
+        }
+      }
+    }
+  });
+
+  it("keeps an exercise when the library has no alternative for its pattern", () => {
+    // The real library has at least two home exercises per pattern, so use one with a single
+    // squat exercise at home: the squat must be kept, everything else swapped.
+    const oneSquat = exercises.find((e) => e.pattern === "squat" && e.location === "both")!;
+    const library = exercises.filter((e) => e.pattern !== "squat" || e.id === oneSquat.id);
+    const old = generateFirstWeek({
+      profile: profileE,
+      exercises: library,
+      programStart: MONDAY,
+      today: MONDAY,
+    }).sessions as StrengthSession[];
+    const previousExerciseIds = old.flatMap((s) => s.exercises.map((e) => e.exerciseId));
+    const renewed = generateRenewedWeek({
+      profile: profileE,
+      exercises: library,
+      previousExerciseIds,
+      loads: [{ exerciseId: oneSquat.id, loadKg: 12.5 }],
+      programStart: MONDAY,
+      today: MONDAY,
+    }).sessions as StrengthSession[];
+    const kept = renewed
+      .flatMap((s) => s.exercises)
+      .filter((e) => previousExerciseIds.includes(e.exerciseId));
+    expect(new Set(kept.map((e) => e.exerciseId))).toEqual(new Set([oneSquat.id]));
+    expect(kept.every((e) => e.load === 12.5)).toBe(true);
+  });
+
+  it("carries a logged load over to an exercise it keeps, and sets none for a new one", () => {
+    const { previousExerciseIds } = renew(profileE);
+    const loads = previousExerciseIds.map((exerciseId) => ({ exerciseId, loadKg: 20 }));
+    const { renewed } = renew(profileE, loads);
+    for (const e of renewed.flatMap((s) => s.exercises)) {
+      expect(e.load).toBe(previousExerciseIds.includes(e.exerciseId) ? 20 : null);
+    }
+  });
+
+  it("is deterministic and plans only from today in a mid-week start", () => {
+    expect(renew(profileB).renewed).toEqual(renew(profileB).renewed);
+    const midWeek = generateRenewedWeek({
+      profile: profileA,
+      exercises,
+      previousExerciseIds: [],
+      loads: [],
+      programStart: "2026-11-25",
+      today: "2026-11-25",
+    });
+    expect(midWeek.sessions.map((s) => s.date)).toEqual(["2026-11-26"]);
+  });
+});
+
+describe("the next week with logs (Story 3.4)", () => {
+  it("moves a logged strength exercise by R6 and keeps the rest, in both sessions of the template", () => {
+    const first = week(profileA);
+    const [tuesday] = first.sessions as StrengthSession[];
+    const squat = tuesday.exercises[0];
+    const next = generateNextWeek({
+      previous: first,
+      profile: profileA,
+      exercises,
+      weekStart: "2026-11-30",
+      fastShortRunKm: null,
+      logs: [
+        {
+          kind: "strength",
+          date: tuesday.date,
+          effort: "ok",
+          reduced: false,
+          exercises: tuesday.exercises.map((e) => ({
+            exerciseId: e.exerciseId,
+            plannedSets: e.sets,
+            sets:
+              e.exerciseId === squat.exerciseId
+                ? Array.from({ length: e.sets }, () => ({ reps: e.reps, loadKg: 20 }))
+                : [],
+          })),
+        },
+      ],
+    });
+    for (const session of next.sessions as StrengthSession[]) {
+      expect(session.exercises[0]).toMatchObject({ exerciseId: squat.exerciseId, load: 22 });
+      expect(session.exercises.slice(1).every((e) => e.load === null)).toBe(true);
+    }
+  });
+
+  it("moves a logged run by R7 and keeps the fast short run fixed", () => {
+    const first = week(profileC);
+    const runs = first.sessions as RunSession[];
+    const next = generateNextWeek({
+      previous: first,
+      profile: profileC,
+      exercises,
+      weekStart: "2026-11-30",
+      fastShortRunKm: first.fastShortRunKm,
+      logs: runs.map((r) => ({
+        kind: "run" as const,
+        date: r.date,
+        runType: r.runType,
+        effort: "ok" as const,
+        reduced: false,
+        distanceKm: r.distanceKm,
+      })),
+    });
+    // Last week 2 + 2 + 3 = 7 km: at most 7,7. The long run grows to 3,5; the easy short run is
+    // undone to stay under the weekly cap; the fast short run stays fixed.
+    expect((next.sessions as RunSession[]).map((r) => [r.runType, r.distanceKm])).toEqual([
+      ["easy_short", 2],
+      ["fast_short", 2],
+      ["long", 3.5],
     ]);
   });
 });

@@ -17,8 +17,11 @@ import {
   planWeek,
   profile,
   program,
+  runLog,
   session,
+  sessionLog,
   sessionSlot,
+  setLog,
   user,
   userHint,
   versionSession,
@@ -96,6 +99,9 @@ const USER_OWNED_TABLES = {
   session_slot: sessionSlot.userId,
   version_session: versionSession.userId,
   user_hint: userHint.userId,
+  session_log: sessionLog.userId,
+  set_log: setLog.userId,
+  run_log: runLog.userId,
 } as const;
 
 // A user with a profile and a plan for Monday 2026-11-23: profile A has two sessions (Tue, Thu).
@@ -111,6 +117,9 @@ const WITH_PLAN = {
   session_slot: 2,
   version_session: 2,
   user_hint: 1,
+  session_log: 1,
+  set_log: 1,
+  run_log: 1,
 };
 // A demo user has a profile but no plan yet; every plan table is empty.
 const DEMO_ONLY = {
@@ -121,6 +130,9 @@ const DEMO_ONLY = {
   session_slot: 0,
   version_session: 0,
   user_hint: 0,
+  session_log: 0,
+  set_log: 0,
+  run_log: 0,
 };
 const NOTHING = Object.fromEntries(Object.keys(WITH_PLAN).map((name) => [name, 0]));
 
@@ -165,6 +177,28 @@ describe.skipIf(!DATABASE_URL)("deleting the account (Story 1.5)", () => {
     // The plan tables and a closed hint: program, week, version, two slots and their sessions.
     await ensureCurrentWeek(id, PLAN_DAY);
     await getDb().insert(userHint).values({ userId: id, hintKey: "welcome" });
+    // A session log with one set on the first slot (Story 3.1).
+    const [slot] = await getDb()
+      .select()
+      .from(sessionSlot)
+      .where(eq(sessionSlot.userId, id))
+      .limit(1);
+    const [log] = await getDb()
+      .insert(sessionLog)
+      .values({ userId: id, sessionSlotId: slot.id, startedOn: "2026-11-24" })
+      .returning({ id: sessionLog.id });
+    await getDb().insert(setLog).values({
+      userId: id,
+      sessionLogId: log.id,
+      exerciseId: "x",
+      setNumber: 1,
+      loadKg: 20,
+      reps: 10,
+    });
+    // A run log on the same session log (Story 3.2); real runs have their own log.
+    await getDb()
+      .insert(runLog)
+      .values({ userId: id, sessionLogId: log.id, distanceKm: 5, durationSeconds: 1800 });
     return { id, email };
   }
 

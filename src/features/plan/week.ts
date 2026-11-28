@@ -21,8 +21,9 @@ import type {
 } from "@/shared/engine/plan-constants";
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
+import { programLogs } from "./history";
 import { getExercises } from "./library";
-import type { SessionView } from "./view";
+import { isRenewalWeek, type SessionView } from "./view";
 
 export type CurrentWeek = {
   weekStart: CalendarDate;
@@ -30,13 +31,24 @@ export type CurrentWeek = {
   programStart: CalendarDate;
   today: CalendarDate;
   focus: "strength" | "running";
-  /** True for every week after the program's first: Uke shows the new-week banner (Story 2.5). */
+  /**
+   * True for every week after the program's first: Uke shows the new-week banner (Story 2.5).
+   * False in week 9 of a strength program, where the program card takes its place (Story 2.7).
+   */
   isNewWeek: boolean;
+  /** Week 9 of a strength program without an answer: Uke shows the program card (R13). */
+  programCard: boolean;
   sessions: SessionView[];
 };
 
 export type SessionDetail = SessionView & {
-  exercises: { name: string; sets: number; reps: number; bodyweight: boolean }[];
+  exercises: {
+    exerciseId: string;
+    name: string;
+    sets: number;
+    reps: number;
+    bodyweight: boolean;
+  }[];
 };
 
 /** The profile in the engine's plain shape; the profile schema already guarantees 2–5 sessions. */
@@ -174,7 +186,7 @@ export async function ensureCurrentWeek(userId: string, now: Date): Promise<bool
           exercises: getExercises(),
           weekStart: monday,
           fastShortRunKm: current.fastShortRunKm,
-          logs: [],
+          logs: await programLogs(userId, current.id, today),
         });
     const [version] = await tx
       .insert(planVersion)
@@ -257,6 +269,7 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
       currentVersion: planWeek.currentVersion,
       programStart: program.startedOn,
       focus: program.focus,
+      renewalAnswer: program.renewalAnswer,
     })
     .from(planWeek)
     .innerJoin(program, eq(program.id, planWeek.programId))
@@ -288,7 +301,10 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
     programStart: week.programStart,
     today,
     focus: week.focus as CurrentWeek["focus"],
-    isNewWeek: week.weekStart > weekStart(week.programStart),
+    isNewWeek:
+      week.weekStart > weekStart(week.programStart) &&
+      !isRenewalWeek(week.focus, week.programStart, now),
+    programCard: isRenewalWeek(week.focus, week.programStart, now) && week.renewalAnswer === null,
     sessions: rows
       .map(({ session, slotId }) => toSessionView({ ...session, slotId }))
       .sort((a, b) => a.date.localeCompare(b.date)),
@@ -324,6 +340,7 @@ export async function getSession(userId: string, slotId: string): Promise<Sessio
 
   const library = getExercises();
   const exercises = (row.session.exercises ?? []).map((planned) => ({
+    exerciseId: planned.exerciseId,
     name: library.find((e) => e.id === planned.exerciseId)?.nameNo ?? planned.exerciseId,
     sets: planned.sets,
     reps: planned.reps,

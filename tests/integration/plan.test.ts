@@ -4,15 +4,21 @@ import { and, asc, eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import {
+  chooseRenewal,
   ensureCurrentWeek,
   getCurrentWeek,
   getSession,
   isHintDismissed,
   previewReplan,
+  recordFinishedSession,
   replanFromToday,
   WELCOME_HINT,
 } from "@/features/plan/api";
+import { finishSession } from "@/features/logging/finish";
+import { logSet } from "@/features/logging/log";
+import { saveRun } from "@/features/logging/run";
 import { dismissHint } from "@/features/plan/hints";
+import { renewalAnswerSchema } from "@/features/plan/renewal";
 import { saveProfile } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
 import {
@@ -518,5 +524,244 @@ describe.skipIf(!DATABASE_URL)("replanning after a profile change (Story 2.6)", 
 
     expect(result).toBe("stale");
     expect(await counts(id)).toMatchObject({ planVersion: 1 });
+  });
+});
+
+// Story 2.7: the week-9 question of a strength program (R13, R14, AD-7). The program starts
+// Monday 23 November 2026, so week 8 starts 11 January, week 9 on 18 January and week 10 on
+// 25 January 2027.
+describe.skipIf(!DATABASE_URL)("the 8-week strength program (Story 2.7)", () => {
+  const WEEK_8 = new Date("2027-01-12T10:00:00Z");
+  const WEEK_9_MONDAY = new Date("2027-01-18T10:00:00Z");
+  const WEEK_9_WEDNESDAY = new Date("2027-01-20T10:00:00Z");
+  const WEEK_10 = new Date("2027-01-26T10:00:00Z");
+
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  async function strengthUser(): Promise<string> {
+    const id = await newUser(PROFILE_A);
+    await getCurrentWeek(id, MONDAY);
+    return id;
+  }
+  const programs = (userId: string) =>
+    getDb()
+      .select()
+      .from(program)
+      .where(eq(program.userId, userId))
+      .orderBy(asc(program.createdAt));
+
+  it("shows the card only in week 9 of a strength program, in place of the banner", async () => {
+    const id = await strengthUser();
+    expect(await getCurrentWeek(id, WEEK_8)).toMatchObject({ programCard: false, isNewWeek: true });
+    expect(await getCurrentWeek(id, WEEK_9_MONDAY)).toMatchObject({
+      programCard: true,
+      isNewWeek: false,
+    });
+
+    const later = await strengthUser();
+    expect(await getCurrentWeek(later, WEEK_10)).toMatchObject({
+      programCard: false,
+      isNewWeek: true,
+    });
+  });
+
+  it("never shows the card for running (R14)", async () => {
+    const id = await newUser(PROFILE_C);
+    await getCurrentWeek(id, MONDAY);
+    expect(await getCurrentWeek(id, WEEK_9_MONDAY)).toMatchObject({
+      programCard: false,
+      isNewWeek: true,
+    });
+    expect(await chooseRenewal(id, "new", WEEK_9_MONDAY)).toBe(false);
+    expect(await programs(id)).toHaveLength(1);
+  });
+
+  it("«Fortsett med dette» stores continue once, keeps the week and hides the card", async () => {
+    const id = await strengthUser();
+    const before = await getCurrentWeek(id, WEEK_9_MONDAY);
+
+    expect(await chooseRenewal(id, "continue", WEEK_9_MONDAY)).toBe(true);
+    expect(await chooseRenewal(id, "new", WEEK_9_MONDAY)).toBe(false);
+
+    const after = await getCurrentWeek(id, WEEK_9_MONDAY);
+    expect(after).toMatchObject({ programCard: false, isNewWeek: false });
+    expect(after?.sessions.map((s) => s.slotId)).toEqual(before?.sessions.map((s) => s.slotId));
+    expect((await programs(id)).map((p) => [p.isCurrent, p.renewalAnswer])).toEqual([
+      [true, "continue"],
+    ]);
+  });
+
+  it("«Ja, nytt program» on Wednesday starts one new program from today with new exercises", async () => {
+    const id = await strengthUser();
+    const old = await getCurrentWeek(id, WEEK_9_WEDNESDAY);
+    const oldExercises = await getSession(id, old?.sessions.at(-1)?.slotId ?? "");
+
+    const results = await Promise.all([
+      chooseRenewal(id, "new", WEEK_9_WEDNESDAY),
+      chooseRenewal(id, "new", WEEK_9_WEDNESDAY),
+    ]);
+    expect([...results].sort()).toEqual([false, true]);
+
+    const rows = await programs(id);
+    expect(rows.map((p) => [p.isCurrent, p.renewalAnswer, p.startedOn])).toEqual([
+      [false, "new", "2026-11-23"],
+      [true, null, "2027-01-20"],
+    ]);
+    const week = await getCurrentWeek(id, WEEK_9_WEDNESDAY);
+    expect(week).toMatchObject({
+      programStart: "2027-01-20",
+      programCard: false,
+      isNewWeek: false,
+    });
+    // Profile A trains Tue and Thu: from Wednesday only Thursday is left.
+    expect(week?.sessions.map((s) => [s.date, s.nameKey])).toEqual([["2027-01-21", "full_body"]]);
+    const renewed = await getSession(id, week?.sessions[0].slotId ?? "");
+    expect(renewed?.exercises.map((e) => e.name)).not.toEqual(
+      oldExercises?.exercises.map((e) => e.name),
+    );
+  });
+
+  it("stores nothing outside week 9, and accepts only new or continue", async () => {
+    const id = await strengthUser();
+    expect(await chooseRenewal(id, "new", WEEK_8)).toBe(false);
+    expect(await chooseRenewal(id, "continue", WEEK_10)).toBe(false);
+    expect((await programs(id)).map((p) => p.renewalAnswer)).toEqual([null]);
+    expect(renewalAnswerSchema.safeParse("maybe").success).toBe(false);
+    expect(renewalAnswerSchema.safeParse("new").success).toBe(true);
+  });
+});
+
+// Story 3.3: "running goal reached" is stored once on the current running program (R14, AD-7).
+describe.skipIf(!DATABASE_URL)("the running goal (Story 3.3)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  const reachedOn = async (userId: string) =>
+    (await getDb().select().from(program).where(eq(program.userId, userId))).map(
+      (p) => p.runningGoalReachedOn,
+    );
+
+  it("is reached at the goal distance, not below, and only stored the first time", async () => {
+    // Profile C's goal is 10 km.
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    const slotId = week!.sessions[0].slotId;
+
+    expect(
+      await recordFinishedSession(
+        id,
+        { slotId, distanceKm: 9.9, status: "completed" },
+        "2026-11-23",
+      ),
+    ).toBe(false);
+    expect(await reachedOn(id)).toEqual([null]);
+    expect(
+      await recordFinishedSession(
+        id,
+        { slotId, distanceKm: 10, status: "completed" },
+        "2026-11-23",
+      ),
+    ).toBe(true);
+    expect(
+      await recordFinishedSession(
+        id,
+        { slotId, distanceKm: 12, status: "completed" },
+        "2026-11-25",
+      ),
+    ).toBe(false);
+    expect(await reachedOn(id)).toEqual(["2026-11-23"]);
+  });
+
+  it("does nothing for a strength user or another user's slot", async () => {
+    const lifter = await newUser(PROFILE_A);
+    const week = await getCurrentWeek(lifter, MONDAY);
+    const slotId = week!.sessions[0].slotId;
+    expect(
+      await recordFinishedSession(
+        lifter,
+        { slotId, distanceKm: 50, status: "completed" },
+        "2026-11-24",
+      ),
+    ).toBe(false);
+    const runner = await newUser(PROFILE_C);
+    await getCurrentWeek(runner, MONDAY);
+    expect(
+      await recordFinishedSession(
+        runner,
+        { slotId, distanceKm: 50, status: "completed" },
+        "2026-11-24",
+      ),
+    ).toBe(false);
+    expect(await reachedOn(runner)).toEqual([null]);
+  });
+});
+
+// Story 3.4: the next week is stored with the values that progression gives from the logs (FR14).
+describe.skipIf(!DATABASE_URL)("the next week builds on the logs (Story 3.4)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  it("stores a heavier load for a strength exercise logged completed on Passe", async () => {
+    // Profile A from Monday: sessions on Tuesday and Thursday.
+    const id = await newUser(PROFILE_A);
+    const week = await getCurrentWeek(id, MONDAY);
+    const tuesday = week!.sessions[0];
+    const at = new Date(`${tuesday.date}T10:00:00Z`);
+    const detail = await getSession(id, tuesday.slotId);
+    const squat = detail!.exercises[0];
+    for (let setNumber = 1; setNumber <= squat.sets; setNumber++) {
+      await logSet(
+        id,
+        {
+          slotId: tuesday.slotId,
+          exerciseId: squat.exerciseId,
+          setNumber,
+          load: 20,
+          reps: squat.reps,
+        },
+        at,
+      );
+    }
+    expect((await finishSession(id, { slotId: tuesday.slotId, effort: "ok" }, at)).ok).toBe(true);
+
+    const next = await getCurrentWeek(id, new Date("2026-11-30T10:00:00Z"));
+    const nextTuesday = await getSession(id, next!.sessions[0].slotId);
+    const progressed = nextTuesday!.exercises.find((e) => e.exerciseId === squat.exerciseId);
+    expect(progressed).toBeDefined();
+    const [row] = await getDb()
+      .select({ exercises: versionSession.exercises })
+      .from(versionSession)
+      .where(eq(versionSession.sessionSlotId, next!.sessions[0].slotId));
+    const stored = row.exercises?.find((e) => e.exerciseId === squat.exerciseId);
+    expect(stored?.load).toBe(22);
+  });
+
+  it("stores a longer long run after a completed week of runs", async () => {
+    // Profile C from Monday: easy short Monday, fast short Wednesday, long run Saturday.
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    for (const session of week!.sessions) {
+      const at = new Date(`${session.date}T10:00:00Z`);
+      const km = String(session.distanceKm).replace(".", ",");
+      await saveRun(id, { slotId: session.slotId, distance: km, duration: "20:00" }, at);
+      await finishSession(id, { slotId: session.slotId, effort: "ok" }, at);
+    }
+
+    const next = await getCurrentWeek(id, new Date("2026-11-30T10:00:00Z"));
+    expect(next?.sessions.map((s) => [s.nameKey, s.distanceKm])).toEqual([
+      ["easy_short", 2],
+      ["fast_short", 2],
+      ["long", 3.5],
+    ]);
   });
 });

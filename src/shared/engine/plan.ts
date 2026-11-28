@@ -4,6 +4,7 @@
 import { addDays, isoWeekday, weekStart, type CalendarDate } from "../lib/dates";
 
 import type { Exercise, MovementPattern } from "./exercise";
+import { progressExercise, progressRuns, type SessionLogData } from "./progression";
 import {
   BASE_SLOTS,
   DAY_PATTERNS,
@@ -53,8 +54,11 @@ export type PlannedExercise = {
   sets: number;
   reps: number;
   bodyweight: boolean;
-  /** No load is set before the user has logged the exercise (R6). */
-  load: null;
+  /**
+   * The load in kg. No load is set before the user has logged the exercise (R6); a new program
+   * carries a logged load over for an exercise it keeps (R13).
+   */
+  load: number | null;
 };
 
 export type StrengthSession = {
@@ -142,15 +146,16 @@ export type NextWeekInput = {
   weekStart: CalendarDate;
   /** Running only: the fast short run's fixed distance stored on the program (R7). */
   fastShortRunKm: number | null;
-  /** Logs since the previous week. Always empty until Story 3.4 gives logs a type and progression. */
-  logs: readonly never[];
+  /** The program's finished logs in date order (Story 3.4): progression follows them. */
+  logs: readonly SessionLogData[];
 };
 
 /**
  * Generates a later week of a program (FR4): every R9 day of the profile's pattern. Each session
  * copies the content of the previous week's session of the same template or run type, matched by
  * occurrence (the second `upper` copies the second `upper`). A template or run type the previous
- * week did not have gets the starting values. Without logs nothing progresses (R6, R7: keep).
+ * week did not have gets the starting values. The logs then move loads, reps and distances by R6,
+ * R7 and R12 (Story 3.4); without logs nothing changes.
  */
 export function generateNextWeek(input: NextWeekInput): WeekPlan {
   const { previous, profile, exercises, fastShortRunKm } = input;
@@ -171,21 +176,81 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
           (e) => e.id === planned.exerciseId,
         ),
       );
-      return match && allowed
-        ? { ...session, exercises: match.exercises.map((e) => ({ ...e, load: null })) }
-        : session;
+      const base = match && allowed ? match.exercises : session.exercises;
+      // R6 and R12 from the logs; without logs the values are the previous week's (Story 3.4).
+      const progressed = base.map((e) => {
+        const next = progressExercise(
+          { exerciseId: e.exerciseId, load: e.load, reps: e.reps, bodyweight: e.bodyweight },
+          input.logs,
+          start,
+        );
+        return { ...e, load: next.load, reps: next.reps };
+      });
+      return { ...session, exercises: progressed };
     });
     return { weekStart: start, sessions, fastShortRunKm: null };
   }
 
   const fixedFastKm = fastShortRunKm ?? startingRunDistances(profile).fastShortKm;
   const earlierRuns = previous.sessions.filter((s): s is RunSession => s.kind === "run");
-  const sessions = runSessions(profile, dates).map((run) => {
+  const copied = runSessions(profile, dates).map((run) => {
     if (run.runType === "fast_short") return { ...run, distanceKm: fixedFastKm };
     const match = earlierRuns.find((r) => r.runType === run.runType);
     return match ? { ...run, distanceKm: match.distanceKm } : run;
   });
+  // R7 and R12 from the logs, per run type (Story 3.4).
+  const progressed = progressRuns(
+    copied.map((run) => ({ runType: run.runType, distanceKm: run.distanceKm })),
+    input.logs,
+    start,
+    profile.longestRunKm,
+  );
+  const sessions = copied.map((run, index) => ({
+    ...run,
+    distanceKm: progressed[index].distanceKm,
+  }));
   return { weekStart: start, sessions, fastShortRunKm: fixedFastKm };
+}
+
+/** A logged load as plain data; Epic 3 derives these from the session logs. */
+export type ExerciseLoad = { exerciseId: string; loadKg: number };
+
+export type RenewedWeekInput = {
+  profile: StrengthProfile;
+  exercises: readonly Exercise[];
+  /** The exercises of the old program's latest week. */
+  previousExerciseIds: readonly string[];
+  /** The latest logged load per exercise; always empty until Epic 3. */
+  loads: readonly ExerciseLoad[];
+  /** The new program's start, today in Europe/Oslo. */
+  programStart: CalendarDate;
+  today: CalendarDate;
+};
+
+/**
+ * The first week of a new strength program after 8 weeks (R13): the same focus and session count,
+ * a new exercise in each slot where the library has one the old program did not use, and the old
+ * exercise where it has none. A kept exercise brings its logged load along.
+ */
+export function generateRenewedWeek(input: RenewedWeekInput): WeekPlan {
+  const { profile, exercises, programStart, today } = input;
+  const start = weekStart(programStart);
+  if (weekStart(today) !== start) {
+    throw new RangeError("today must be in the week of the program start");
+  }
+  const from = today > programStart ? today : programStart;
+  const dates = DAY_PATTERNS[profile.sessionsPerWeek].map((weekday) => addDays(start, weekday - 1));
+  const avoid = new Set(input.previousExerciseIds);
+  const loads = new Map(input.loads.map((l) => [l.exerciseId, l.loadKg]));
+  const sessions = strengthSessions(profile, exercises, dates, avoid).map((session) => ({
+    ...session,
+    exercises: session.exercises.map((e) => ({ ...e, load: loads.get(e.exerciseId) ?? null })),
+  }));
+  return {
+    weekStart: start,
+    sessions: sessions.filter((session) => session.date >= from),
+    fastShortRunKm: null,
+  };
 }
 
 export type ReplanInput = {
@@ -324,6 +389,7 @@ function strengthSessions(
   profile: StrengthProfile,
   library: readonly Exercise[],
   dates: readonly CalendarDate[],
+  avoid: ReadonlySet<string> = new Set(),
 ): StrengthSession[] {
   const templates = STRENGTH_TEMPLATES[profile.sessionsPerWeek];
   let upperSessions = 0;
@@ -336,7 +402,7 @@ function strengthSessions(
       date: dates[index],
       weekday: weekdayOf(dates[index]),
       template,
-      exercises: fillSlots(profile, library, template, arm),
+      exercises: fillSlots(profile, library, template, arm, avoid),
     };
   });
 }
@@ -374,6 +440,7 @@ function fillSlots(
   library: readonly Exercise[],
   template: StrengthTemplate,
   arm: MovementPattern,
+  avoid: ReadonlySet<string>,
 ): PlannedExercise[] {
   const volume = STARTING_VOLUME[profile.experience];
   const focusParts = MAIN_FOCUS_BODY_PARTS[profile.mainFocus];
@@ -384,9 +451,11 @@ function fillSlots(
     const patterns = [slot, PATTERN_FALLBACK[slot]].filter((p): p is MovementPattern => !!p);
     let exercise: Exercise | undefined;
     for (const pattern of patterns) {
-      exercise = candidates(library, pattern, profile.equipment).find(
+      const options = candidates(library, pattern, profile.equipment).filter(
         (e) => !chosen.some((c) => c.exerciseId === e.id),
       );
+      // A new program prefers an exercise the old one did not use, and keeps it if there is none.
+      exercise = options.find((e) => !avoid.has(e.id)) ?? options[0];
       if (exercise) break;
     }
     if (!exercise) continue;

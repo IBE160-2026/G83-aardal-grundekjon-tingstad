@@ -244,7 +244,7 @@ function slotOrder(
 }
 
 /** A new program from today replaces the current one, with its first week (AD-7, AD-13, R13). */
-async function startProgram(
+export async function startProgram(
   tx: Tx,
   userId: string,
   oldProgramId: string,

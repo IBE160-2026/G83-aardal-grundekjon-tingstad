@@ -1,0 +1,1 @@
+ALTER TABLE "program" ADD COLUMN "running_goal_reached_on" date;

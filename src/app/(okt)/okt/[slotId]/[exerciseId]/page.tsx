@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+
+import { ExerciseLogger, getLoggingSession } from "@/features/logging/api";
+import { requireUserId } from "@/shared/auth/session";
+import { toOsloDate } from "@/shared/lib/dates";
+
+export const metadata: Metadata = { title: "Øvelse – Flex PT" };
+
+export default async function ExercisePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slotId: string; exerciseId: string }>;
+  searchParams: Promise<{ logget?: string }>;
+}) {
+  const userId = await requireUserId();
+  const { slotId, exerciseId } = await params;
+  const { logget } = await searchParams;
+  const now = new Date();
+  const session = await getLoggingSession(userId, slotId, now);
+  if (!session) notFound();
+  if (session.session.date !== toOsloDate(now)) redirect(`/uke/${slotId}`);
+  const exercise = session.exercises.find((e) => e.exerciseId === exerciseId);
+  if (!exercise) notFound();
+
+  // Later sets start at the previous set's values; the first set has no load (decision 2026-11-28).
+  const previous = exercise.logged.at(-1);
+  const initialLoad =
+    previous && previous.loadKg !== null ? String(previous.loadKg).replace(".", ",") : "";
+  const initialReps = String(previous?.reps ?? exercise.reps);
+  const announced = /^\d{1,2}$/.test(logget ?? "") ? `Sett ${logget} logget. Neste!` : null;
+
+  return (
+    <ExerciseLogger
+      key={exerciseId}
+      slotId={slotId}
+      exercise={exercise}
+      active={session.active}
+      firstTime={session.firstTime.includes(exerciseId)}
+      initialLoad={initialLoad}
+      initialReps={initialReps}
+      announced={announced}
+    />
+  );
+}

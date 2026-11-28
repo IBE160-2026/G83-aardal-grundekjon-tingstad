@@ -116,13 +116,12 @@ test("a session opens from Uke: a strength session lists exercises with sets and
   page,
 }) => {
   const expected = expectedWeek("A");
-  test.skip(expected.sessions.length === 0, "No session is left this week for profile A");
+  // Today's strength session opens logging (Story 3.1), so open a later one from the plan.
+  const later = expected.sessions.filter((s) => s.date !== toOsloDate(new Date()));
+  test.skip(later.length === 0, "No session after today is left this week for profile A");
   await startDemo(page, "A");
 
-  await page
-    .getByRole("link", { name: /Fullkropp/ })
-    .first()
-    .click();
+  await page.locator('a[href^="/uke/"]').filter({ hasText: "Fullkropp" }).first().click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Fullkropp" })).toBeVisible();
   await expect(page.locator("main ol > li")).toHaveCount(4);
@@ -135,13 +134,16 @@ test("a session opens from Uke: a strength session lists exercises with sets and
 
 test("a run shows its type and its distance in km with one decimal", async ({ page }) => {
   const expected = expectedWeek("C");
-  test.skip(expected.sessions.length === 0, "No session is left this week for profile C");
+  // Today's run opens Løpelogg (Story 3.2), so open a later run from the plan.
+  const later = expected.sessions.filter((s) => s.date !== toOsloDate(new Date()));
+  test.skip(later.length === 0, "No run after today is left this week for profile C");
   await startDemo(page, "C");
-  const first = expected.sessions[0];
+  const first = later[0];
   if (first.kind !== "run") throw new Error("profile C plans runs");
 
   await page
-    .getByRole("link", { name: new RegExp(SESSION_NAMES[first.runType]) })
+    .locator('a[href^="/uke/"]')
+    .filter({ hasText: SESSION_NAMES[first.runType] })
     .first()
     .click();
 
@@ -157,6 +159,8 @@ test("a run shows its type and its distance in km with one decimal", async ({ pa
 test("the new-week banner is not shown in the program's first week", async ({ page }) => {
   await startDemo(page, "A");
   await expect(page.getByRole("note", { name: "Ny uke" })).toHaveCount(0);
+  // Story 2.7: the program card belongs to week 9 of a strength program, never week 1.
+  await expect(page.getByRole("note", { name: "Nytt program" })).toHaveCount(0);
 });
 
 test("the welcome hint shows once, closes with a ✕ of at least 44 px and stays closed", async ({
