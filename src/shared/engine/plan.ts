@@ -133,6 +133,55 @@ export function generateFirstWeek(input: FirstWeekInput): WeekPlan {
   };
 }
 
+export type NextWeekInput = {
+  /** The latest stored week of the program before `weekStart`, at its current version. */
+  previous: WeekPlan;
+  profile: EngineProfile;
+  exercises: readonly Exercise[];
+  /** The Monday of the week to build. */
+  weekStart: CalendarDate;
+  /** Running only: the fast short run's fixed distance stored on the program (R7). */
+  fastShortRunKm: number | null;
+  /** Logs since the previous week. Always empty until Story 3.4 gives logs a type and progression. */
+  logs: readonly never[];
+};
+
+/**
+ * Generates a later week of a program (FR4): every R9 day of the profile's pattern. Each session
+ * copies the content of the previous week's session of the same template or run type, matched by
+ * occurrence (the second `upper` copies the second `upper`). A template or run type the previous
+ * week did not have gets the starting values. Without logs nothing progresses (R6, R7: keep).
+ */
+export function generateNextWeek(input: NextWeekInput): WeekPlan {
+  const { previous, profile, exercises, fastShortRunKm } = input;
+  const start = weekStart(input.weekStart);
+  const dates = DAY_PATTERNS[profile.sessionsPerWeek].map((weekday) => addDays(start, weekday - 1));
+
+  if (profile.focus === "strength") {
+    const fresh = strengthSessions(profile, exercises, dates);
+    const earlier = previous.sessions.filter((s): s is StrengthSession => s.kind === "strength");
+    const seen = new Map<StrengthTemplate, number>();
+    const sessions = fresh.map((session) => {
+      const occurrence = seen.get(session.template) ?? 0;
+      seen.set(session.template, occurrence + 1);
+      const match = earlier.filter((s) => s.template === session.template)[occurrence];
+      return match
+        ? { ...session, exercises: match.exercises.map((e) => ({ ...e, load: null })) }
+        : session;
+    });
+    return { weekStart: start, sessions, fastShortRunKm: null };
+  }
+
+  const fixedFastKm = fastShortRunKm ?? startingRunDistances(profile).fastShortKm;
+  const earlierRuns = previous.sessions.filter((s): s is RunSession => s.kind === "run");
+  const sessions = runSessions(profile, dates).map((run) => {
+    if (run.runType === "fast_short") return { ...run, distanceKm: fixedFastKm };
+    const match = earlierRuns.find((r) => r.runType === run.runType);
+    return match ? { ...run, distanceKm: match.distanceKm } : run;
+  });
+  return { weekStart: start, sessions, fastShortRunKm: fixedFastKm };
+}
+
 function weekdayOf(date: CalendarDate): Weekday {
   return isoWeekday(date) as Weekday;
 }
