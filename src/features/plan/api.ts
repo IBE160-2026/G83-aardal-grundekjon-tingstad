@@ -12,5 +12,6 @@ export { chooseRenewal } from "./renewal";
 export type { RenewalAnswer } from "./renewal";
 export { previewReplan, replanFromToday, startsNewProgram } from "./replan";
 export type { ReplanPreview, ReplanResult } from "./replan";
+export { dayName as sessionDayName, sessionName as sessionTitle } from "./view";
 export { ensureCurrentWeek, getCurrentWeek, getSession } from "./week";
 export type { CurrentWeek, SessionDetail } from "./week";

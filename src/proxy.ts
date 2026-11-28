@@ -15,6 +15,7 @@ export const config = {
   matcher: [
     "/onboarding/:path*",
     "/uke/:path*",
+    "/okt/:path*",
     "/coach/:path*",
     "/historikk/:path*",
     "/profil/:path*",

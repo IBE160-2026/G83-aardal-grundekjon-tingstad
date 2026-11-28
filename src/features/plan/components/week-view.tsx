@@ -32,7 +32,15 @@ function sessionMeta(day: Extract<DayView, { type: "session" }>): string | null 
     : null;
 }
 
-function DayRow({ day, focus }: { day: DayView; focus: CurrentWeek["focus"] }) {
+function DayRow({
+  day,
+  focus,
+  activeSlotId,
+}: {
+  day: DayView;
+  focus: CurrentWeek["focus"];
+  activeSlotId: string | null;
+}) {
   const base = "flex flex-col gap-1 rounded-md bg-surface text-text";
   const name = dayName(day.date);
   if (day.type === "rest") {
@@ -50,10 +58,13 @@ function DayRow({ day, focus }: { day: DayView; focus: CurrentWeek["focus"] }) {
     );
   }
   const meta = sessionMeta(day);
+  // Today's strength session opens logging (Story 3.1); everything else the plan's session page.
+  const logs = day.today && day.session.kind === "strength";
+  const resume = logs && activeSlotId === day.session.slotId;
   return (
     <li>
       <Link
-        href={`/uke/${day.session.slotId}`}
+        href={logs ? `/okt/${day.session.slotId}` : `/uke/${day.session.slotId}`}
         className={`${base} min-h-tap-min border ${day.today ? "border-2 border-primary p-5" : "border-border p-4"} focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary`}
       >
         <span className="text-label">
@@ -64,12 +75,22 @@ function DayRow({ day, focus }: { day: DayView; focus: CurrentWeek["focus"] }) {
           {sessionName(day.session.nameKey)}
         </span>
         {meta ? <span className="text-meta text-text-muted">{meta}</span> : null}
+        {resume ? <span className="text-label text-primary">Fortsett økta</span> : null}
       </Link>
     </li>
   );
 }
 
-export function WeekView({ week, showWelcome }: { week: CurrentWeek; showWelcome: boolean }) {
+export function WeekView({
+  week,
+  showWelcome,
+  activeSlotId = null,
+}: {
+  week: CurrentWeek;
+  showWelcome: boolean;
+  /** Today's session the user has started but not finished: «Fortsett økta» (Story 3.1). */
+  activeSlotId?: string | null;
+}) {
   const days = buildDays(week.weekStart, week.programStart, week.today, week.sessions);
   const todayHasSession = days.some((d) => d.today && d.type === "session");
   const next = todayHasSession ? null : nextSession(week.sessions, week.today);
@@ -96,7 +117,7 @@ export function WeekView({ week, showWelcome }: { week: CurrentWeek; showWelcome
       {next ? <p className="text-body text-text">{nextSessionText(next)}</p> : null}
       <ul className="flex flex-col gap-gap-card">
         {days.map((day) => (
-          <DayRow key={day.date} day={day} focus={week.focus} />
+          <DayRow key={day.date} day={day} focus={week.focus} activeSlotId={activeSlotId} />
         ))}
       </ul>
     </>
