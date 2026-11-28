@@ -19,5 +19,6 @@
 - [x] 2026-11-28 [story-3-4-progresjon](989-2026-11-28-19-39-09-story-3-4-progresjon.md) — Database-testene for story 3.4 må gå grønt i CI før merge (løst 2026-11-28)
 - [x] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Story 3.5 (del 2): demo seed med egen spec og PR, før 3.6 (løst 2026-11-28)
 - [ ] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Sjekk det feilende Vercel-prosjektet aardal-grundekjon-tingstad (g83-prosjektet er grønt)
-- [ ] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Database- og E2E-testene for PR #52 må gå grønt i CI
-- [ ] 2026-11-28 [story-3-5-del2-demo-seed](987-2026-11-28-23-32-46-story-3-5-del2-demo-seed.md) — Database- og E2E-testene for PR #53 må gå grønt i CI før merge
+- [x] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Database- og E2E-testene for PR #52 må gå grønt i CI (løst 2026-11-29)
+- [x] 2026-11-28 [story-3-5-del2-demo-seed](987-2026-11-28-23-32-46-story-3-5-del2-demo-seed.md) — Database- og E2E-testene for PR #53 må gå grønt i CI før merge (løst 2026-11-29)
+- [ ] 2026-11-28 [story-3-6-popup](986-2026-11-28-23-45-17-story-3-6-popup.md) — Database- og E2E-testene for PR #54 må gå grønt i CI før merge

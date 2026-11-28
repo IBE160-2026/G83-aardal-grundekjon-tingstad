@@ -8,6 +8,8 @@ export { chooseProgramAction, dismissWelcomeHintAction } from "./actions";
 export { SessionDetailView } from "./components/session-view";
 export { WeekView } from "./components/week-view";
 export { isHintDismissed, WELCOME_HINT } from "./hints";
+export { describeSlots } from "./describe";
+export type { SlotDescription } from "./describe";
 export { recordFinishedSession } from "./goal";
 export { isRunningGoalReached, previousPace, previousRun } from "./history";
 export { chooseRenewal } from "./renewal";
