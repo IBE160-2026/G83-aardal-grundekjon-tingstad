@@ -21,6 +21,7 @@ import type {
 } from "@/shared/engine/plan-constants";
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
+import { programLogs } from "./history";
 import { getExercises } from "./library";
 import { isRenewalWeek, type SessionView } from "./view";
 
@@ -185,7 +186,7 @@ export async function ensureCurrentWeek(userId: string, now: Date): Promise<bool
           exercises: getExercises(),
           weekStart: monday,
           fastShortRunKm: current.fastShortRunKm,
-          logs: [],
+          logs: await programLogs(userId, current.id, today),
         });
     const [version] = await tx
       .insert(planVersion)

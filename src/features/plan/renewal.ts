@@ -7,8 +7,10 @@ import { getProfile } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
 import { planVersion, planWeek, program, versionSession } from "@/shared/db/schema";
 import { generateRenewedWeek } from "@/shared/engine/plan";
+import { latestLoads } from "@/shared/engine/progression";
 import { type CalendarDate, toOsloDate, weekStart } from "@/shared/lib/dates";
 
+import { programLogs } from "./history";
 import { getExercises } from "./library";
 import { startProgram } from "./replan";
 import { isRenewalWeek } from "./view";
@@ -95,8 +97,8 @@ export async function chooseRenewal(
       profile: engineProfile,
       exercises: getExercises(),
       previousExerciseIds: await currentExerciseIds(tx, userId, current.id, today),
-      // Logged loads come with Epic 3; until then there are none to carry over.
-      loads: [],
+      // The latest logged load per exercise carries over to a kept exercise (R13, Story 3.4).
+      loads: latestLoads(await programLogs(userId, current.id, today)),
       programStart: today,
       today,
     });

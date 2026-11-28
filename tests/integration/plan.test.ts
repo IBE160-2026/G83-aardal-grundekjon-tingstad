@@ -14,6 +14,9 @@ import {
   replanFromToday,
   WELCOME_HINT,
 } from "@/features/plan/api";
+import { finishSession } from "@/features/logging/finish";
+import { logSet } from "@/features/logging/log";
+import { saveRun } from "@/features/logging/run";
 import { dismissHint } from "@/features/plan/hints";
 import { renewalAnswerSchema } from "@/features/plan/renewal";
 import { saveProfile } from "@/features/profile/api";
@@ -697,5 +700,68 @@ describe.skipIf(!DATABASE_URL)("the running goal (Story 3.3)", () => {
       ),
     ).toBe(false);
     expect(await reachedOn(runner)).toEqual([null]);
+  });
+});
+
+// Story 3.4: the next week is stored with the values that progression gives from the logs (FR14).
+describe.skipIf(!DATABASE_URL)("the next week builds on the logs (Story 3.4)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  it("stores a heavier load for a strength exercise logged completed on Passe", async () => {
+    // Profile A from Monday: sessions on Tuesday and Thursday.
+    const id = await newUser(PROFILE_A);
+    const week = await getCurrentWeek(id, MONDAY);
+    const tuesday = week!.sessions[0];
+    const at = new Date(`${tuesday.date}T10:00:00Z`);
+    const detail = await getSession(id, tuesday.slotId);
+    const squat = detail!.exercises[0];
+    for (let setNumber = 1; setNumber <= squat.sets; setNumber++) {
+      await logSet(
+        id,
+        {
+          slotId: tuesday.slotId,
+          exerciseId: squat.exerciseId,
+          setNumber,
+          load: 20,
+          reps: squat.reps,
+        },
+        at,
+      );
+    }
+    expect((await finishSession(id, { slotId: tuesday.slotId, effort: "ok" }, at)).ok).toBe(true);
+
+    const next = await getCurrentWeek(id, new Date("2026-11-30T10:00:00Z"));
+    const nextTuesday = await getSession(id, next!.sessions[0].slotId);
+    const progressed = nextTuesday!.exercises.find((e) => e.exerciseId === squat.exerciseId);
+    expect(progressed).toBeDefined();
+    const [row] = await getDb()
+      .select({ exercises: versionSession.exercises })
+      .from(versionSession)
+      .where(eq(versionSession.sessionSlotId, next!.sessions[0].slotId));
+    const stored = row.exercises?.find((e) => e.exerciseId === squat.exerciseId);
+    expect(stored?.load).toBe(22);
+  });
+
+  it("stores a longer long run after a completed week of runs", async () => {
+    // Profile C from Monday: easy short Monday, fast short Wednesday, long run Saturday.
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    for (const session of week!.sessions) {
+      const at = new Date(`${session.date}T10:00:00Z`);
+      const km = String(session.distanceKm).replace(".", ",");
+      await saveRun(id, { slotId: session.slotId, distance: km, duration: "20:00" }, at);
+      await finishSession(id, { slotId: session.slotId, effort: "ok" }, at);
+    }
+
+    const next = await getCurrentWeek(id, new Date("2026-11-30T10:00:00Z"));
+    expect(next?.sessions.map((s) => [s.nameKey, s.distanceKm])).toEqual([
+      ["easy_short", 2],
+      ["fast_short", 2],
+      ["long", 3.5],
+    ]);
   });
 });

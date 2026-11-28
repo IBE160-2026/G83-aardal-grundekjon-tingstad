@@ -9,6 +9,8 @@ export { FinishForm } from "./components/finish-form";
 export { RunLogger } from "./components/run-logger";
 export { SessionOverview } from "./components/session-overview";
 export { getFinishContext, getFinishedSlotIds } from "./finish";
+export { getFinishedLogs } from "./history";
+export type { FinishedLog } from "./history";
 export { getActiveSlotId, getLoggingSession } from "./log";
 export type { LoggingSession } from "./log";
 export { getRunSession } from "./run";
