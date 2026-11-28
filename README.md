@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding og ny uke er på plass (Story 1.1–1.6, 2.1–2.5). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke og redigering av profilen er på plass (Story 1.1–1.6, 2.1–2.6). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -49,7 +49,7 @@ Hvert valg lager en ny demobruker bare for deg (logget inn gjennom Better Auth, 
 
 ### Onboarding
 
-En ny bruker uten profil sendes fra alle appens sider til `/onboarding` (Story 2.4): ett spørsmål per skjerm, «Steg N av M» (5 for styrke, 4 for løping), og tilbake beholder svarene. Den siste knappen lagrer profilen og lager programmet og første uke, og du lander på Uke. Har du alt en profil, går du rett til Uke. Svarene rettes senere i Profil (Story 2.6).
+En ny bruker uten profil sendes fra alle appens sider til `/onboarding` (Story 2.4): ett spørsmål per skjerm, «Steg N av M» (5 for styrke, 4 for løping), og tilbake beholder svarene. Den siste knappen lagrer profilen og lager programmet og første uke, og du lander på Uke. Har du alt en profil, går du rett til Uke. Under **Profil** ser du svarene dine, og **Rediger profil** lar deg endre dem med de samme valgene (Story 2.6). Før endringen lagres, viser en dialog hvilke dager i planen som endres. Ny fokus eller nytt løpemål gir et nytt program fra i dag. Andre endringer lager planen for resten av uka på nytt, mens dager som har gått står som før. Et nytt antall økter gjelder fra neste uke.
 
 ### Ukeplanen
 
