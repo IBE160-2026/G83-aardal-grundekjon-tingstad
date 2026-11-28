@@ -13,6 +13,7 @@ import {
   type RunLogData,
   type SessionLogData,
   type StrengthLogData,
+  type StrengthValue,
 } from "@/shared/engine/progression";
 
 // Story 3.4: one test per row of the progression table (PRD Appendix A), for strength and for
@@ -60,7 +61,12 @@ function run(
   };
 }
 
-const squat = { exerciseId: "squat", load: 20, reps: 10, bodyweight: false };
+const squat: StrengthValue & { exerciseId: string } = {
+  exerciseId: "squat",
+  load: 20,
+  reps: 10,
+  bodyweight: false,
+};
 const nextSquat = (logs: SessionLogData[], planned = squat) =>
   progressExercise(planned, logs, NEXT_WEEK);
 /** A fast short run last week: it adds to the weekly total (R7) but never progresses itself. */
