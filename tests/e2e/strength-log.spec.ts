@@ -26,6 +26,12 @@ async function openTodaysSession(page: Page) {
   await expect(page).toHaveURL(/\/okt\/[0-9a-f-]+$/);
 }
 
+/** Opens the first exercise and waits for its card, so the fields exist before they are read. */
+async function openFirstExercise(page: Page) {
+  await page.locator('main ul a[href^="/okt/"]').first().click();
+  await expect(page.getByRole("button", { name: "Logg sett" })).toBeVisible();
+}
+
 const loadField = (page: Page) => page.getByRole("textbox", { name: "Vekt (kg)" });
 const repsField = (page: Page) => page.getByRole("textbox", { name: "Reps" });
 
@@ -75,7 +81,7 @@ test.describe("logging a strength session (Story 3.1)", () => {
     page,
   }) => {
     await openTodaysSession(page);
-    await page.locator('main ul a[href^="/okt/"]').first().click();
+    await openFirstExercise(page);
 
     await repsField(page).fill("-1");
     await page.getByRole("button", { name: "Logg sett" }).click();
@@ -93,7 +99,7 @@ test.describe("logging a strength session (Story 3.1)", () => {
 
   test("restores the next set after a reload", async ({ page }) => {
     await openTodaysSession(page);
-    await page.locator('main ul a[href^="/okt/"]').first().click();
+    await openFirstExercise(page);
     if ((await loadField(page).count()) > 0) await loadField(page).fill("20");
     await page.getByRole("button", { name: "Logg sett" }).click();
     await expect(page.getByText(/^Sett 2 av/)).toBeVisible();
@@ -109,7 +115,7 @@ test.describe("logging a strength session (Story 3.1)", () => {
   }) => {
     await page.setViewportSize({ width: 320, height: 700 });
     await openTodaysSession(page);
-    await page.locator('main ul a[href^="/okt/"]').first().click();
+    await openFirstExercise(page);
     await page.addStyleTag({ content: "html { font-size: 200%; }" });
 
     const minus = page.getByRole("button", { name: "Reduser reps med 1" });
@@ -144,7 +150,7 @@ test.describe("logging a strength session (Story 3.1)", () => {
         new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       await openTodaysSession(page);
       expect((await scan()).violations, `overview ${theme}`).toEqual([]);
-      await page.locator('main ul a[href^="/okt/"]').first().click();
+      await openFirstExercise(page);
       await expect(page.getByRole("button", { name: "Logg sett" })).toBeVisible();
       expect((await scan()).violations, `card ${theme}`).toEqual([]);
     });

@@ -183,16 +183,14 @@ describe.skipIf(!DATABASE_URL)("deleting the account (Story 1.5)", () => {
       .insert(sessionLog)
       .values({ userId: id, sessionSlotId: slot.id, startedOn: "2026-11-24" })
       .returning({ id: sessionLog.id });
-    await getDb()
-      .insert(setLog)
-      .values({
-        userId: id,
-        sessionLogId: log.id,
-        exerciseId: "x",
-        setNumber: 1,
-        loadKg: 20,
-        reps: 10,
-      });
+    await getDb().insert(setLog).values({
+      userId: id,
+      sessionLogId: log.id,
+      exerciseId: "x",
+      setNumber: 1,
+      loadKg: 20,
+      reps: 10,
+    });
     return { id, email };
   }
 
