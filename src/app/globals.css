@@ -156,3 +156,16 @@
     outline-offset: 2px;
   }
 }
+
+/* Story 3.8: confetti behind the finished-session popup. It plays once and is never rendered with
+   reduced motion (the component hides it with motion-reduce:hidden). */
+@keyframes confetti-fall {
+  from {
+    transform: translateY(-2rem) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(24rem) rotate(540deg);
+    opacity: 0;
+  }
+}
