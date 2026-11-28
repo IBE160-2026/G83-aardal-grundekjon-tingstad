@@ -22,5 +22,6 @@
 - [x] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Database- og E2E-testene for PR #52 må gå grønt i CI (løst 2026-11-29)
 - [x] 2026-11-28 [story-3-5-del2-demo-seed](987-2026-11-28-23-32-46-story-3-5-del2-demo-seed.md) — Database- og E2E-testene for PR #53 må gå grønt i CI før merge (løst 2026-11-29)
 - [x] 2026-11-28 [story-3-6-popup](986-2026-11-28-23-45-17-story-3-6-popup.md) — Database- og E2E-testene for PR #54 må gå grønt i CI før merge (løst 2026-11-29)
-- [ ] 2026-11-28 [story-3-7-historikk](985-2026-11-28-23-53-22-story-3-7-historikk.md) — Database- og E2E-testene for PR #55 må gå grønt i CI før merge
+- [x] 2026-11-28 [story-3-7-historikk](985-2026-11-28-23-53-22-story-3-7-historikk.md) — Database- og E2E-testene for PR #55 må gå grønt i CI før merge (løst 2026-11-29)
 - [ ] 2026-11-28 [story-3-7-historikk](985-2026-11-28-23-53-22-story-3-7-historikk.md) — Flytt øktnavn og ukedager til shared, så plan og logging deler dem
+- [ ] 2026-11-28 [story-3-8-konfetti](984-2026-11-28-23-59-14-story-3-8-konfetti.md) — Sjekk med skjermbilde at konfettien ligger synlig bak innholdet i pop-upen
