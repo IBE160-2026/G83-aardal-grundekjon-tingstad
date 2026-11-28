@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta og treningshistorikk er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.7). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -61,7 +61,7 @@ Dagens styrkeøkt logges sett for sett (Story 3.1). Trykk på dagens rad på Uke
 
 Dagens løpetur åpner **Løpelogg** (Story 3.2): én skjerm med «Distanse (km)» og «Tid (min:sek)», som kan justeres med − og + (0,1 km og 5 sekunder) eller skrives inn. **Fullfør økt** lagrer løpeturen og åpner anstrengelsesskjermen. En rask kort løpetur får beskjed om at den skal kjennes tung, og at distansen er fast.
 
-**Fullfør økt** (Story 3.3) spør «Hvor anstrengende var økta?». Etter «Fullfør» viser en pop-up (Story 3.6) «Bra jobba!», en oppsummering (øvelser, sett og status, eller distanse, tid og pace), en motiverende melding som sammenligner med forrige gang, et kort engelsk sitat, feiring når løpemålet er nådd, og neste økt. «Ferdig» går til Uke.
+**Fullfør økt** (Story 3.3) spør «Hvor anstrengende var økta?». Etter «Fullfør» viser en pop-up (Story 3.6) «Bra jobba!», en oppsummering (øvelser, sett og status, eller distanse, tid og pace), en motiverende melding som sammenligner med forrige gang, et kort engelsk sitat, feiring når løpemålet er nådd, og neste økt. «Ferdig» går til Uke. En liten konfetti spiller bak pop-upen (Story 3.8). Med «reduser bevegelse» på telefonen vises bare et rolig, stillestående merke.
 
 **Historikk** (Story 3.7) viser de fullførte øktene dine, nyeste først, med dato, økt, status og anstrengelse, også fra tidligere programmer. Trykk på en økt for å se de loggede settene, eller distanse, tid og pace, sammen med anstrengelse og notat. Ingenting kan endres der. Du velger Lett, Passe eller Tung, med ankertekster for styrke eller løping, og kan skrive et notat. Da er økta låst. Statusen (fullført, delvis fullført eller ikke fullført) regnes ut fra settene, og en lagret løpetur regnes som fullført. En økt du starter, men ikke fullfører, regnes som fullført etter midnatt. Uke viser «✓ Fullført», telleren teller fullførte økter, og ny-uke-banneret forsvinner etter første fullførte økt i uka. En løpetur på minst måldistansen markerer løpemålet som nådd (R14).
 
