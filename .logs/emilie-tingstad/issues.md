@@ -16,3 +16,29 @@
 - [ ] 2026-11-11 [ux-flex-pt](996-2026-11-09-22-00-00-ux-flex-pt.md) — avgjør mock-avvik: Markløft i wireframe d, «Neste økt» i pop-up vs. Uke, startverdi i stepper, minstelengde passord
 - [ ] 2026-11-11 [ux-flex-pt](996-2026-11-09-22-00-00-ux-flex-pt.md) — plassholdere i Component Patterns: konfetti, øvrige ikoner/tilbake-pil, chat-input, bekreftelsesdialog, profil-sammendrag
 - [ ] 2026-11-11 [ux-flex-pt](996-2026-11-09-22-00-00-ux-flex-pt.md) — commit UX-mappa, mockups, wireframes og sporbarhetsfila på docs/ux-v1 og lag PR
+- [ ] 2026-11-23 [rydding-for-build](994-2026-11-23-21-40-00-rydding-for-build.md) — verifiser med tørrkjøring at bmad-build finner .docs/ (config.toml peker på _bmad-output og docs)
+- [ ] 2026-11-23 [rydding-for-build](994-2026-11-23-21-40-00-rydding-for-build.md) — tillatelsesliste i settings.json og beslutning om Impeccable-hook før automatisk build
+- [ ] 2026-11-23 [rydding-for-build](994-2026-11-23-21-40-00-rydding-for-build.md) — GitHub Actions (lint, test, build) og .env.example i Story 1.1
+- [ ] 2026-11-23 [rydding-for-build](994-2026-11-23-21-40-00-rydding-for-build.md) — Vercel- og Supabase-kontoer før Story 1.6, og hvem som har ANTHROPIC_API_KEY (se også story-1-6)
+- [x] 2026-11-23 [story-2-1-ovelsesbibliotek](995-2026-11-23-20-47-00-story-2-1-ovelsesbibliotek.md) — Zod-skjema og Vitest-dekningstest for øvelsesbiblioteket når skjelettet (Story 1.1) finnes (løst 2026-11-26, PR #39)
+- [x] 2026-11-23 [story-2-1-ovelsesbibliotek](995-2026-11-23-20-47-00-story-2-1-ovelsesbibliotek.md) — teamet må gjennomgå utvalget og norske navn i PR (Story 2.1) (løst 2026-11-26: teamet har gjennomgått biblioteket)
+- [x] 2026-11-23 [story-2-1-ovelsesbibliotek](995-2026-11-23-20-47-00-story-2-1-ovelsesbibliotek.md) — avklar «Enkelt utstyr hjemme» i biblioteket (løst 2026-11-23: forutsettes ikke; PRD og UX-onboarding bør justeres)
+- [x] 2026-11-23 [story-2-1-ovelsesbibliotek](995-2026-11-23-20-47-00-story-2-1-ovelsesbibliotek.md) — oppdater sporbarhetstabellen og sprint-status.yaml for Story 2.1 (løst 2026-11-23)
+- [ ] 2026-11-23 [story-2-1-ovelsesbibliotek](995-2026-11-23-20-47-00-story-2-1-ovelsesbibliotek.md) — versjon 2: utvid øvelsesbiblioteket (50 er lite), vurder slot for isolasjonsøvelser som leg extension og leg curl
+- [x] 2026-11-23 [story-2-1-ovelsesbibliotek](995-2026-11-23-20-47-00-story-2-1-ovelsesbibliotek.md) — gjennomgå forslaget til norske muskelnavn (muscleNamesNo i exercises.json) (løst 2026-11-23: godkjent av Emilie)
+- [ ] 2026-11-23 [bmad-stier](993-2026-11-23-22-00-00-bmad-stier.md) — Caroline og Knut må legge inn BMAD-stioverstyringen i _bmad/custom/config.user.toml lokalt (README fra Story 1.1)
+- [ ] 2026-11-26 [story-1-6-publiser-appen](992-2026-11-26-18-44-00-story-1-6-publiser-appen.md) — opprett Supabase og Vercel, sett variabler kun for Production, kjør migreringen og gi URL-en til README
+- [ ] 2026-11-26 [story-1-6-publiser-appen](992-2026-11-26-18-44-00-story-1-6-publiser-appen.md) — verifiser registrer, logg inn og Prøv demo på publisert URL; deretter kan Story 1.6 settes til done
+- [ ] 2026-11-26 [story-1-6-publiser-appen](992-2026-11-26-18-44-00-story-1-6-publiser-appen.md) — push grenen feat/story-1.6-publiser-appen og lag PR
+- [x] 2026-11-26 [story-2-1-ovelsesbibliotek](995-2026-11-23-20-47-00-story-2-1-ovelsesbibliotek.md) — PR #39: teamet gjennomgår biblioteket og de egne hjemmeøvelsene; PR #38 og #39 kan gi triviell konflikt i sprint-status.yaml (løst 2026-11-26: biblioteket gjennomgått, konflikten unngått)
+- [x] 2026-11-26 [story-1-6-publiser-appen](992-2026-11-26-18-44-00-story-1-6-publiser-appen.md) — opprett Supabase og Vercel, sett variabler kun for Production, kjør migreringen og gi URL-en til README (løst 2026-11-26)
+- [x] 2026-11-26 [story-1-6-publiser-appen](992-2026-11-26-18-44-00-story-1-6-publiser-appen.md) — verifiser registrer, logg inn og Prøv demo på publisert URL; deretter kan Story 1.6 settes til done (løst 2026-11-26)
+- [x] 2026-11-26 [story-1-6-publiser-appen](992-2026-11-26-18-44-00-story-1-6-publiser-appen.md) — push grenen feat/story-1.6-publiser-appen og lag PR (løst 2026-11-26)
+- [ ] 2026-11-26 [story-2-2-planmotor](991-2026-11-26-21-20-00-story-2-2-planmotor.md) — push grenen feat/story-2.2-planmotor og lag PR
+- [ ] 2026-11-26 [story-2-2-planmotor](991-2026-11-26-21-20-00-story-2-2-planmotor.md) — presiser R3 i PRD Appendix A: muskelgrupper (bein, push, pull) i stedet for overkropp og underkropp, og avgjør om rask kort tur er en hard økt
+- [ ] 2026-11-26 [story-2-3-ukeplan](990-2026-11-26-21-55-00-story-2-3-ukeplan.md) — kjør db:migrate mot Supabase før redeploy av Story 2.3 (migrering 0003)
+- [ ] 2026-11-26 [story-2-3-ukeplan](990-2026-11-26-21-55-00-story-2-3-ukeplan.md) — push grenen feat/story-2.3-ukeplan og lag PR
+- [x] 2026-11-26 [story-2-3-ukeplan](990-2026-11-26-21-55-00-story-2-3-ukeplan.md) — tom første uke for nye brukere fredag–søndag viser nå «kommer mandag» (løst 2026-11-26)
+- [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — push grenen feat/story-2.4-onboarding og lag PR
+- [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — finn årsaken til at første plan etter onboarding av og til tar over 5 s under belastning
+- [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — løping lagres med experience beginner siden onboarding ikke spør; revurder i Story 2.6
