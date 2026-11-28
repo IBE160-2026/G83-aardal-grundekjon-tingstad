@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Banner } from "@/shared/ui/banner";
 import { HintCard } from "@/shared/ui/hint-card";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 
@@ -13,12 +14,14 @@ import {
   nextSessionText,
   NO_SESSIONS_LEFT,
   progressText,
+  NEW_WEEK_BANNER,
   REST_LINES,
   sessionName,
   type DayView,
 } from "../view";
 
-// Uke: the counter, the welcome hint, «Neste økt» and a day-row per day (Story 2.3, FR4, FR5).
+// Uke: the new-week banner (Story 2.5), the counter, the welcome hint, «Neste økt» and a day-row
+// per day (Story 2.3, FR4, FR5).
 // No week browsing and no change marker (FR15).
 
 function sessionMeta(day: Extract<DayView, { type: "session" }>): string | null {
@@ -71,6 +74,8 @@ export function WeekView({ week, showWelcome }: { week: CurrentWeek; showWelcome
   const next = todayHasSession ? null : nextSession(week.sessions, week.today);
   return (
     <>
+      {/* Until Epic 3 logs sessions the banner shows the whole week; then it goes after the first. */}
+      {week.isNewWeek ? <Banner label="Ny uke">{NEW_WEEK_BANNER}</Banner> : null}
       {showWelcome ? (
         <HintCard action={dismissWelcomeHintAction}>
           Velkommen! Her ser du uka di. Trykk på en økt for å se hva som står på planen.
