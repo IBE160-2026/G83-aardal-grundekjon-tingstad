@@ -6,6 +6,7 @@ import { ProgressBar } from "@/shared/ui/progress-bar";
 
 import { dismissWelcomeHintAction } from "../actions";
 import type { CurrentWeek } from "../week";
+import { ProgramCard } from "./program-card";
 import {
   buildDays,
   dayName,
@@ -76,6 +77,8 @@ export function WeekView({ week, showWelcome }: { week: CurrentWeek; showWelcome
     <>
       {/* Until Epic 3 logs sessions the banner shows the whole week; then it goes after the first. */}
       {week.isNewWeek ? <Banner label="Ny uke">{NEW_WEEK_BANNER}</Banner> : null}
+      {/* Week 9 of a strength program: the program card takes the banner's place (Story 2.7). */}
+      {week.programCard ? <ProgramCard /> : null}
       {showWelcome ? (
         <HintCard action={dismissWelcomeHintAction}>
           Velkommen! Her ser du uka di. Trykk på en økt for å se hva som står på planen.

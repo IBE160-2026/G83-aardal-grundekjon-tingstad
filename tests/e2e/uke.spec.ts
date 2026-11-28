@@ -157,6 +157,8 @@ test("a run shows its type and its distance in km with one decimal", async ({ pa
 test("the new-week banner is not shown in the program's first week", async ({ page }) => {
   await startDemo(page, "A");
   await expect(page.getByRole("note", { name: "Ny uke" })).toHaveCount(0);
+  // Story 2.7: the program card belongs to week 9 of a strength program, never week 1.
+  await expect(page.getByRole("note", { name: "Nytt program" })).toHaveCount(0);
 });
 
 test("the welcome hint shows once, closes with a ✕ of at least 44 px and stays closed", async ({
