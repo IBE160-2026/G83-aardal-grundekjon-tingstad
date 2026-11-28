@@ -116,13 +116,12 @@ test("a session opens from Uke: a strength session lists exercises with sets and
   page,
 }) => {
   const expected = expectedWeek("A");
-  test.skip(expected.sessions.length === 0, "No session is left this week for profile A");
+  // Today's strength session opens logging (Story 3.1), so open a later one from the plan.
+  const later = expected.sessions.filter((s) => s.date !== toOsloDate(new Date()));
+  test.skip(later.length === 0, "No session after today is left this week for profile A");
   await startDemo(page, "A");
 
-  await page
-    .getByRole("link", { name: /Fullkropp/ })
-    .first()
-    .click();
+  await page.locator('a[href^="/uke/"]').filter({ hasText: "Fullkropp" }).first().click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Fullkropp" })).toBeVisible();
   await expect(page.locator("main ol > li")).toHaveCount(4);
