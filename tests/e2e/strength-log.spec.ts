@@ -89,6 +89,19 @@ test.describe("logging a strength session (Story 3.1)", () => {
     await page.getByRole("textbox", { name: /Noe du vil huske/ }).fill("Bra økt");
     await finish.click();
 
+    // Story 3.6: the finished-session popup with the summary, a message, an English quote and the
+    // next session; «Ferdig» goes to Uke.
+    const popup = page.getByRole("dialog", { name: /^Bra jobba/ });
+    await expect(popup).toBeVisible();
+    await expect(popup).toContainText(/\d+ øvelser · \d+ sett · (Fullført|Delvis fullført)/);
+    await expect(popup.locator('[lang="en"]')).toHaveCount(1);
+    await expect(popup).toContainText(/Neste økt: |Neste ukes plan kommer mandag\./);
+    const scan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(scan.violations, "popup").toEqual([]);
+    await popup.getByRole("button", { name: "Ferdig" }).click();
+
     // Uke counts the finished session and marks it; the session is locked.
     await expect(page).toHaveURL(/\/uke$/);
     // Earlier sessions this week are finished by the demo seed, so the count is at least 1.

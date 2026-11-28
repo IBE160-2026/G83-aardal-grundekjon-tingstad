@@ -55,8 +55,8 @@ export async function saveRunAction(input: unknown): Promise<ActionResult<null>>
 }
 
 /**
- * «Fullfør» on the effort screen (Story 3.3): finishes and locks the session, then goes to Uke
- * (the finished-session popup comes with Story 3.6). Never returns on success.
+ * «Fullfør» on the effort screen (Story 3.3): finishes and locks the session, then opens the
+ * finished-session popup (Story 3.6). Never returns on success.
  */
 export async function finishSessionAction(input: unknown): Promise<ActionResult<null>> {
   const userId = await getUserId();
@@ -70,5 +70,7 @@ export async function finishSessionAction(input: unknown): Promise<ActionResult<
   }
   if (!result.ok) return result;
   revalidatePath("/", "layout");
-  redirect("/uke");
+  // The finished-session popup (Story 3.6); ?mal=1 when this run reached the running goal.
+  const slotId = (input as { slotId?: string }).slotId;
+  redirect(`/okt/${slotId}/ferdig${result.data.goalReached ? "?mal=1" : ""}`);
 }
