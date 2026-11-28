@@ -41,7 +41,13 @@ export type CurrentWeek = {
 };
 
 export type SessionDetail = SessionView & {
-  exercises: { name: string; sets: number; reps: number; bodyweight: boolean }[];
+  exercises: {
+    exerciseId: string;
+    name: string;
+    sets: number;
+    reps: number;
+    bodyweight: boolean;
+  }[];
 };
 
 /** The profile in the engine's plain shape; the profile schema already guarantees 2–5 sessions. */
@@ -333,6 +339,7 @@ export async function getSession(userId: string, slotId: string): Promise<Sessio
 
   const library = getExercises();
   const exercises = (row.session.exercises ?? []).map((planned) => ({
+    exerciseId: planned.exerciseId,
     name: library.find((e) => e.id === planned.exerciseId)?.nameNo ?? planned.exerciseId,
     sets: planned.sets,
     reps: planned.reps,
