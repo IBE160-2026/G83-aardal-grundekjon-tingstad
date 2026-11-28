@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   effectiveLogStatus,
+  formatPace,
   reachesRunningGoal,
   runStatus,
   strengthStatus,
@@ -73,5 +74,20 @@ describe("runs and the running goal (R14)", () => {
     expect(reachesRunningGoal("10k", "completed", 12)).toBe(true);
     expect(reachesRunningGoal("half_marathon", "completed", 21.1)).toBe(true);
     expect(reachesRunningGoal("5k", "not_completed", 5)).toBe(false);
+  });
+});
+
+describe("pace (Story 3.5)", () => {
+  it("formats time per km as m:ss, rounded to the nearest second", () => {
+    expect(formatPace(1865, 5.2)).toBe("5:59");
+    // 1799 s over 6 km is 4:59.83 per km, which rounds to 5:00.
+    expect(formatPace(1799, 6)).toBe("5:00");
+    expect(formatPace(342, 1)).toBe("5:42");
+    expect(formatPace(3600, 10)).toBe("6:00");
+  });
+
+  it("gives no pace without a distance or a time", () => {
+    expect(formatPace(1800, 0)).toBeNull();
+    expect(formatPace(0, 5)).toBeNull();
   });
 });
