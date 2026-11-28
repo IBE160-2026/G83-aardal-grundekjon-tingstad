@@ -4,3 +4,4 @@
 export * from "./auth";
 export * from "./profile";
 export * from "./plan";
+export * from "./logging";
