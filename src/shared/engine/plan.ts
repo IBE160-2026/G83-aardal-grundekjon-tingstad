@@ -4,6 +4,7 @@
 import { addDays, isoWeekday, weekStart, type CalendarDate } from "../lib/dates";
 
 import type { Exercise, MovementPattern } from "./exercise";
+import { progressExercise, progressRuns, type SessionLogData } from "./progression";
 import {
   BASE_SLOTS,
   DAY_PATTERNS,
@@ -145,15 +146,16 @@ export type NextWeekInput = {
   weekStart: CalendarDate;
   /** Running only: the fast short run's fixed distance stored on the program (R7). */
   fastShortRunKm: number | null;
-  /** Logs since the previous week. Always empty until Story 3.4 gives logs a type and progression. */
-  logs: readonly never[];
+  /** The program's finished logs in date order (Story 3.4): progression follows them. */
+  logs: readonly SessionLogData[];
 };
 
 /**
  * Generates a later week of a program (FR4): every R9 day of the profile's pattern. Each session
  * copies the content of the previous week's session of the same template or run type, matched by
  * occurrence (the second `upper` copies the second `upper`). A template or run type the previous
- * week did not have gets the starting values. Without logs nothing progresses (R6, R7: keep).
+ * week did not have gets the starting values. The logs then move loads, reps and distances by R6,
+ * R7 and R12 (Story 3.4); without logs nothing changes.
  */
 export function generateNextWeek(input: NextWeekInput): WeekPlan {
   const { previous, profile, exercises, fastShortRunKm } = input;
@@ -174,20 +176,39 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
           (e) => e.id === planned.exerciseId,
         ),
       );
-      return match && allowed
-        ? { ...session, exercises: match.exercises.map((e) => ({ ...e, load: null })) }
-        : session;
+      const base = match && allowed ? match.exercises : session.exercises;
+      // R6 and R12 from the logs; without logs the values are the previous week's (Story 3.4).
+      const progressed = base.map((e) => {
+        const next = progressExercise(
+          { exerciseId: e.exerciseId, load: e.load, reps: e.reps, bodyweight: e.bodyweight },
+          input.logs,
+          start,
+        );
+        return { ...e, load: next.load, reps: next.reps };
+      });
+      return { ...session, exercises: progressed };
     });
     return { weekStart: start, sessions, fastShortRunKm: null };
   }
 
   const fixedFastKm = fastShortRunKm ?? startingRunDistances(profile).fastShortKm;
   const earlierRuns = previous.sessions.filter((s): s is RunSession => s.kind === "run");
-  const sessions = runSessions(profile, dates).map((run) => {
+  const copied = runSessions(profile, dates).map((run) => {
     if (run.runType === "fast_short") return { ...run, distanceKm: fixedFastKm };
     const match = earlierRuns.find((r) => r.runType === run.runType);
     return match ? { ...run, distanceKm: match.distanceKm } : run;
   });
+  // R7 and R12 from the logs, per run type (Story 3.4).
+  const progressed = progressRuns(
+    copied.map((run) => ({ runType: run.runType, distanceKm: run.distanceKm })),
+    input.logs,
+    start,
+    profile.longestRunKm,
+  );
+  const sessions = copied.map((run, index) => ({
+    ...run,
+    distanceKm: progressed[index].distanceKm,
+  }));
   return { weekStart: start, sessions, fastShortRunKm: fixedFastKm };
 }
 

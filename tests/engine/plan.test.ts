@@ -653,3 +653,65 @@ describe("a new program after 8 weeks (Story 2.7, R13)", () => {
     expect(midWeek.sessions.map((s) => s.date)).toEqual(["2026-11-26"]);
   });
 });
+
+describe("the next week with logs (Story 3.4)", () => {
+  it("moves a logged strength exercise by R6 and keeps the rest, in both sessions of the template", () => {
+    const first = week(profileA);
+    const [tuesday] = first.sessions as StrengthSession[];
+    const squat = tuesday.exercises[0];
+    const next = generateNextWeek({
+      previous: first,
+      profile: profileA,
+      exercises,
+      weekStart: "2026-11-30",
+      fastShortRunKm: null,
+      logs: [
+        {
+          kind: "strength",
+          date: tuesday.date,
+          effort: "ok",
+          reduced: false,
+          exercises: tuesday.exercises.map((e) => ({
+            exerciseId: e.exerciseId,
+            plannedSets: e.sets,
+            sets:
+              e.exerciseId === squat.exerciseId
+                ? Array.from({ length: e.sets }, () => ({ reps: e.reps, loadKg: 20 }))
+                : [],
+          })),
+        },
+      ],
+    });
+    for (const session of next.sessions as StrengthSession[]) {
+      expect(session.exercises[0]).toMatchObject({ exerciseId: squat.exerciseId, load: 22 });
+      expect(session.exercises.slice(1).every((e) => e.load === null)).toBe(true);
+    }
+  });
+
+  it("moves a logged run by R7 and keeps the fast short run fixed", () => {
+    const first = week(profileC);
+    const runs = first.sessions as RunSession[];
+    const next = generateNextWeek({
+      previous: first,
+      profile: profileC,
+      exercises,
+      weekStart: "2026-11-30",
+      fastShortRunKm: first.fastShortRunKm,
+      logs: runs.map((r) => ({
+        kind: "run" as const,
+        date: r.date,
+        runType: r.runType,
+        effort: "ok" as const,
+        reduced: false,
+        distanceKm: r.distanceKm,
+      })),
+    });
+    // Last week 2 + 2 + 3 = 7 km: at most 7,7. The long run grows to 3,5; the easy short run is
+    // undone to stay under the weekly cap; the fast short run stays fixed.
+    expect((next.sessions as RunSession[]).map((r) => [r.runType, r.distanceKm])).toEqual([
+      ["easy_short", 2],
+      ["fast_short", 2],
+      ["long", 3.5],
+    ]);
+  });
+});
