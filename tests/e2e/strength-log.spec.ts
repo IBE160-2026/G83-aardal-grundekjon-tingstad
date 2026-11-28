@@ -75,6 +75,24 @@ test.describe("logging a strength session (Story 3.1)", () => {
     await expect(
       page.locator('main ul a[href^="/okt/"]').filter({ hasText: "Ferdig" }),
     ).toHaveCount(count);
+
+    // Story 3.3: finish with an effort; «Fullfør» is unavailable until one is chosen.
+    await page.getByRole("link", { name: "Fullfør økt" }).click();
+    await expect(page.getByRole("heading", { name: "Hvor anstrengende var økta?" })).toBeVisible();
+    await expect(page.getByText("Jeg hadde 2–3 reps igjen")).toBeVisible();
+    const finish = page.getByRole("button", { name: "Fullfør" });
+    await expect(finish).toHaveAttribute("aria-disabled", "true");
+    await page.getByRole("radio", { name: /^Passe/ }).check();
+    await page.getByRole("textbox", { name: /Noe du vil huske/ }).fill("Bra økt");
+    await finish.click();
+
+    // Uke counts the finished session and marks it; the session is locked.
+    await expect(page).toHaveURL(/\/uke$/);
+    await expect(page.getByText(/^1 av \d+ økter$/)).toBeVisible();
+    await expect(page.getByText("Fullført").first()).toBeVisible();
+    await page.locator('a[href^="/okt/"]').first().click();
+    await expect(page.getByText("Økta er fullført.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Fullfør økt" })).toHaveCount(0);
   });
 
   test("rejects a negative value with a message linked to the field, and removes a set", async ({

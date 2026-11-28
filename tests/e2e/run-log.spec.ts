@@ -74,14 +74,27 @@ test.describe("logging a run (Story 3.2)", () => {
 
     await distance(page).fill("4,2");
     await page.getByRole("button", { name: "Fullfør økt" }).click();
-    await expect(page.getByRole("status")).toHaveText("Løpeturen er lagret.");
 
-    // Coming back shows what is saved, and Uke offers to continue.
-    await page.reload();
+    // The run is saved, and the effort screen opens with the running anchor texts (Story 3.3).
+    await expect(page.getByRole("heading", { name: "Hvor anstrengende var økta?" })).toBeVisible();
+    await expect(page.getByText("Jeg kunne prate i korte setninger")).toBeVisible();
+
+    // Coming back before finishing shows what is saved, and Uke offers to continue.
+    await page.goBack();
     await expect(distance(page)).toHaveValue("4,2");
     await expect(duration(page)).toHaveValue("25:05");
     await page.goto("/uke");
     await expect(page.getByText("Fortsett økta")).toBeVisible();
+
+    // Finish it: Uke marks it, and Løpelogg is locked.
+    await page.locator('a[href^="/okt/"]').first().click();
+    await page.getByRole("button", { name: "Fullfør økt" }).click();
+    await page.getByRole("radio", { name: /^Lett/ }).check();
+    await page.getByRole("button", { name: "Fullfør" }).click();
+    await expect(page).toHaveURL(/\/uke$/);
+    await expect(page.getByText("Fullført").first()).toBeVisible();
+    await page.locator('a[href^="/okt/"]').first().click();
+    await expect(page.getByText(/Økta er fullført\. Du løp 4,2 km på 25:05\./)).toBeVisible();
   });
 
   test("shows a message linked to the field for invalid values and saves nothing", async ({
