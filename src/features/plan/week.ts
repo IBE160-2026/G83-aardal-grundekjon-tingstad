@@ -21,7 +21,7 @@ import type {
 } from "@/shared/engine/plan-constants";
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
-import { programLogs } from "./history";
+import { programLogs, runPaces } from "./history";
 import { getExercises } from "./library";
 import { isRenewalWeek, type SessionView } from "./view";
 
@@ -38,6 +38,8 @@ export type CurrentWeek = {
   isNewWeek: boolean;
   /** Week 9 of a strength program without an answer: Uke shows the program card (R13). */
   programCard: boolean;
+  /** The previous pace per run slot, «m:ss» per km (Story 3.5); missing the first time. */
+  paces: Record<string, string>;
   sessions: SessionView[];
 };
 
@@ -48,6 +50,8 @@ export type SessionDetail = SessionView & {
     sets: number;
     reps: number;
     bodyweight: boolean;
+    /** The load stored on the plan for this session: the recommended load (Story 3.5). */
+    load: number | null;
   }[];
 };
 
@@ -267,6 +271,7 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
       id: planWeek.id,
       weekStart: planWeek.weekStart,
       currentVersion: planWeek.currentVersion,
+      programId: program.id,
       programStart: program.startedOn,
       focus: program.focus,
       renewalAnswer: program.renewalAnswer,
@@ -296,6 +301,19 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
       ),
     );
 
+  const sessions = rows
+    .map(({ session, slotId }) => toSessionView({ ...session, slotId }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const paces =
+    week.focus === "running"
+      ? await runPaces(
+          userId,
+          week.programId,
+          sessions.map((s) => ({ slotId: s.slotId, date: s.date, runType: s.nameKey })),
+          today,
+        )
+      : {};
+
   return {
     weekStart: week.weekStart,
     programStart: week.programStart,
@@ -305,9 +323,8 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
       week.weekStart > weekStart(week.programStart) &&
       !isRenewalWeek(week.focus, week.programStart, now),
     programCard: isRenewalWeek(week.focus, week.programStart, now) && week.renewalAnswer === null,
-    sessions: rows
-      .map(({ session, slotId }) => toSessionView({ ...session, slotId }))
-      .sort((a, b) => a.date.localeCompare(b.date)),
+    paces,
+    sessions,
   };
 }
 
@@ -345,6 +362,7 @@ export async function getSession(userId: string, slotId: string): Promise<Sessio
     sets: planned.sets,
     reps: planned.reps,
     bodyweight: planned.bodyweight,
+    load: planned.load ?? null,
   }));
   return { ...toSessionView({ ...row.session, slotId: row.slotId }), exercises };
 }

@@ -4,7 +4,8 @@ import { and, eq } from "drizzle-orm";
 
 import { getFinishedLogs } from "@/features/logging/api";
 import { getDb } from "@/shared/db/client";
-import { planVersion, planWeek, versionSession } from "@/shared/db/schema";
+import { planVersion, planWeek, sessionSlot, versionSession } from "@/shared/db/schema";
+import { formatPace } from "@/shared/engine/logs";
 import type { PlannedExercise } from "@/shared/engine/plan";
 import type { RunType } from "@/shared/engine/plan-constants";
 import type { SessionLogData } from "@/shared/engine/progression";
@@ -74,4 +75,72 @@ export async function programLogs(
       },
     ];
   });
+}
+
+/** A run to show the previous pace for: its slot, day and run type. */
+export type PaceTarget = { slotId: string; date: CalendarDate; runType: string };
+
+/**
+ * The pace of the previous finished run of the same run type before each target's day, as
+ * «m:ss» per km (Story 3.5, FR5). A target with no earlier run of its type gets no entry.
+ */
+export async function runPaces(
+  userId: string,
+  programId: string,
+  targets: readonly PaceTarget[],
+  today: CalendarDate,
+): Promise<Record<string, string>> {
+  if (targets.length === 0) return {};
+  const planned = await getDb()
+    .select({ slotId: versionSession.sessionSlotId, nameKey: versionSession.nameKey })
+    .from(versionSession)
+    .innerJoin(planVersion, eq(planVersion.id, versionSession.planVersionId))
+    .innerJoin(
+      planWeek,
+      and(
+        eq(planWeek.id, planVersion.planWeekId),
+        eq(planWeek.currentVersion, planVersion.version),
+      ),
+    )
+    .where(
+      and(
+        eq(versionSession.userId, userId),
+        eq(planWeek.programId, programId),
+        eq(versionSession.kind, "run"),
+      ),
+    );
+  const runType = new Map(planned.map((row) => [row.slotId, row.nameKey]));
+  const logs = (await getFinishedLogs(userId, [...runType.keys()], today)).filter(
+    (log) => log.distanceKm !== null && log.durationSeconds !== null,
+  );
+  const paces: Record<string, string> = {};
+  for (const target of targets) {
+    const earlier = logs.filter(
+      (log) =>
+        log.slotId !== target.slotId &&
+        log.date < target.date &&
+        runType.get(log.slotId) === target.runType,
+    );
+    const latest = earlier.at(-1);
+    const pace = latest && formatPace(latest.durationSeconds ?? 0, latest.distanceKm ?? 0);
+    if (pace) paces[target.slotId] = pace;
+  }
+  return paces;
+}
+
+/** The previous pace for one run of the user (Løpelogg, Story 3.5), or null. */
+export async function previousPace(
+  userId: string,
+  target: PaceTarget,
+  today: CalendarDate,
+): Promise<string | null> {
+  const [slot] = await getDb()
+    .select({ programId: planWeek.programId })
+    .from(sessionSlot)
+    .innerJoin(planWeek, eq(planWeek.id, sessionSlot.planWeekId))
+    .where(and(eq(sessionSlot.id, target.slotId), eq(sessionSlot.userId, userId)))
+    .limit(1);
+  if (!slot) return null;
+  const paces = await runPaces(userId, slot.programId, [target], today);
+  return paces[target.slotId] ?? null;
 }

@@ -8,7 +8,7 @@ import {
   RunLogger,
   SessionOverview,
 } from "@/features/logging/api";
-import { getSession, sessionDayName, sessionTitle } from "@/features/plan/api";
+import { getSession, previousPace, sessionDayName, sessionTitle } from "@/features/plan/api";
 import { requireUserId } from "@/shared/auth/session";
 import { toOsloDate } from "@/shared/lib/dates";
 
@@ -42,6 +42,11 @@ export default async function SessionOverviewPage({
   if (planned.kind === "run") {
     const run = await getRunSession(userId, slotId, now);
     if (!run) notFound();
+    const pace = await previousPace(
+      userId,
+      { slotId, date: planned.date, runType: planned.nameKey },
+      toOsloDate(now),
+    );
     return (
       <>
         {back}
@@ -56,6 +61,7 @@ export default async function SessionOverviewPage({
           runType={planned.nameKey}
           active={run.active}
           saved={run.saved}
+          previousPace={pace}
         />
       </>
     );

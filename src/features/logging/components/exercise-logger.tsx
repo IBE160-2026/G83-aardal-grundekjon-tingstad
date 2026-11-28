@@ -29,6 +29,10 @@ type Props = {
   initialReps: string;
   /** Set by the previous card when it moved on, so the announcement is not lost. */
   announced: string | null;
+  /** What the user did last time (Story 3.5); null when the exercise was not logged before. */
+  lastTime: { loadKg: number | null; reps: number } | null;
+  /** The load stored on the plan for this session, or null when it has none yet. */
+  recommended: number | null;
 };
 
 export function ExerciseLogger({
@@ -39,6 +43,8 @@ export function ExerciseLogger({
   initialLoad,
   initialReps,
   announced,
+  lastTime,
+  recommended,
 }: Props) {
   const router = useRouter();
   const [load, setLoad] = useState(initialLoad);
@@ -150,6 +156,20 @@ export function ExerciseLogger({
           {exercise.reps} repetisjoner{exercise.bodyweight ? " · kroppsvekt" : ""}
         </p>
       </div>
+
+      {lastTime ? (
+        <p className="text-label text-text">
+          {exercise.bodyweight || lastTime.loadKg === null
+            ? `Forrige: ${lastTime.reps} reps`
+            : `Forrige: ${formatKg(lastTime.loadKg)} kg`}
+          {recommended !== null && !exercise.bodyweight ? (
+            <>
+              {" · "}
+              <span className="text-accent">Anbefalt: {formatKg(recommended)} kg</span>
+            </>
+          ) : null}
+        </p>
+      ) : null}
 
       {firstTime && active ? (
         <p className="rounded-md border-2 border-accent bg-surface p-4 text-body text-text">

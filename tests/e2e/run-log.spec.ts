@@ -64,6 +64,8 @@ test.describe("logging a run (Story 3.2)", () => {
     await expect(duration(page)).toHaveValue("");
     const note = page.getByText(/Denne økta skal kjennes tung\. Distansen er fast/);
     await expect(note).toHaveCount(run?.runType === "fast_short" ? 1 : 0);
+    // Story 3.5: a first run has no previous pace, so no challenge.
+    await expect(page.getByText(/^Sist løp du denne på/)).toHaveCount(0);
 
     // The steppers: 0,1 km and 5 seconds per press.
     await page.getByRole("button", { name: "Øk distanse med 0,1 km" }).click();

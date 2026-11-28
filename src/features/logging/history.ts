@@ -21,6 +21,8 @@ export type FinishedLog = {
   sets: { exerciseId: string; setNumber: number; reps: number; loadKg: number | null }[];
   /** The run's distance, or null when there is no run log. */
   distanceKm: number | null;
+  /** The run's time in seconds, or null when there is no run log (Story 3.5: pace). */
+  durationSeconds: number | null;
 };
 
 /** The finished logs (also by the midnight rule) of the given slots, oldest first. */
@@ -39,6 +41,7 @@ export async function getFinishedLogs(
       startedOn: sessionLog.startedOn,
       effort: sessionLog.effort,
       distanceKm: runLog.distanceKm,
+      durationSeconds: runLog.durationSeconds,
     })
     .from(sessionLog)
     .leftJoin(runLog, and(eq(runLog.sessionLogId, sessionLog.id), eq(runLog.userId, userId)))
@@ -80,5 +83,6 @@ export async function getFinishedLogs(
       .filter((s) => s.sessionLogId === log.id)
       .map(({ exerciseId, setNumber, reps, loadKg }) => ({ exerciseId, setNumber, reps, loadKg })),
     distanceKm: log.distanceKm,
+    durationSeconds: log.durationSeconds,
   }));
 }

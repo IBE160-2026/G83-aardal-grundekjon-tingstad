@@ -37,12 +37,15 @@ function DayRow({
   focus,
   activeSlotId,
   finished,
+  pace,
 }: {
   day: DayView;
   focus: CurrentWeek["focus"];
   activeSlotId: string | null;
   /** The session is finished (Story 3.3): «✓ Fullført». */
   finished: boolean;
+  /** The previous pace of this run type (Story 3.5), or undefined the first time. */
+  pace?: string;
 }) {
   const base = "flex flex-col gap-1 rounded-md bg-surface text-text";
   const name = dayName(day.date);
@@ -78,6 +81,7 @@ function DayRow({
           {sessionName(day.session.nameKey)}
         </span>
         {meta ? <span className="text-meta text-text-muted">{meta}</span> : null}
+        {pace ? <span className="text-meta text-text-muted">Sist: {pace} min/km</span> : null}
         {resume ? <span className="text-label text-primary">Fortsett økta</span> : null}
         {finished ? (
           <span className="text-label text-success">
@@ -138,6 +142,7 @@ export function WeekView({
             focus={week.focus}
             activeSlotId={activeSlotId}
             finished={day.type === "session" && finishedSlotIds.includes(day.session.slotId)}
+            pace={day.type === "session" ? week.paces[day.session.slotId] : undefined}
           />
         ))}
       </ul>

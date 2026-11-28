@@ -35,6 +35,8 @@ const GYM = {
 // At home on Monday 23 November: bodyweight exercises.
 const MONDAY = new Date("2026-11-23T10:00:00Z");
 const HOME = { ...GYM, sessionsPerWeek: 3, equipment: "home" } as const;
+// The home profile trains Monday, Wednesday and Saturday.
+const WEDNESDAY_HOME = new Date("2026-11-25T10:00:00Z");
 
 type Profile = typeof GYM | typeof HOME;
 
@@ -512,5 +514,53 @@ describe.skipIf(!DATABASE_URL)("finishing a session (Story 3.3)", () => {
       ok: false,
       code: "not_found",
     });
+  });
+});
+
+// Story 3.5: what the user did last time per exercise, and the recommended load from the plan.
+describe.skipIf(!DATABASE_URL)("previous and recommended load (Story 3.5)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  it("has no previous value the first time, and the last set with a load from the latest session after that", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const exerciseId = session.exercises[0].exerciseId;
+    expect(session.previous).toEqual({});
+
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+    await logSet(id, { slotId, exerciseId, setNumber: 2, load: 22.5, reps: 8 }, TUESDAY);
+    // The same session never counts as "last time".
+    expect((await getLoggingSession(id, slotId, TUESDAY))?.previous).toEqual({});
+
+    const week = await getCurrentWeek(id, THURSDAY);
+    const thursday = await getLoggingSession(id, week!.sessions[1].slotId, THURSDAY);
+    expect(thursday?.previous[exerciseId]).toEqual({ loadKg: 22.5, reps: 8 });
+  });
+
+  it("gives the reps of the last set for a bodyweight exercise", async () => {
+    const { id, slotId, session } = await userWithSession(HOME, MONDAY);
+    const bodyweight = session.exercises.find((e) => e.bodyweight)!;
+    await logSet(
+      id,
+      { slotId, exerciseId: bodyweight.exerciseId, setNumber: 1, load: null, reps: 12 },
+      MONDAY,
+    );
+    await logSet(
+      id,
+      { slotId, exerciseId: bodyweight.exerciseId, setNumber: 2, load: null, reps: 11 },
+      MONDAY,
+    );
+    const week = await getCurrentWeek(id, WEDNESDAY_HOME);
+    const wednesday = await getLoggingSession(id, week!.sessions[1].slotId, WEDNESDAY_HOME);
+    expect(wednesday?.previous[bodyweight.exerciseId]).toEqual({ loadKg: null, reps: 11 });
+  });
+
+  it("returns the planned load as the recommended load on the session", async () => {
+    const { session } = await userWithSession();
+    // A first week has no planned load yet (R6: until a load is logged).
+    expect(session.session.exercises.every((e) => e.load === null)).toBe(true);
   });
 });

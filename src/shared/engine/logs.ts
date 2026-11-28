@@ -58,3 +58,13 @@ export function reachesRunningGoal(
 ): boolean {
   return status === "completed" && distanceKm + 1e-9 >= GOAL_DISTANCE_KM[goal];
 }
+
+/**
+ * Pace as min:sec per km, rounded to the nearest second (FR5, UX-DR16): 1865 s over 5.2 km is
+ * «5:59». Shown only, never stored. Null when the distance is not above 0.
+ */
+export function formatPace(seconds: number, distanceKm: number): string | null {
+  if (!(distanceKm > 0) || !(seconds > 0)) return null;
+  const perKm = Math.round(seconds / distanceKm);
+  return `${Math.floor(perKm / 60)}:${String(perKm % 60).padStart(2, "0")}`;
+}
