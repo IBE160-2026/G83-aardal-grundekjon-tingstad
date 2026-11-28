@@ -4,6 +4,7 @@ import { and, asc, eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import {
+  chooseRenewal,
   ensureCurrentWeek,
   getCurrentWeek,
   getSession,
@@ -13,6 +14,7 @@ import {
   WELCOME_HINT,
 } from "@/features/plan/api";
 import { dismissHint } from "@/features/plan/hints";
+import { renewalAnswerSchema } from "@/features/plan/renewal";
 import { saveProfile } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
 import {
@@ -518,5 +520,113 @@ describe.skipIf(!DATABASE_URL)("replanning after a profile change (Story 2.6)", 
 
     expect(result).toBe("stale");
     expect(await counts(id)).toMatchObject({ planVersion: 1 });
+  });
+});
+
+// Story 2.7: the week-9 question of a strength program (R13, R14, AD-7). The program starts
+// Monday 23 November 2026, so week 8 starts 11 January, week 9 on 18 January and week 10 on
+// 25 January 2027.
+describe.skipIf(!DATABASE_URL)("the 8-week strength program (Story 2.7)", () => {
+  const WEEK_8 = new Date("2027-01-12T10:00:00Z");
+  const WEEK_9_MONDAY = new Date("2027-01-18T10:00:00Z");
+  const WEEK_9_WEDNESDAY = new Date("2027-01-20T10:00:00Z");
+  const WEEK_10 = new Date("2027-01-26T10:00:00Z");
+
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  async function strengthUser(): Promise<string> {
+    const id = await newUser(PROFILE_A);
+    await getCurrentWeek(id, MONDAY);
+    return id;
+  }
+  const programs = (userId: string) =>
+    getDb()
+      .select()
+      .from(program)
+      .where(eq(program.userId, userId))
+      .orderBy(asc(program.createdAt));
+
+  it("shows the card only in week 9 of a strength program, in place of the banner", async () => {
+    const id = await strengthUser();
+    expect(await getCurrentWeek(id, WEEK_8)).toMatchObject({ programCard: false, isNewWeek: true });
+    expect(await getCurrentWeek(id, WEEK_9_MONDAY)).toMatchObject({
+      programCard: true,
+      isNewWeek: false,
+    });
+
+    const later = await strengthUser();
+    expect(await getCurrentWeek(later, WEEK_10)).toMatchObject({
+      programCard: false,
+      isNewWeek: true,
+    });
+  });
+
+  it("never shows the card for running (R14)", async () => {
+    const id = await newUser(PROFILE_C);
+    await getCurrentWeek(id, MONDAY);
+    expect(await getCurrentWeek(id, WEEK_9_MONDAY)).toMatchObject({
+      programCard: false,
+      isNewWeek: true,
+    });
+    expect(await chooseRenewal(id, "new", WEEK_9_MONDAY)).toBe(false);
+    expect(await programs(id)).toHaveLength(1);
+  });
+
+  it("«Fortsett med dette» stores continue once, keeps the week and hides the card", async () => {
+    const id = await strengthUser();
+    const before = await getCurrentWeek(id, WEEK_9_MONDAY);
+
+    expect(await chooseRenewal(id, "continue", WEEK_9_MONDAY)).toBe(true);
+    expect(await chooseRenewal(id, "new", WEEK_9_MONDAY)).toBe(false);
+
+    const after = await getCurrentWeek(id, WEEK_9_MONDAY);
+    expect(after).toMatchObject({ programCard: false, isNewWeek: false });
+    expect(after?.sessions.map((s) => s.slotId)).toEqual(before?.sessions.map((s) => s.slotId));
+    expect((await programs(id)).map((p) => [p.isCurrent, p.renewalAnswer])).toEqual([
+      [true, "continue"],
+    ]);
+  });
+
+  it("«Ja, nytt program» on Wednesday starts one new program from today with new exercises", async () => {
+    const id = await strengthUser();
+    const old = await getCurrentWeek(id, WEEK_9_WEDNESDAY);
+    const oldExercises = await getSession(id, old?.sessions.at(-1)?.slotId ?? "");
+
+    const results = await Promise.all([
+      chooseRenewal(id, "new", WEEK_9_WEDNESDAY),
+      chooseRenewal(id, "new", WEEK_9_WEDNESDAY),
+    ]);
+    expect([...results].sort()).toEqual([false, true]);
+
+    const rows = await programs(id);
+    expect(rows.map((p) => [p.isCurrent, p.renewalAnswer, p.startedOn])).toEqual([
+      [false, "new", "2026-11-23"],
+      [true, null, "2027-01-20"],
+    ]);
+    const week = await getCurrentWeek(id, WEEK_9_WEDNESDAY);
+    expect(week).toMatchObject({
+      programStart: "2027-01-20",
+      programCard: false,
+      isNewWeek: false,
+    });
+    // Profile A trains Tue and Thu: from Wednesday only Thursday is left.
+    expect(week?.sessions.map((s) => [s.date, s.nameKey])).toEqual([["2027-01-21", "full_body"]]);
+    const renewed = await getSession(id, week?.sessions[0].slotId ?? "");
+    expect(renewed?.exercises.map((e) => e.name)).not.toEqual(
+      oldExercises?.exercises.map((e) => e.name),
+    );
+  });
+
+  it("stores nothing outside week 9, and accepts only new or continue", async () => {
+    const id = await strengthUser();
+    expect(await chooseRenewal(id, "new", WEEK_8)).toBe(false);
+    expect(await chooseRenewal(id, "continue", WEEK_10)).toBe(false);
+    expect((await programs(id)).map((p) => p.renewalAnswer)).toEqual([null]);
+    expect(renewalAnswerSchema.safeParse("maybe").success).toBe(false);
+    expect(renewalAnswerSchema.safeParse("new").success).toBe(true);
   });
 });

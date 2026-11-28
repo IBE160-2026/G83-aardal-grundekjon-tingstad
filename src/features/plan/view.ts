@@ -2,7 +2,8 @@
 // and «Neste økt». No database and no clock: the caller passes today's date.
 
 import type { DayChange, PlannedExercise, PlannedSession } from "@/shared/engine/plan";
-import { addDays, isoWeekday, type CalendarDate } from "@/shared/lib/dates";
+import { PROGRAM_WEEKS } from "@/shared/engine/plan-constants";
+import { addDays, isoWeekday, programWeek, type CalendarDate } from "@/shared/lib/dates";
 
 export type SessionView = {
   slotId: string;
@@ -145,3 +146,13 @@ export function changeLines(change: DayChange, exerciseName: (id: string) => str
   }
   return [`${day}: ${sessionText(before)} → ${sessionText(after)}`];
 }
+
+/** The week of a program in which the question is asked: the first week after 8 weeks (R13). */
+export const RENEWAL_WEEK = PROGRAM_WEEKS + 1;
+
+/** True in week 9 of a strength program; running has no time limit (R14). */
+export function isRenewalWeek(focus: string, programStart: CalendarDate, now: Date): boolean {
+  return focus === "strength" && programWeek(now, programStart) === RENEWAL_WEEK;
+}
+
+export const PROGRAM_CARD_TEXT = "8 uker unnagjort! Vil du ha et nytt program?";

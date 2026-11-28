@@ -22,7 +22,7 @@ import type {
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
 import { getExercises } from "./library";
-import type { SessionView } from "./view";
+import { isRenewalWeek, type SessionView } from "./view";
 
 export type CurrentWeek = {
   weekStart: CalendarDate;
@@ -30,8 +30,13 @@ export type CurrentWeek = {
   programStart: CalendarDate;
   today: CalendarDate;
   focus: "strength" | "running";
-  /** True for every week after the program's first: Uke shows the new-week banner (Story 2.5). */
+  /**
+   * True for every week after the program's first: Uke shows the new-week banner (Story 2.5).
+   * False in week 9 of a strength program, where the program card takes its place (Story 2.7).
+   */
   isNewWeek: boolean;
+  /** Week 9 of a strength program without an answer: Uke shows the program card (R13). */
+  programCard: boolean;
   sessions: SessionView[];
 };
 
@@ -257,6 +262,7 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
       currentVersion: planWeek.currentVersion,
       programStart: program.startedOn,
       focus: program.focus,
+      renewalAnswer: program.renewalAnswer,
     })
     .from(planWeek)
     .innerJoin(program, eq(program.id, planWeek.programId))
@@ -288,7 +294,10 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
     programStart: week.programStart,
     today,
     focus: week.focus as CurrentWeek["focus"],
-    isNewWeek: week.weekStart > weekStart(week.programStart),
+    isNewWeek:
+      week.weekStart > weekStart(week.programStart) &&
+      !isRenewalWeek(week.focus, week.programStart, now),
+    programCard: isRenewalWeek(week.focus, week.programStart, now) && week.renewalAnswer === null,
     sessions: rows
       .map(({ session, slotId }) => toSessionView({ ...session, slotId }))
       .sort((a, b) => a.date.localeCompare(b.date)),

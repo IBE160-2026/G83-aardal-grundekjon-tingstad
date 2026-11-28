@@ -131,3 +131,6 @@ export const EASY_SHORT_SHARE_OF_LONG = 0.5;
 export const MIN_EASY_SHORT_KM = 2;
 /** R7: no planned run is more than 10 % above the longest run. */
 export const MAX_RUN_INCREASE = 1.1;
+
+/** A strength program lasts 8 weeks; the first visit in week 9 asks about a new one (R13). */
+export const PROGRAM_WEEKS = 8;

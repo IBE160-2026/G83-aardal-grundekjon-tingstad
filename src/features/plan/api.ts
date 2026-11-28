@@ -4,10 +4,12 @@
 
 import "server-only";
 
-export { dismissWelcomeHintAction } from "./actions";
+export { chooseProgramAction, dismissWelcomeHintAction } from "./actions";
 export { SessionDetailView } from "./components/session-view";
 export { WeekView } from "./components/week-view";
 export { isHintDismissed, WELCOME_HINT } from "./hints";
+export { chooseRenewal } from "./renewal";
+export type { RenewalAnswer } from "./renewal";
 export { previewReplan, replanFromToday, startsNewProgram } from "./replan";
 export type { ReplanPreview, ReplanResult } from "./replan";
 export { ensureCurrentWeek, getCurrentWeek, getSession } from "./week";
