@@ -2,7 +2,7 @@
 title: 'Story 3.4: Next week builds on my logs'
 type: 'feature'
 created: '2026-11-28'
-status: 'in-review'
+status: 'done'
 baseline_commit: '51ed0d59cfac5c68588263308a909e56d97d71f9'
 route: 'dispatch'
 review_loop_iteration: 0
@@ -87,12 +87,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `plan-constants.ts`, `progression.ts` + `tests/engine/progression.test.ts` -- AC 1–6
-- [ ] `plan.ts` `generateNextWeek` / `generateRenewedWeek` use it, and the copy keeps the load -- AC 1
-- [ ] `logging/` `getProgramLogs` + `api.ts` -- AC 7
-- [ ] `plan/week.ts`, `renewal.ts` pass the logs -- AC 1, 7
-- [ ] `tests/integration/plan.test.ts` -- the stored week has the progressed values (strength and run) -- AC 7
-- [ ] README, `sensorveiledning-sporbarhet.md`, `sprint-status.yaml` -- CLAUDE.md
+- [x] `plan-constants.ts`, `progression.ts` + `tests/engine/progression.test.ts` -- AC 1–6
+- [x] `plan.ts` `generateNextWeek` / `generateRenewedWeek` use it, and the copy keeps the load -- AC 1
+- [x] `logging/` `getProgramLogs` + `api.ts` -- AC 7
+- [x] `plan/week.ts`, `renewal.ts` pass the logs -- AC 1, 7
+- [x] `tests/integration/plan.test.ts` -- the stored week has the progressed values (strength and run) -- AC 7
+- [x] README, `sensorveiledning-sporbarhet.md`, `sprint-status.yaml` -- CLAUDE.md
 
 **Acceptance Criteria:**
 - Given logs of the previous week, when the next week is created, then its loads and distances follow R6, R7 and R12, and they are stored on the new plan version
@@ -101,11 +101,27 @@ context:
 
 ## Implementation Notes
 
+- Implementert direkte av hovedagenten (ingen underagent). Commits: `8906277` (motor og tabelltester), `7e931f5` (`generateNextWeek`), `80d2b0d` (logger fra plan og logging, integrasjonstester) og testtyping.
+- `getProgramLogs` i Code Map ble delt i to for å respektere eierskapet (AD-3). `logging.api.getFinishedLogs` gir loggene for gitte sesjonsplasser, og `plan/history.ts` `programLogs` setter dem sammen med det planlagte innholdet som plan eier.
+- Kopien av forrige uke beholder nå belastningen (før ble den satt til `null`), og progresjonen legges på etterpå.
+- Ukegrensen bruker forrige ukes loggede total over alle løpetyper, også den raske korte turen. Den angrer økninger på rolige korte turer først, og deretter langturen. En grense kutter aldri under planlagt verdi.
+- Et tilbakesteg som ikke gir lavere verdi etter avrunding, trekker ett trinn (0,5 kg, 0,5 km eller én rep), og aldri under 0 kg, 0,5 km eller 1 rep.
+- Lokalt: lint, typesjekk, format, `next build` og 250 tester er grønne. Integrasjonstestene kjører i CI.
+
 ## Spec Change Log
 
 - 2026-11-28: the engine tests showed that R7's 30-day cap (longest × 1.1) with 0.5 km steps stops a long run under 5 km from ever growing, which conflicts with the decision of at least +0.5 km. The user chose "at least one step": the cap is max(longest × 1.1, longest + 0.5). The frozen block and the matrix are updated with that decision. KEEP: the weekly cap of +10 %, undoing easy short runs first.
 
 ## Review Triage Log
+
+Gjennomgang gjort av hovedagenten selv (ingen underagenter startet uten ønske fra brukeren).
+
+| Funn | Verdikt | Bevis | Rute |
+| ---- | ------- | ----- | ---- |
+| R7 sin 30-dagersgrense låste langturer under 5 km med trinn på 0,5 km | high | Motortesten viste at 3 km aldri ble 3,5 | intent gap: brukeren valgte «minst ett trinn», se Spec Change Log |
+| En lokal variabel `exercises` skygget for biblioteket i `generateNextWeek` | high | Typesjekken og sju motortester feilet | patch: omdøpt til `progressed` |
+| Flere testforventninger var regnet feil (avrunding 52,25 → 52,5, ukegrensen ved én loggført tur) | medium | Testene feilet mot riktig regel | patch: forventningene rettet etter at reglene ble sjekket, uten å endre motoren |
+| Omplanlegging (2.6) bruker fortsatt startinnhold, ikke progresjon | low | `replanWeek` ble ikke endret (spec: «Never») | defer: står i spec som utenfor |
 
 ## Verification
 
