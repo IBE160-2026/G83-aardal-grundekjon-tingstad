@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { getActiveSlotId } from "@/features/logging/api";
+import { getActiveSlotId, getFinishedSlotIds } from "@/features/logging/api";
 import { getCurrentWeek, isHintDismissed, WeekView, WELCOME_HINT } from "@/features/plan/api";
 import { requireUserId } from "@/shared/auth/session";
 
@@ -25,14 +25,24 @@ export default async function WeekPage() {
     );
   }
 
-  const [showWelcome, activeSlotId] = await Promise.all([
+  const [showWelcome, activeSlotId, finishedSlotIds] = await Promise.all([
     isHintDismissed(userId, WELCOME_HINT).then((dismissed) => !dismissed),
     getActiveSlotId(userId, now),
+    getFinishedSlotIds(
+      userId,
+      week.sessions.map((s) => s.slotId),
+      week.today,
+    ),
   ]);
   return (
     <>
       <h1 className="text-display text-text">Uke</h1>
-      <WeekView week={week} showWelcome={showWelcome} activeSlotId={activeSlotId} />
+      <WeekView
+        week={week}
+        showWelcome={showWelcome}
+        activeSlotId={activeSlotId}
+        finishedSlotIds={finishedSlotIds}
+      />
     </>
   );
 }

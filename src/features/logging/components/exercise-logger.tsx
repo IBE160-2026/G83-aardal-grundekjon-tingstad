@@ -161,6 +161,12 @@ export function ExerciseLogger({
         {status}
       </p>
 
+      {active ? null : (
+        <p className="text-body text-text">
+          <span aria-hidden="true">✓ </span>Økta er fullført.
+        </p>
+      )}
+
       {active && setNumber !== null ? (
         <>
           {exercise.bodyweight ? null : (

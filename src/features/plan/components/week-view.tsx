@@ -36,10 +36,13 @@ function DayRow({
   day,
   focus,
   activeSlotId,
+  finished,
 }: {
   day: DayView;
   focus: CurrentWeek["focus"];
   activeSlotId: string | null;
+  /** The session is finished (Story 3.3): «✓ Fullført». */
+  finished: boolean;
 }) {
   const base = "flex flex-col gap-1 rounded-md bg-surface text-text";
   const name = dayName(day.date);
@@ -60,7 +63,7 @@ function DayRow({
   const meta = sessionMeta(day);
   // Today's session opens logging (Story 3.1, 3.2); other days open the plan's session page.
   const logs = day.today;
-  const resume = logs && activeSlotId === day.session.slotId;
+  const resume = logs && !finished && activeSlotId === day.session.slotId;
   return (
     <li>
       <Link
@@ -76,6 +79,11 @@ function DayRow({
         </span>
         {meta ? <span className="text-meta text-text-muted">{meta}</span> : null}
         {resume ? <span className="text-label text-primary">Fortsett økta</span> : null}
+        {finished ? (
+          <span className="text-label text-success">
+            <span aria-hidden="true">✓ </span>Fullført
+          </span>
+        ) : null}
       </Link>
     </li>
   );
@@ -85,19 +93,26 @@ export function WeekView({
   week,
   showWelcome,
   activeSlotId = null,
+  finishedSlotIds = [],
 }: {
   week: CurrentWeek;
   showWelcome: boolean;
   /** Today's session the user has started but not finished: «Fortsett økta» (Story 3.1). */
   activeSlotId?: string | null;
+  /** The week's finished sessions (Story 3.3): counted, marked, and they end the banner. */
+  finishedSlotIds?: readonly string[];
 }) {
+  const finishedCount = week.sessions.filter((s) => finishedSlotIds.includes(s.slotId)).length;
   const days = buildDays(week.weekStart, week.programStart, week.today, week.sessions);
   const todayHasSession = days.some((d) => d.today && d.type === "session");
   const next = todayHasSession ? null : nextSession(week.sessions, week.today);
   return (
     <>
       {/* Until Epic 3 logs sessions the banner shows the whole week; then it goes after the first. */}
-      {week.isNewWeek ? <Banner label="Ny uke">{NEW_WEEK_BANNER}</Banner> : null}
+      {/* The banner shows until the first session of the week is finished (FR4, Story 3.3). */}
+      {week.isNewWeek && finishedCount === 0 ? (
+        <Banner label="Ny uke">{NEW_WEEK_BANNER}</Banner>
+      ) : null}
       {/* Week 9 of a strength program: the program card takes the banner's place (Story 2.7). */}
       {week.programCard ? <ProgramCard /> : null}
       {showWelcome ? (
@@ -109,15 +124,21 @@ export function WeekView({
         <p className="text-body text-text">{NO_SESSIONS_LEFT}</p>
       ) : (
         <ProgressBar
-          label={progressText(0, week.sessions.length)}
-          value={0}
+          label={progressText(finishedCount, week.sessions.length)}
+          value={finishedCount}
           max={week.sessions.length}
         />
       )}
       {next ? <p className="text-body text-text">{nextSessionText(next)}</p> : null}
       <ul className="flex flex-col gap-gap-card">
         {days.map((day) => (
-          <DayRow key={day.date} day={day} focus={week.focus} activeSlotId={activeSlotId} />
+          <DayRow
+            key={day.date}
+            day={day}
+            focus={week.focus}
+            activeSlotId={activeSlotId}
+            finished={day.type === "session" && finishedSlotIds.includes(day.session.slotId)}
+          />
         ))}
       </ul>
     </>

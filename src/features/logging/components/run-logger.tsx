@@ -18,8 +18,8 @@ import {
 } from "../validation";
 
 // Løpelogg (Story 3.2, UX-DR19): one screen with «Distanse (km)» and «Tid (min:sek)», and
-// «Fullfør økt» as the only primary button. The run is saved on the server; until Story 3.3 adds
-// the effort screen, Løpelogg stays open and says the run is saved (decision 2026-11-28).
+// «Fullfør økt» as the only primary button. The run is saved on the server, and then the effort
+// screen opens (Story 3.3).
 
 const SAVE_FAILED = "Kunne ikke lagre økta. Prøv igjen.";
 const SAVED = "Løpeturen er lagret.";
@@ -71,8 +71,9 @@ export function RunLogger({ slotId, runType, active, saved }: Props) {
           }
           return;
         }
+        // The effort screen takes over after the save (Story 3.3).
         setStatus(SAVED);
-        router.refresh();
+        router.push(`/okt/${slotId}/fullfor`);
       } catch {
         setSaveError(SAVE_FAILED);
       } finally {
@@ -85,9 +86,10 @@ export function RunLogger({ slotId, runType, active, saved }: Props) {
   if (!active) {
     return (
       <p className="text-body text-text">
+        <span aria-hidden="true">✓ </span>Økta er fullført.
         {saved
-          ? `Løpt ${formatKm(saved.distanceKm)} km på ${formatDuration(saved.durationSeconds)}.`
-          : "Økta er ferdig og kan ikke endres."}
+          ? ` Du løp ${formatKm(saved.distanceKm)} km på ${formatDuration(saved.durationSeconds)}.`
+          : ""}
       </p>
     );
   }

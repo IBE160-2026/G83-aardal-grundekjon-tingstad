@@ -1,10 +1,13 @@
 import Link from "next/link";
 
+import { buttonClass } from "@/shared/ui/button";
+
 import type { LoggingSession } from "../log";
 import { statusText } from "../progress";
 
 // Øktoversikt (Story 3.1, UX-DR17): every exercise of today's strength session as an
-// `exercise-row` with its status as icon and text, in any order. «Fullfør økt» comes with 3.3.
+// `exercise-row` with its status as icon and text, in any order, and «Fullfør økt» (Story 3.3)
+// with no extra confirmation when sets are missing.
 
 type Props = {
   slotId: string;
@@ -23,7 +26,9 @@ export function SessionOverview({ slotId, title, day, session }: Props) {
       {session.active ? (
         <p className="text-body text-text">Velg en øvelse. Du bestemmer rekkefølgen selv.</p>
       ) : (
-        <p className="text-body text-text">Økta er ferdig og kan ikke endres.</p>
+        <p className="text-body text-text">
+          <span aria-hidden="true">✓ </span>Økta er fullført.
+        </p>
       )}
       <ul className="flex flex-col gap-gap-card">
         {session.exercises.map((exercise) => {
@@ -44,6 +49,11 @@ export function SessionOverview({ slotId, title, day, session }: Props) {
           );
         })}
       </ul>
+      {session.active ? (
+        <Link href={`/okt/${slotId}/fullfor`} className={buttonClass("primary")}>
+          Fullfør økt
+        </Link>
+      ) : null}
     </>
   );
 }
