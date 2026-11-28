@@ -384,6 +384,10 @@ describe.skipIf(!DATABASE_URL)("replanning after a profile change (Story 2.6)", 
   it("previews the changed days and makes version 2 from today, keeping past slots", async () => {
     const id = await newUser(THREE);
     const first = await getCurrentWeek(id, MONDAY);
+    // Read version 1's content now: after the change the same slots show version 2.
+    const [oldMonday, oldWednesday] = await Promise.all(
+      (first?.sessions ?? []).slice(0, 2).map((s) => getSession(id, s.slotId)),
+    );
 
     const preview = await previewReplan(id, THREE, AT_HOME, WEDNESDAY);
     expect(preview?.lines.length).toBeGreaterThan(0);
@@ -405,9 +409,6 @@ describe.skipIf(!DATABASE_URL)("replanning after a profile change (Story 2.6)", 
     expect(week?.sessions.map((s) => s.slotId)).toEqual(first?.sessions.map((s) => s.slotId));
     const [monday, wednesday] = await Promise.all(
       (week?.sessions ?? []).slice(0, 2).map((s) => getSession(id, s.slotId)),
-    );
-    const [oldMonday, oldWednesday] = await Promise.all(
-      (first?.sessions ?? []).slice(0, 2).map((s) => getSession(id, s.slotId)),
     );
     expect(monday?.exercises).toEqual(oldMonday?.exercises);
     expect(wednesday?.exercises).not.toEqual(oldWednesday?.exercises);

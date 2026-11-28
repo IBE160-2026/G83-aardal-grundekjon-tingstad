@@ -82,7 +82,10 @@ test("saving the same answers says nothing was changed", async ({ page }) => {
   await startDemoA(page);
   await openEdit(page);
   await page.getByRole("button", { name: "Lagre endringer" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Du har ikke endret noe.");
+  // Next.js has its own route announcer with role alert, so look for the message itself.
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Du har ikke endret noe." }),
+  ).toBeVisible();
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
