@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke og redigering av profilen er på plass (Story 1.1–1.6, 2.1–2.6). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen og 8-ukers styrkeprogram er på plass (Story 1.1–1.6, 2.1–2.7). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -55,7 +55,9 @@ En ny bruker uten profil sendes fra alle appens sider til `/onboarding` (Story 2
 
 Første gang en bruker med profil åpner **Uke**, lages programmet og første uke fra planmotoren (Story 2.3): én versjon per uke, lagret i databasen, og dager før programstart planlegges ikke. Uke viser en rad per dag, hviledager med en kort støttelinje, «X av Y økter» (X er 0 til logging kommer i Epic 3) og «Neste økt» når dagen er fri. Trykk på en økt for å se øvelsene med sett og repetisjoner, eller løpetypen og distansen. Første gang du åpner appen i en ny uke (mandag til søndag, norsk tid), lages den uka fra forrige lagrede uke (Story 2.5): alle dagene i mønsteret, med de samme øvelsene, settene og distansene til logging og progresjon kommer i Epic 3. Uker du har hoppet over fylles ikke inn. Fra programmets andre uke viser Uke banneret «Ny uke, dette blir bra! …» øverst.
 
-Planen bruker flere tabeller (`program`, `plan_week`, `plan_version`, `session_slot`, `version_session` og `user_hint`). **Husk å kjøre migreringene mot Supabase før en deploy som trenger dem** (se «Kjør migreringene mot Supabase»), ellers feiler Uke i den publiserte appen.
+Planen bruker flere tabeller (`program`, `plan_week`, `plan_version`, `session_slot`, `version_session` og `user_hint`). **Husk å kjøre migreringene mot Supabase før en deploy som trenger dem** (se «Kjør migreringene mot Supabase»), ellers feiler Uke i den publiserte appen. Story 2.7 legger til migrering `0004_program_renewal_answer` (kolonnen `program.renewal_answer`).
+
+Et styrkeprogram varer i 8 uker (Story 2.7, R13). I uke 9 viser Uke kortet «8 uker unnagjort! Vil du ha et nytt program?» i stedet for ny-uke-banneret. **Ja, nytt program** starter et nytt program fra i dag med samme fokus og antall økter, og med nye øvelser der biblioteket har alternativer der du trener. **Fortsett med dette** beholder programmet. Svaret lagres én gang. Fra uke 10 spør appen ikke lenger, og et løpeprogram har ingen tidsgrense.
 
 ### Slette kontoen
 
