@@ -3,12 +3,13 @@ import { randomUUID } from "node:crypto";
 import { eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
-import { getActiveSlotId, getLoggingSession } from "@/features/logging/api";
+import { getActiveSlotId, getLoggingSession, getRunSession } from "@/features/logging/api";
 import { logSet, removeSet } from "@/features/logging/log";
+import { saveRun } from "@/features/logging/run";
 import { getCurrentWeek } from "@/features/plan/api";
 import { saveProfile } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
-import { sessionLog, setLog, user } from "@/shared/db/schema";
+import { runLog, sessionLog, setLog, user } from "@/shared/db/schema";
 
 // Story 3.1: logging a strength session set by set (FR7, AD-8, NFR9, NFR11). Runs against the
 // compose Postgres; skipped without DATABASE_URL, but never skipped in CI.
@@ -232,5 +233,111 @@ describe.skipIf(!DATABASE_URL)("logging a strength session (Story 3.1)", () => {
     const week = await getCurrentWeek(id, THURSDAY);
     const thursday = await getLoggingSession(id, week!.sessions[1].slotId, THURSDAY);
     expect(thursday?.firstTime).not.toContain(exerciseId);
+  });
+});
+
+// Story 3.2: logging a run's distance and time (FR7, NFR9, NFR11). Profile C runs Monday,
+// Wednesday and Saturday; the program starts on Monday 23 November 2026.
+describe.skipIf(!DATABASE_URL)("logging a run (Story 3.2)", () => {
+  const RUNNER = {
+    focus: "running",
+    experience: "beginner",
+    goal: "10k",
+    longestRunKm: 3,
+    sessionsPerWeek: 3,
+  } as const;
+  const WEDNESDAY = new Date("2026-11-25T10:00:00Z");
+
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  async function runner() {
+    const id = randomUUID();
+    await getDb()
+      .insert(user)
+      .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+    await saveProfile(id, RUNNER);
+    const week = await getCurrentWeek(id, MONDAY);
+    return { id, week: week! };
+  }
+  const runsOf = (userId: string) =>
+    getDb()
+      .select({ distanceKm: runLog.distanceKm, durationSeconds: runLog.durationSeconds })
+      .from(runLog)
+      .where(eq(runLog.userId, userId));
+
+  it("shows today's run with nothing saved, and refuses a strength session or another user's run", async () => {
+    const { id, week } = await runner();
+    const slotId = week.sessions[0].slotId;
+    expect(await getRunSession(id, slotId, MONDAY)).toMatchObject({
+      active: true,
+      status: "not_started",
+      saved: null,
+    });
+    const other = await runner();
+    expect(await getRunSession(other.id, slotId, MONDAY)).toBeNull();
+    const lifter = await userWithSession();
+    expect(await getRunSession(lifter.id, lifter.slotId, TUESDAY)).toBeNull();
+  });
+
+  it("saves distance and time once, starts the session log, and changes it when saved again", async () => {
+    const { id, week } = await runner();
+    const slotId = week.sessions[0].slotId;
+    const run = { slotId, distance: "5,2", duration: "31:05" };
+
+    expect(await saveRun(id, run, MONDAY)).toEqual({ ok: true, data: null });
+    expect(await saveRun(id, run, MONDAY)).toEqual({ ok: true, data: null });
+    expect(await runsOf(id)).toEqual([{ distanceKm: 5.2, durationSeconds: 1865 }]);
+    expect(await getActiveSlotId(id, MONDAY)).toBe(slotId);
+
+    await saveRun(id, { slotId, distance: 5.5, duration: "32:00" }, MONDAY);
+    expect(await runsOf(id)).toEqual([{ distanceKm: 5.5, durationSeconds: 1920 }]);
+    // Coming back shows the saved values from the database.
+    expect(await getRunSession(id, slotId, MONDAY)).toMatchObject({
+      status: "in_progress",
+      saved: { distanceKm: 5.5, durationSeconds: 1920 },
+    });
+  });
+
+  it("rejects invalid values with the field message and stores nothing", async () => {
+    const { id, week } = await runner();
+    const slotId = week.sessions[0].slotId;
+    expect(await saveRun(id, { slotId, distance: "0", duration: "31:05" }, MONDAY)).toMatchObject({
+      ok: false,
+      fieldErrors: { distance: "Distansen må være mer enn 0 km." },
+    });
+    expect(await saveRun(id, { slotId, distance: "5", duration: "31:75" }, MONDAY)).toMatchObject({
+      ok: false,
+      fieldErrors: { duration: "Skriv tiden som min:sek, for eksempel 25:30." },
+    });
+    expect(
+      await saveRun(id, { slotId, distance: "150", duration: "700:00" }, MONDAY),
+    ).toMatchObject({
+      ok: false,
+      fieldErrors: {
+        distance: "Distansen kan være høyst 100 km.",
+        duration: "Tiden kan være høyst 600 minutter.",
+      },
+    });
+    expect(await runsOf(id)).toEqual([]);
+    expect(await getDb().select().from(sessionLog).where(eq(sessionLog.userId, id))).toEqual([]);
+  });
+
+  it("saves only today's run, and nothing once the session is finished", async () => {
+    const { id, week } = await runner();
+    const slotId = week.sessions[0].slotId;
+    const run = { slotId, distance: "5", duration: "30:00" };
+    expect(await saveRun(id, run, WEDNESDAY)).toMatchObject({ ok: false, code: "not_today" });
+
+    await saveRun(id, run, MONDAY);
+    await getDb().update(sessionLog).set({ status: "finished" }).where(eq(sessionLog.userId, id));
+    expect(await saveRun(id, { ...run, distance: "6" }, MONDAY)).toMatchObject({
+      ok: false,
+      code: "finished",
+    });
+    expect(await getRunSession(id, slotId, MONDAY)).toMatchObject({ active: false });
   });
 });

@@ -73,3 +73,77 @@ export function validateSet(
 export function formatKg(kg: number): string {
   return String(kg).replace(".", ",");
 }
+
+// Validation of a logged run (Story 3.2, FR7, NFR9): distance in km with at most one decimal,
+// time as min:sec. Pure, so Løpelogg shows the same messages as the server.
+
+export const MAX_DISTANCE_KM = 100;
+export const MAX_DURATION_SECONDS = 600 * 60;
+export const DISTANCE_STEP_KM = 0.1;
+export const DURATION_STEP_SECONDS = 5;
+
+export const RUN_MESSAGES = {
+  number: "Skriv et tall.",
+  distancePositive: "Distansen må være mer enn 0 km.",
+  distanceMax: `Distansen kan være høyst ${MAX_DISTANCE_KM} km.`,
+  distanceDecimals: "Skriv distansen med høyst én desimal.",
+  durationFormat: "Skriv tiden som min:sek, for eksempel 25:30.",
+  durationPositive: "Tiden må være mer enn 0.",
+  durationMax: "Tiden kan være høyst 600 minutter.",
+} as const;
+
+export type RunValues = { distanceKm: number; durationSeconds: number };
+export type RunErrors = { distance?: string; duration?: string };
+
+/** «25:30» → 1530 seconds; null when it is not minutes and two-digit seconds below 60. */
+export function parseDuration(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const match = /^(\d{1,3}):([0-5]\d)$/.exec(value.trim());
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+/** 1530 seconds → «25:30». */
+export function formatDuration(seconds: number): string {
+  const whole = Math.max(0, Math.round(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+/** A distance for display and for the stepper: 5.2 → «5,2». */
+export function formatKm(km: number): string {
+  return (Math.round(km * 10) / 10).toFixed(1).replace(".", ",");
+}
+
+function checkDistance(value: unknown): string | number {
+  const km = parseNumber(value);
+  if (km === null) return RUN_MESSAGES.number;
+  if (km <= 0) return RUN_MESSAGES.distancePositive;
+  if (km > MAX_DISTANCE_KM) return RUN_MESSAGES.distanceMax;
+  if (Math.abs(km * 10 - Math.round(km * 10)) > 1e-9) return RUN_MESSAGES.distanceDecimals;
+  return Math.round(km * 10) / 10;
+}
+
+function checkDuration(value: unknown): string | number {
+  const seconds = parseDuration(value);
+  if (seconds === null) return RUN_MESSAGES.durationFormat;
+  if (seconds <= 0) return RUN_MESSAGES.durationPositive;
+  if (seconds > MAX_DURATION_SECONDS) return RUN_MESSAGES.durationMax;
+  return seconds;
+}
+
+/** The run's values, or the message for each field that is wrong. */
+export function validateRun(input: {
+  distance: unknown;
+  duration: unknown;
+}): { ok: true; values: RunValues } | { ok: false; errors: RunErrors } {
+  const distance = checkDistance(input.distance);
+  const duration = checkDuration(input.duration);
+  const errors: RunErrors = {};
+  if (typeof distance === "string") errors.distance = distance;
+  if (typeof duration === "string") errors.duration = duration;
+  if (errors.distance || errors.duration) return { ok: false, errors };
+  return {
+    ok: true,
+    values: { distanceKm: distance as number, durationSeconds: duration as number },
+  };
+}

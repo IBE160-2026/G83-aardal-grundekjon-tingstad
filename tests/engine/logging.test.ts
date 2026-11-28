@@ -6,7 +6,17 @@ import {
   statusText,
   type PlannedExerciseView,
 } from "@/features/logging/progress";
-import { formatKg, parseNumber, SET_MESSAGES, validateSet } from "@/features/logging/validation";
+import {
+  formatDuration,
+  formatKg,
+  formatKm,
+  parseDuration,
+  parseNumber,
+  RUN_MESSAGES,
+  SET_MESSAGES,
+  validateRun,
+  validateSet,
+} from "@/features/logging/validation";
 
 // Story 3.1: the pure parts of logging a set: validation, status and where to go next.
 
@@ -91,5 +101,50 @@ describe("session progress", () => {
     expect(nextExerciseId([open("a"), done("b"), open("c")], "b")).toBe("c");
     expect(nextExerciseId([open("a"), done("b"), done("c")], "c")).toBe("a");
     expect(nextExerciseId([done("a"), done("b")], "b")).toBeNull();
+  });
+});
+
+describe("validating a run (Story 3.2)", () => {
+  it("accepts km with one decimal and time as min:sec, also above 59 minutes", () => {
+    expect(validateRun({ distance: "5,2", duration: "31:05" })).toEqual({
+      ok: true,
+      values: { distanceKm: 5.2, durationSeconds: 1865 },
+    });
+    expect(validateRun({ distance: 21.1, duration: "125:00" })).toEqual({
+      ok: true,
+      values: { distanceKm: 21.1, durationSeconds: 7500 },
+    });
+  });
+
+  it("rejects zero, negative, too many decimals and too high values with a message per field", () => {
+    expect(validateRun({ distance: "0", duration: "0:00" })).toEqual({
+      ok: false,
+      errors: { distance: RUN_MESSAGES.distancePositive, duration: RUN_MESSAGES.durationPositive },
+    });
+    expect(validateRun({ distance: "-1", duration: "31" })).toEqual({
+      ok: false,
+      errors: { distance: RUN_MESSAGES.distancePositive, duration: RUN_MESSAGES.durationFormat },
+    });
+    expect(validateRun({ distance: "5,25", duration: "31:75" })).toEqual({
+      ok: false,
+      errors: { distance: RUN_MESSAGES.distanceDecimals, duration: RUN_MESSAGES.durationFormat },
+    });
+    expect(validateRun({ distance: "150", duration: "700:00" })).toEqual({
+      ok: false,
+      errors: { distance: RUN_MESSAGES.distanceMax, duration: RUN_MESSAGES.durationMax },
+    });
+    expect(validateRun({ distance: "abc", duration: "" })).toEqual({
+      ok: false,
+      errors: { distance: RUN_MESSAGES.number, duration: RUN_MESSAGES.durationFormat },
+    });
+  });
+
+  it("reads and writes min:sec and km with a decimal comma", () => {
+    expect(parseDuration("5:07")).toBe(307);
+    expect(parseDuration("5:7")).toBeNull();
+    expect(formatDuration(307)).toBe("5:07");
+    expect(formatDuration(7500)).toBe("125:00");
+    expect(formatKm(5.2)).toBe("5,2");
+    expect(formatKm(5)).toBe("5,0");
   });
 });
