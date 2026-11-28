@@ -134,13 +134,16 @@ test("a session opens from Uke: a strength session lists exercises with sets and
 
 test("a run shows its type and its distance in km with one decimal", async ({ page }) => {
   const expected = expectedWeek("C");
-  test.skip(expected.sessions.length === 0, "No session is left this week for profile C");
+  // Today's run opens Løpelogg (Story 3.2), so open a later run from the plan.
+  const later = expected.sessions.filter((s) => s.date !== toOsloDate(new Date()));
+  test.skip(later.length === 0, "No run after today is left this week for profile C");
   await startDemo(page, "C");
-  const first = expected.sessions[0];
+  const first = later[0];
   if (first.kind !== "run") throw new Error("profile C plans runs");
 
   await page
-    .getByRole("link", { name: new RegExp(SESSION_NAMES[first.runType]) })
+    .locator('a[href^="/uke/"]')
+    .filter({ hasText: SESSION_NAMES[first.runType] })
     .first()
     .click();
 

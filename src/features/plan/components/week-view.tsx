@@ -58,8 +58,8 @@ function DayRow({
     );
   }
   const meta = sessionMeta(day);
-  // Today's strength session opens logging (Story 3.1); everything else the plan's session page.
-  const logs = day.today && day.session.kind === "strength";
+  // Today's session opens logging (Story 3.1, 3.2); other days open the plan's session page.
+  const logs = day.today;
   const resume = logs && activeSlotId === day.session.slotId;
   return (
     <li>

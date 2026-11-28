@@ -20,6 +20,13 @@ type StepperProps = {
   unit?: string;
   decimals?: boolean;
   error?: string;
+  /** Reads the typed value as a number (default: a decimal number). Used for min:sec. */
+  parseValue?: (value: string) => number | null;
+  /** Writes a number back into the field (default: with `decimals`). */
+  formatValue?: (value: number) => string;
+  /** What one step is called on the buttons (default: the step and the unit). */
+  stepLabel?: string;
+  inputMode?: "decimal" | "numeric" | "text";
 };
 
 function parse(value: string): number | null {
@@ -41,14 +48,19 @@ export function Stepper({
   unit,
   decimals = false,
   error,
+  parseValue = parse,
+  formatValue,
+  stepLabel,
+  inputMode,
 }: StepperProps) {
   const id = useId();
   const errorId = `${id}-error`;
-  const stepText = `${format(step, decimals)}${unit ? ` ${unit}` : ""}`;
+  const stepText = stepLabel ?? `${format(step, decimals)}${unit ? ` ${unit}` : ""}`;
+  const write = formatValue ?? ((n: number) => format(n, decimals));
 
   function change(direction: 1 | -1) {
-    const current = parse(value) ?? 0;
-    onChange(format(Math.max(0, current + direction * step), decimals));
+    const current = parseValue(value) ?? 0;
+    onChange(write(Math.max(0, current + direction * step)));
   }
 
   const button =
@@ -71,7 +83,7 @@ export function Stepper({
         <input
           id={id}
           name={name}
-          inputMode={decimals ? "decimal" : "numeric"}
+          inputMode={inputMode ?? (decimals ? "decimal" : "numeric")}
           autoComplete="off"
           value={value}
           onChange={(event) => onChange(event.target.value)}
