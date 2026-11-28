@@ -1,12 +1,24 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, lt } from "drizzle-orm";
 
 import { getProfile, type ProfileInput } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
 import { planVersion, planWeek, program, sessionSlot, versionSession } from "@/shared/db/schema";
-import { type EngineProfile, generateFirstWeek } from "@/shared/engine/plan";
-import type { SessionsPerWeek } from "@/shared/engine/plan-constants";
+import {
+  type EngineProfile,
+  generateFirstWeek,
+  generateNextWeek,
+  type PlannedExercise,
+  type PlannedSession,
+  type WeekPlan,
+} from "@/shared/engine/plan";
+import type {
+  RunType,
+  SessionsPerWeek,
+  StrengthTemplate,
+  Weekday,
+} from "@/shared/engine/plan-constants";
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
 import { getExercises } from "./library";
@@ -18,6 +30,8 @@ export type CurrentWeek = {
   programStart: CalendarDate;
   today: CalendarDate;
   focus: "strength" | "running";
+  /** True for every week after the program's first: Uke shows the new-week banner (Story 2.5). */
+  isNewWeek: boolean;
   sessions: SessionView[];
 };
 
@@ -33,12 +47,78 @@ function toEngineProfile(profile: ProfileInput): EngineProfile {
   } as EngineProfile;
 }
 
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/**
+ * The latest week of the program before `monday`, at its current version, in the engine's shape.
+ * An empty week when there is none, so the engine falls back to the starting values.
+ */
+async function previousWeek(
+  tx: Tx,
+  userId: string,
+  programId: string,
+  monday: CalendarDate,
+): Promise<WeekPlan> {
+  const [latest] = await tx
+    .select({ id: planWeek.id, weekStart: planWeek.weekStart, version: planWeek.currentVersion })
+    .from(planWeek)
+    .where(
+      and(
+        eq(planWeek.userId, userId),
+        eq(planWeek.programId, programId),
+        lt(planWeek.weekStart, monday),
+      ),
+    )
+    .orderBy(desc(planWeek.weekStart))
+    .limit(1);
+  if (!latest) return { weekStart: monday, sessions: [], fastShortRunKm: null };
+
+  const rows = await tx
+    .select({ session: versionSession })
+    .from(versionSession)
+    .innerJoin(planVersion, eq(planVersion.id, versionSession.planVersionId))
+    .where(
+      and(
+        eq(versionSession.userId, userId),
+        eq(planVersion.planWeekId, latest.id),
+        eq(planVersion.version, latest.version),
+      ),
+    );
+  const sessions = rows
+    .map(({ session }) => toPlannedSession(session))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  return { weekStart: latest.weekStart, sessions, fastShortRunKm: null };
+}
+
+/** A stored version session in the engine's shape; `nameKey` is the template or the run type. */
+function toPlannedSession(row: typeof versionSession.$inferSelect): PlannedSession {
+  const weekday = isoWeekday(row.date) as Weekday;
+  if (row.kind === "run") {
+    return {
+      kind: "run",
+      date: row.date,
+      weekday,
+      runType: row.nameKey as RunType,
+      distanceKm: row.distanceKm ?? 0,
+    };
+  }
+  return {
+    kind: "strength",
+    date: row.date,
+    weekday,
+    template: row.nameKey as StrengthTemplate,
+    exercises: (row.exercises ?? []) as PlannedExercise[],
+  };
+}
+
 /**
  * Makes sure the plan week that contains today exists (AD-7) and returns whether it does. Creates
- * the user's program from today if there is none, and the engine's version 1 of the first week.
- * Idempotent and race-safe: two simultaneous calls create one program, one week and one version,
- * because the unique keys make the second insert wait and then do nothing. A later week of an
- * existing program is not created here (Story 2.5), and a user without a profile gets nothing.
+ * the user's program from today if there is none, and the engine's version 1 of the week: the
+ * first week from the profile, a later week from the latest earlier week (Story 2.5). Only the
+ * week that contains today is created, so skipped weeks are never filled in. Idempotent and
+ * race-safe: two simultaneous calls create one program, one week and one version, because the
+ * unique keys make the second insert wait and then do nothing. A user without a profile gets
+ * nothing.
  */
 export async function ensureCurrentWeek(userId: string, now: Date): Promise<boolean> {
   const today = toOsloDate(now);
@@ -71,8 +151,6 @@ export async function ensureCurrentWeek(userId: string, now: Date): Promise<bool
       .where(and(eq(planWeek.programId, current.id), eq(planWeek.weekStart, monday)))
       .limit(1);
     if (existing) return true;
-    // Only the program's first week is generated from the profile here.
-    if (monday !== weekStart(current.startedOn)) return false;
 
     const [created] = await tx
       .insert(planWeek)
@@ -82,17 +160,27 @@ export async function ensureCurrentWeek(userId: string, now: Date): Promise<bool
     // Another request created the week while this one waited: nothing more to do.
     if (!created) return true;
 
-    const week = generateFirstWeek({
-      profile: toEngineProfile(profile),
-      exercises: getExercises(),
-      programStart: current.startedOn,
-      today,
-    });
+    const isFirstWeek = monday === weekStart(current.startedOn);
+    const week = isFirstWeek
+      ? generateFirstWeek({
+          profile: toEngineProfile(profile),
+          exercises: getExercises(),
+          programStart: current.startedOn,
+          today,
+        })
+      : generateNextWeek({
+          previous: await previousWeek(tx, userId, current.id, monday),
+          profile: toEngineProfile(profile),
+          exercises: getExercises(),
+          weekStart: monday,
+          fastShortRunKm: current.fastShortRunKm,
+          logs: [],
+        });
     const [version] = await tx
       .insert(planVersion)
       .values({ userId, planWeekId: created.id, version: 1 })
       .returning({ id: planVersion.id });
-    if (week.fastShortRunKm !== null) {
+    if (isFirstWeek && week.fastShortRunKm !== null) {
       await tx
         .update(program)
         .set({ fastShortRunKm: week.fastShortRunKm })
@@ -180,6 +268,7 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
     programStart: week.programStart,
     today,
     focus: week.focus as CurrentWeek["focus"],
+    isNewWeek: week.weekStart > weekStart(week.programStart),
     sessions: rows
       .map(({ session, slotId }) => toSessionView({ ...session, slotId }))
       .sort((a, b) => a.date.localeCompare(b.date)),
