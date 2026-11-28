@@ -1,0 +1,131 @@
+import { randomUUID } from "node:crypto";
+
+import { eq, like } from "drizzle-orm";
+import { afterAll, describe, expect, it } from "vitest";
+
+import { getCurrentWeek } from "@/features/plan/api";
+import { getProfile, saveProfile } from "@/features/profile/api";
+import { previewProfileEdit, saveProfileEdit } from "@/features/profile/edit";
+import { getDb } from "@/shared/db/client";
+import { planVersion, program, user } from "@/shared/db/schema";
+
+// Story 2.6: «Rediger profil» validates like onboarding, previews, and saves a confirmed change
+// once (FR3, NFR9, AD-7). Runs against the compose Postgres; skipped without DATABASE_URL, but
+// never skipped in CI.
+const DATABASE_URL = process.env.DATABASE_URL;
+if (process.env.CI && !DATABASE_URL) {
+  throw new Error(
+    "DATABASE_URL must be set in CI: the integration tests may not be skipped there.",
+  );
+}
+
+const DOMAIN = `profile-edit-${randomUUID().slice(0, 8)}.flexpt.test`;
+const MONDAY = new Date("2026-11-23T10:00:00Z");
+const WEDNESDAY = new Date("2026-11-25T10:00:00Z");
+
+const STRENGTH = {
+  focus: "strength",
+  experience: "beginner",
+  mainFocus: "full_body",
+  sessionsPerWeek: 3,
+  equipment: "gym",
+} as const;
+const STRENGTH_ANSWERS = {
+  focus: "strength",
+  mainFocus: "full_body",
+  experience: "beginner",
+  sessionsPerWeek: 3,
+  equipment: "gym",
+};
+
+async function newUser(): Promise<string> {
+  const id = randomUUID();
+  await getDb()
+    .insert(user)
+    .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+  await saveProfile(id, STRENGTH);
+  await getCurrentWeek(id, MONDAY);
+  return id;
+}
+
+const versions = async (id: string) =>
+  (await getDb().select().from(planVersion).where(eq(planVersion.userId, id))).length;
+
+describe.skipIf(!DATABASE_URL)("editing the profile (Story 2.6)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  it("rejects invalid values on the server with a plain-text message and saves nothing", async () => {
+    const id = await newUser();
+    for (const answers of [
+      { ...STRENGTH_ANSWERS, sessionsPerWeek: 7 },
+      { focus: "running", goal: "marathon", longestRun: "5", sessionsPerWeek: 3 },
+      { ...STRENGTH_ANSWERS, extra: "field" },
+      "not an object",
+    ]) {
+      const result = await saveProfileEdit(id, answers, "base", WEDNESDAY);
+      expect(result).toMatchObject({ ok: false, code: "invalid_input" });
+    }
+    const km = await previewProfileEdit(
+      id,
+      { focus: "running", goal: "10k", longestRun: "abc", sessionsPerWeek: 3 },
+      WEDNESDAY,
+    );
+    expect(km).toMatchObject({ ok: false, fieldErrors: { longestRun: expect.any(String) } });
+    expect(await getProfile(id)).toEqual(STRENGTH);
+    expect(await versions(id)).toBe(1);
+  });
+
+  it("says nothing changed for the same answers, and creates nothing", async () => {
+    const id = await newUser();
+    expect(await previewProfileEdit(id, STRENGTH_ANSWERS, WEDNESDAY)).toMatchObject({
+      ok: false,
+      code: "unchanged",
+    });
+    expect(await saveProfileEdit(id, STRENGTH_ANSWERS, "base", WEDNESDAY)).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(await versions(id)).toBe(1);
+  });
+
+  it("previews, then saves the profile and one new version; sending it again changes nothing", async () => {
+    const id = await newUser();
+    const atHome = { ...STRENGTH_ANSWERS, equipment: "home" };
+
+    const preview = await previewProfileEdit(id, atHome, WEDNESDAY);
+    expect(preview.ok).toBe(true);
+    const base = preview.ok ? preview.data.base : "";
+
+    expect(await saveProfileEdit(id, atHome, base, WEDNESDAY)).toEqual({ ok: true, data: null });
+    expect(await saveProfileEdit(id, atHome, base, WEDNESDAY)).toEqual({ ok: true, data: null });
+
+    expect(await getProfile(id)).toMatchObject({ equipment: "home" });
+    expect(await versions(id)).toBe(2);
+  });
+
+  it("saves nothing when the change is built on an older plan", async () => {
+    const id = await newUser();
+    const atHome = { ...STRENGTH_ANSWERS, equipment: "home" };
+    const result = await saveProfileEdit(id, atHome, "old-week:1", WEDNESDAY);
+    expect(result).toMatchObject({ ok: false, code: "stale" });
+    expect(await getProfile(id)).toEqual(STRENGTH);
+  });
+
+  it("starts a new program when the focus changes to running", async () => {
+    const id = await newUser();
+    const running = { focus: "running", goal: "5k", longestRun: "4,5", sessionsPerWeek: 2 };
+
+    const preview = await previewProfileEdit(id, running, WEDNESDAY);
+    const base = preview.ok ? preview.data.base : "";
+    expect(await saveProfileEdit(id, running, base, WEDNESDAY)).toEqual({ ok: true, data: null });
+
+    expect(await getProfile(id)).toMatchObject({ focus: "running", longestRunKm: 4.5 });
+    const programs = await getDb().select().from(program).where(eq(program.userId, id));
+    expect(programs.filter((p) => p.isCurrent).map((p) => p.focus)).toEqual(["running"]);
+    expect(programs).toHaveLength(2);
+  });
+});

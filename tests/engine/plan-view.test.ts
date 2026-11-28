@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import type { StrengthSession } from "@/shared/engine/plan";
 import {
   buildDays,
+  changeLines,
   dayName,
   distanceText,
   nextSession,
@@ -98,5 +100,62 @@ describe("counter and next session", () => {
 
   it("writes «Neste økt: dag, økt»", () => {
     expect(nextSessionText(sessions[1])).toBe("Neste økt: Torsdag, Fullkropp");
+  });
+});
+
+describe("before → after lines (Story 2.6)", () => {
+  const name = (id: string) => ({ squat: "Knebøy", goblet: "Goblet-knebøy" })[id] ?? id;
+  const strength = (template: StrengthSession["template"], ids: string[]): StrengthSession => ({
+    kind: "strength",
+    date: "2026-11-24",
+    weekday: 2,
+    template,
+    exercises: ids.map((exerciseId) => ({
+      exerciseId,
+      pattern: "squat",
+      sets: 3,
+      reps: 10,
+      bodyweight: false,
+      load: null,
+    })),
+  });
+
+  it("gives one line per changed exercise when the template stays", () => {
+    expect(
+      changeLines(
+        {
+          date: "2026-11-24",
+          before: strength("full_body", ["squat", "row"]),
+          after: strength("full_body", ["goblet", "row"]),
+        },
+        name,
+      ),
+    ).toEqual(["Tirsdag, Fullkropp: Knebøy 3 × 10 → Goblet-knebøy 3 × 10"]);
+  });
+
+  it("gives one line for the day when the template, the run or the day changes", () => {
+    expect(
+      changeLines(
+        {
+          date: "2026-11-24",
+          before: strength("full_body", ["squat"]),
+          after: strength("upper", ["squat"]),
+        },
+        name,
+      ),
+    ).toEqual(["Tirsdag: Fullkropp → Overkropp"]);
+    expect(
+      changeLines(
+        {
+          date: "2026-11-28",
+          before: { kind: "run", date: "2026-11-28", weekday: 6, runType: "long", distanceKm: 3 },
+          after: { kind: "run", date: "2026-11-28", weekday: 6, runType: "long", distanceKm: 4.5 },
+        },
+        name,
+      ),
+    ).toEqual(["Lørdag: Langtur 3,0 km → Langtur 4,5 km"]);
+    expect(
+      changeLines({ date: "2026-11-24", before: strength("full_body", []), after: null }, name),
+    ).toEqual(["Tirsdag: Fullkropp → Hviledag"]);
   });
 });

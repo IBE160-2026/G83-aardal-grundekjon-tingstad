@@ -6,7 +6,10 @@ import { exerciseLibrarySchema } from "@/shared/engine/exercise";
 import {
   floorToStep,
   generateFirstWeek,
+  changedDays,
   generateNextWeek,
+  inferSessionsPerWeek,
+  replanWeek,
   startingRunDistances,
   type EngineProfile,
   type RunningProfile,
@@ -22,6 +25,7 @@ import {
   STARTING_VOLUME,
   STRENGTH_TEMPLATES,
 } from "@/shared/engine/plan-constants";
+import { validateWeek } from "@/shared/engine/validate";
 
 const { exercises } = exerciseLibrarySchema.parse(
   JSON.parse(readFileSync(new URL("../../data/exercises/exercises.json", import.meta.url), "utf8")),
@@ -423,5 +427,134 @@ describe("the next week (Story 2.5)", () => {
     const snapshot = structuredClone(first);
     expect(next(profileD, first)).toEqual(next(profileD, first));
     expect(first).toEqual(snapshot);
+  });
+});
+
+function reverseKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(reverseKeys);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value)
+        .reverse()
+        .map(([k, v]) => [k, reverseKeys(v)]),
+    );
+  }
+  return value;
+}
+
+describe("replanning the rest of the week (Story 2.6)", () => {
+  const WEDNESDAY = "2026-11-25";
+  const SUNDAY = "2026-11-29";
+  const replan = (
+    current: WeekPlan,
+    profile: EngineProfile,
+    today: string,
+    previousSessionsPerWeek = profile.sessionsPerWeek,
+    programStart = MONDAY,
+  ) =>
+    replanWeek({
+      current,
+      profile,
+      previousSessionsPerWeek,
+      exercises,
+      programStart,
+      today,
+      fastShortRunKm: current.fastShortRunKm,
+    });
+  const strengthThree: StrengthProfile = { ...profileA, sessionsPerWeek: 3 };
+
+  it("keeps the sessions before today and gives the rest the new profile's content", () => {
+    const current = week(strengthThree);
+    const atHome: StrengthProfile = { ...strengthThree, equipment: "home" };
+
+    const next = replan(current, atHome, WEDNESDAY);
+
+    expect(next.sessions[0]).toEqual(current.sessions[0]);
+    expect(next.sessions.slice(1)).toEqual(week(atHome, MONDAY, WEDNESDAY).sessions);
+    for (const session of next.sessions.slice(1) as StrengthSession[]) {
+      for (const e of session.exercises) {
+        expect(exercises.find((x) => x.id === e.exerciseId)?.location).toBe("both");
+      }
+    }
+  });
+
+  it("replans from Monday: every session of the week is new, and the validator passes", () => {
+    const current = week(profileB);
+    const upperFocus: StrengthProfile = { ...profileB, mainFocus: "upper_body" };
+
+    const next = replan(current, upperFocus, MONDAY);
+
+    expect(next.sessions).toEqual(week(upperFocus).sessions);
+    expect(validateWeek(next, { profile: upperFocus, exercises, from: MONDAY })).toEqual([]);
+  });
+
+  it("on Sunday keeps Monday to Saturday and replans only Sunday's long run", () => {
+    const current = week(profileD);
+    const next = replan(current, { ...profileD, longestRunKm: 20 }, SUNDAY);
+    expect(next.sessions.slice(0, 3)).toEqual(current.sessions.slice(0, 3));
+    expect(next.sessions[3]).toMatchObject({ date: SUNDAY, runType: "long", distanceKm: 20 });
+  });
+
+  it("keeps this week's days when the session count changes, so R2 and R3 hold", () => {
+    // 4 sessions (Mon, Wed, Fri, Sun) changed to 5 on Thursday: the new pattern would give four
+    // training days in a row (Wed, Thu, Fri, Sat). This week keeps its days (decision 2026-11-28).
+    const four: StrengthProfile = { ...profileA, sessionsPerWeek: 4 };
+    const current = week(four);
+
+    const next = replan(current, { ...four, sessionsPerWeek: 5 }, "2026-11-26", 4);
+
+    expect(next.sessions).toEqual(current.sessions);
+    expect(validateWeek(next, { profile: four, exercises, from: MONDAY })).toEqual([]);
+  });
+
+  it("uses the program's fixed fast short run, and new distances for the other runs", () => {
+    const current = week(profileC);
+    const next = replan(current, { ...profileC, longestRunKm: 6 }, MONDAY);
+    expect((next.sessions as RunSession[]).map((r) => [r.runType, r.distanceKm])).toEqual([
+      ["easy_short", 3],
+      ["fast_short", 2],
+      ["long", 6],
+    ]);
+    expect(next.fastShortRunKm).toBe(2);
+  });
+
+  it("replans a first week that started mid-week only from the program start", () => {
+    const current = week(strengthThree, WEDNESDAY);
+    const next = replan(current, { ...strengthThree, equipment: "home" }, WEDNESDAY, 3, WEDNESDAY);
+    expect(next.sessions.map((s) => s.date)).toEqual(["2026-11-25", "2026-11-28"]);
+  });
+
+  it("rejects a today outside the week", () => {
+    expect(() => replan(week(profileA), profileA, "2026-11-30")).toThrow(RangeError);
+  });
+
+  it("infers the session count from the days and templates, preferring the given one on a tie", () => {
+    expect(inferSessionsPerWeek(week(strengthThree), MONDAY, 2)).toBe(3);
+    // Started on Saturday with 3 sessions: only Saturday, a full-body session. Five sessions would
+    // put legs on Saturday, so 3 is the only match.
+    expect(inferSessionsPerWeek(week(strengthThree, "2026-11-28"), "2026-11-28", 5)).toBe(3);
+    // From Sunday an empty week matches 2, 3 and 5 sessions: the preferred one wins if it matches,
+    // else the first match.
+    const empty = week(profileA, SUNDAY);
+    expect(inferSessionsPerWeek(empty, SUNDAY, 5)).toBe(5);
+    expect(inferSessionsPerWeek(empty, SUNDAY, 4)).toBe(2);
+  });
+
+  it("lists only the days that change, comparing content and not key order", () => {
+    const current = week(strengthThree);
+    const reordered: WeekPlan = {
+      ...current,
+      // Keys in reverse order at every level, as a database may return them.
+      sessions: current.sessions.map((s) => reverseKeys(s) as typeof s),
+    };
+    expect(changedDays(current, reordered)).toEqual([]);
+
+    const next = replan(current, { ...strengthThree, equipment: "home" }, WEDNESDAY);
+    expect(changedDays(current, next).map((c) => c.date)).toEqual(["2026-11-25", "2026-11-28"]);
+
+    const fewer: WeekPlan = { ...current, sessions: current.sessions.slice(0, 2) };
+    expect(changedDays(current, fewer)).toEqual([
+      { date: "2026-11-28", before: current.sessions[2], after: null },
+    ]);
   });
 });

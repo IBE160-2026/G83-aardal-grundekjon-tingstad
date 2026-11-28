@@ -8,5 +8,7 @@ export { dismissWelcomeHintAction } from "./actions";
 export { SessionDetailView } from "./components/session-view";
 export { WeekView } from "./components/week-view";
 export { isHintDismissed, WELCOME_HINT } from "./hints";
+export { previewReplan, replanFromToday, startsNewProgram } from "./replan";
+export type { ReplanPreview, ReplanResult } from "./replan";
 export { ensureCurrentWeek, getCurrentWeek, getSession } from "./week";
 export type { CurrentWeek, SessionDetail } from "./week";

@@ -1,9 +1,13 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
+import { getUserId, UNAUTHORIZED_MESSAGE } from "@/shared/auth/session";
 import { type ActionResult, fail, ok } from "@/shared/lib/result";
 
+import { EDIT_MESSAGES, type EditPreview, previewProfileEdit, saveProfileEdit } from "./edit";
 import { type Theme, THEME_COOKIE, THEME_COOKIE_MAX_AGE, themeSchema } from "./theme";
 
 const INVALID_THEME_MESSAGE = "Vi kunne ikke lagre valget. Prøv igjen.";
@@ -31,4 +35,38 @@ export async function setThemeAction(input: unknown): Promise<ActionResult<Theme
     });
   }
   return ok(theme);
+}
+
+/** «Lagre endringer» in «Rediger profil»: what the change does to this week. Saves nothing. */
+export async function previewProfileEditAction(
+  answers: unknown,
+): Promise<ActionResult<EditPreview>> {
+  const userId = await getUserId();
+  if (!userId) return fail("unauthorized", UNAUTHORIZED_MESSAGE);
+  try {
+    // The clock is read here and passed down, so the plan code stays testable (AD-13).
+    return await previewProfileEdit(userId, answers, new Date());
+  } catch (error) {
+    console.error("Profile edit preview failed", error);
+    return fail("unexpected", EDIT_MESSAGES.unexpected);
+  }
+}
+
+/** «Bekreft» in the dialog: replans and saves, then goes to Uke. Never returns on success. */
+export async function saveProfileEditAction(
+  answers: unknown,
+  base: unknown,
+): Promise<ActionResult<null>> {
+  const userId = await getUserId();
+  if (!userId) return fail("unauthorized", UNAUTHORIZED_MESSAGE);
+  let result: ActionResult<null>;
+  try {
+    result = await saveProfileEdit(userId, answers, base, new Date());
+  } catch (error) {
+    console.error("Profile edit failed", error);
+    return fail("unexpected", EDIT_MESSAGES.unexpected);
+  }
+  if (!result.ok) return result;
+  revalidatePath("/", "layout");
+  redirect("/uke");
 }
