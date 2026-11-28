@@ -8,6 +8,7 @@ import {
   date,
   doublePrecision,
   index,
+  integer,
   pgTable,
   smallint,
   text,
@@ -73,5 +74,26 @@ export const setLog = pgTable(
     check("set_log_reps_valid", sql`${table.reps} >= 0`),
     check("set_log_load_valid", sql`${table.loadKg} IS NULL OR ${table.loadKg} >= 0`),
     index("set_log_user_exercise_idx").on(table.userId, table.exerciseId),
+  ],
+);
+
+/** The logged run of a session (Story 3.2): distance in km with one decimal and time in seconds. */
+export const runLog = pgTable(
+  "run_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: userId(),
+    sessionLogId: uuid("session_log_id")
+      .notNull()
+      .unique("run_log_one_per_session")
+      .references(() => sessionLog.id, { onDelete: "cascade" }),
+    distanceKm: doublePrecision("distance_km").notNull(),
+    durationSeconds: integer("duration_seconds").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("run_log_distance_valid", sql`${table.distanceKm} > 0`),
+    check("run_log_duration_valid", sql`${table.durationSeconds} > 0`),
+    index("run_log_user_idx").on(table.userId),
   ],
 );

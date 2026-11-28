@@ -43,6 +43,13 @@
       "when": 1795886289163,
       "tag": "0005_logging_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795888429764,
+      "tag": "0006_run_log",
+      "breakpoints": true
     }
   ]
 }

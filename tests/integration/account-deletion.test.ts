@@ -17,6 +17,7 @@ import {
   planWeek,
   profile,
   program,
+  runLog,
   session,
   sessionLog,
   sessionSlot,
@@ -100,6 +101,7 @@ const USER_OWNED_TABLES = {
   user_hint: userHint.userId,
   session_log: sessionLog.userId,
   set_log: setLog.userId,
+  run_log: runLog.userId,
 } as const;
 
 // A user with a profile and a plan for Monday 2026-11-23: profile A has two sessions (Tue, Thu).
@@ -117,6 +119,7 @@ const WITH_PLAN = {
   user_hint: 1,
   session_log: 1,
   set_log: 1,
+  run_log: 1,
 };
 // A demo user has a profile but no plan yet; every plan table is empty.
 const DEMO_ONLY = {
@@ -129,6 +132,7 @@ const DEMO_ONLY = {
   user_hint: 0,
   session_log: 0,
   set_log: 0,
+  run_log: 0,
 };
 const NOTHING = Object.fromEntries(Object.keys(WITH_PLAN).map((name) => [name, 0]));
 
@@ -191,6 +195,10 @@ describe.skipIf(!DATABASE_URL)("deleting the account (Story 1.5)", () => {
       loadKg: 20,
       reps: 10,
     });
+    // A run log on the same session log (Story 3.2); real runs have their own log.
+    await getDb()
+      .insert(runLog)
+      .values({ userId: id, sessionLogId: log.id, distanceKm: 5, durationSeconds: 1800 });
     return { id, email };
   }
 
