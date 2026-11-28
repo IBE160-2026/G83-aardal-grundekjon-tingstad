@@ -3,7 +3,11 @@
 // Every function that touches user data takes the user id as its first argument and enforces
 // its own rules.
 
+export { ANSWER_MESSAGES, answersSchema, parseKm, type ProfileAnswers, toProfile } from "./answers";
+export { ProfileEditForm } from "./components/profile-edit-form";
+export { ProfileSummary } from "./components/profile-summary";
 export { ThemePicker } from "./components/theme-picker";
+export { toAnswers } from "./edit";
 export { getTheme } from "./get-theme";
 export { getProfile, saveProfile } from "./profile";
 export {
