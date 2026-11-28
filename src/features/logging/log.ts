@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, eq, gt, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, ne } from "drizzle-orm";
 import { z } from "zod";
 
 import { getSession, type SessionDetail } from "@/features/plan/api";
@@ -38,6 +38,11 @@ export type LoggingSession = {
   exercises: ExerciseProgress[];
   /** Exercises the user has never logged before this session: the card shows the one-time hint. */
   firstTime: string[];
+  /**
+   * What the user did last time per exercise logged before (Story 3.5): the load of the last set
+   * with a load in the latest earlier session, or the reps of its last set for bodyweight.
+   */
+  previous: Record<string, { loadKg: number | null; reps: number }>;
 };
 
 const refSchema = z.strictObject({
@@ -98,6 +103,49 @@ async function loggedBefore(
   return new Set(rows.map((r) => r.exerciseId));
 }
 
+/**
+ * The last load (or reps) per exercise from the latest earlier session the user logged it in,
+ * never this session (Story 3.5, FR5).
+ */
+async function previousSets(
+  userId: string,
+  exerciseIds: string[],
+  logId: string | null,
+): Promise<LoggingSession["previous"]> {
+  if (exerciseIds.length === 0) return {};
+  const rows = await getDb()
+    .select({
+      logId: setLog.sessionLogId,
+      exerciseId: setLog.exerciseId,
+      setNumber: setLog.setNumber,
+      loadKg: setLog.loadKg,
+      reps: setLog.reps,
+    })
+    .from(setLog)
+    .innerJoin(sessionLog, eq(sessionLog.id, setLog.sessionLogId))
+    .where(
+      and(
+        eq(setLog.userId, userId),
+        eq(sessionLog.userId, userId),
+        inArray(setLog.exerciseId, exerciseIds),
+        logId ? ne(setLog.sessionLogId, logId) : undefined,
+      ),
+    )
+    .orderBy(desc(sessionLog.startedOn), desc(sessionLog.createdAt), desc(setLog.setNumber));
+  const previous: LoggingSession["previous"] = {};
+  for (const exerciseId of exerciseIds) {
+    const latestLog = rows.find((r) => r.exerciseId === exerciseId)?.logId;
+    if (!latestLog) continue;
+    // Rows are newest first and highest set first: the first one with a load is the last set
+    // with a load; for bodyweight the first one is the last set.
+    const sets = rows.filter((r) => r.exerciseId === exerciseId && r.logId === latestLog);
+    const withLoad = sets.find((r) => r.loadKg !== null);
+    const last = withLoad ?? sets[0];
+    previous[exerciseId] = { loadKg: last.loadKg, reps: last.reps };
+  }
+  return previous;
+}
+
 /** The user's strength session with what is logged so far. Null when it is not theirs. */
 export async function getLoggingSession(
   userId: string,
@@ -110,6 +158,7 @@ export async function getLoggingSession(
   const sets = log ? await readSets(userId, log.id) : [];
   const ids = session.exercises.map((e) => e.exerciseId);
   const before = await loggedBefore(userId, ids, log?.id ?? null);
+  const previous = await previousSets(userId, ids, log?.id ?? null);
   // An open log from an earlier day counts as finished (the midnight rule, Story 3.3).
   const status = log
     ? effectiveLogStatus(
@@ -123,6 +172,7 @@ export async function getLoggingSession(
     status,
     exercises: session.exercises.map((e) => exerciseProgress(e, sets)),
     firstTime: ids.filter((id) => !before.has(id)),
+    previous,
   };
 }
 

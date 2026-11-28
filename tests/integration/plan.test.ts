@@ -10,6 +10,7 @@ import {
   getSession,
   isHintDismissed,
   previewReplan,
+  previousPace,
   recordFinishedSession,
   replanFromToday,
   WELCOME_HINT,
@@ -763,5 +764,52 @@ describe.skipIf(!DATABASE_URL)("the next week builds on the logs (Story 3.4)", (
       ["fast_short", 2],
       ["long", 3.5],
     ]);
+  });
+});
+
+// Story 3.5: the previous pace per run type on Uke, and for Løpelogg (FR5).
+describe.skipIf(!DATABASE_URL)("previous pace (Story 3.5)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  it("shows the pace of the previous run of the same type, and nothing the first time", async () => {
+    // Profile C from Monday: easy short Monday, fast short Wednesday, long run Saturday.
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    expect(week?.paces).toEqual({});
+    const [monday, wednesday] = week!.sessions;
+    const at = (date: string) => new Date(`${date}T10:00:00Z`);
+
+    await saveRun(
+      id,
+      { slotId: monday.slotId, distance: "2,0", duration: "12:00" },
+      at(monday.date),
+    );
+    await finishSession(id, { slotId: monday.slotId, effort: "ok" }, at(monday.date));
+    await saveRun(
+      id,
+      { slotId: wednesday.slotId, distance: "2,0", duration: "10:30" },
+      at(wednesday.date),
+    );
+    await finishSession(id, { slotId: wednesday.slotId, effort: "ok" }, at(wednesday.date));
+
+    // Next week: each run type shows its own previous pace; the long run was never run.
+    const next = await getCurrentWeek(id, new Date("2026-11-30T10:00:00Z"));
+    const byType = Object.fromEntries(
+      next!.sessions.map((s) => [s.nameKey, next!.paces[s.slotId]]),
+    );
+    expect(byType).toEqual({ easy_short: "6:00", fast_short: "5:15", long: undefined });
+
+    const fast = next!.sessions.find((s) => s.nameKey === "fast_short")!;
+    expect(
+      await previousPace(
+        id,
+        { slotId: fast.slotId, date: fast.date, runType: "fast_short" },
+        fast.date,
+      ),
+    ).toBe("5:15");
   });
 });
