@@ -50,6 +50,13 @@
       "when": 1795888429764,
       "tag": "0006_run_log",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795889714994,
+      "tag": "0007_running_goal_reached",
+      "breakpoints": true
     }
   ]
 }

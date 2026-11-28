@@ -8,6 +8,7 @@ export { chooseProgramAction, dismissWelcomeHintAction } from "./actions";
 export { SessionDetailView } from "./components/session-view";
 export { WeekView } from "./components/week-view";
 export { isHintDismissed, WELCOME_HINT } from "./hints";
+export { recordFinishedSession } from "./goal";
 export { chooseRenewal } from "./renewal";
 export type { RenewalAnswer } from "./renewal";
 export { previewReplan, replanFromToday, startsNewProgram } from "./replan";

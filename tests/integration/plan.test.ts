@@ -10,6 +10,7 @@ import {
   getSession,
   isHintDismissed,
   previewReplan,
+  recordFinishedSession,
   replanFromToday,
   WELCOME_HINT,
 } from "@/features/plan/api";
@@ -628,5 +629,73 @@ describe.skipIf(!DATABASE_URL)("the 8-week strength program (Story 2.7)", () => 
     expect((await programs(id)).map((p) => p.renewalAnswer)).toEqual([null]);
     expect(renewalAnswerSchema.safeParse("maybe").success).toBe(false);
     expect(renewalAnswerSchema.safeParse("new").success).toBe(true);
+  });
+});
+
+// Story 3.3: "running goal reached" is stored once on the current running program (R14, AD-7).
+describe.skipIf(!DATABASE_URL)("the running goal (Story 3.3)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  const reachedOn = async (userId: string) =>
+    (await getDb().select().from(program).where(eq(program.userId, userId))).map(
+      (p) => p.runningGoalReachedOn,
+    );
+
+  it("is reached at the goal distance, not below, and only stored the first time", async () => {
+    // Profile C's goal is 10 km.
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    const slotId = week!.sessions[0].slotId;
+
+    expect(
+      await recordFinishedSession(
+        id,
+        { slotId, distanceKm: 9.9, status: "completed" },
+        "2026-11-23",
+      ),
+    ).toBe(false);
+    expect(await reachedOn(id)).toEqual([null]);
+    expect(
+      await recordFinishedSession(
+        id,
+        { slotId, distanceKm: 10, status: "completed" },
+        "2026-11-23",
+      ),
+    ).toBe(true);
+    expect(
+      await recordFinishedSession(
+        id,
+        { slotId, distanceKm: 12, status: "completed" },
+        "2026-11-25",
+      ),
+    ).toBe(false);
+    expect(await reachedOn(id)).toEqual(["2026-11-23"]);
+  });
+
+  it("does nothing for a strength user or another user's slot", async () => {
+    const lifter = await newUser(PROFILE_A);
+    const week = await getCurrentWeek(lifter, MONDAY);
+    const slotId = week!.sessions[0].slotId;
+    expect(
+      await recordFinishedSession(
+        lifter,
+        { slotId, distanceKm: 50, status: "completed" },
+        "2026-11-24",
+      ),
+    ).toBe(false);
+    const runner = await newUser(PROFILE_C);
+    await getCurrentWeek(runner, MONDAY);
+    expect(
+      await recordFinishedSession(
+        runner,
+        { slotId, distanceKm: 50, status: "completed" },
+        "2026-11-24",
+      ),
+    ).toBe(false);
+    expect(await reachedOn(runner)).toEqual([null]);
   });
 });

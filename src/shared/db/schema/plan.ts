@@ -42,6 +42,8 @@ export const program = pgTable(
     fastShortRunKm: doublePrecision("fast_short_run_km"),
     /** Strength: the answer to the week-9 question (R13), `new` or `continue`; set once. */
     renewalAnswer: text("renewal_answer"),
+    /** Running: the day the goal was first reached (R14); a new program starts unset. */
+    runningGoalReachedOn: date("running_goal_reached_on", { mode: "string" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
