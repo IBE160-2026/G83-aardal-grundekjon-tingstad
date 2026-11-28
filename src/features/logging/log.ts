@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { getSession, type SessionDetail } from "@/features/plan/api";
 import { getDb } from "@/shared/db/client";
+import { effectiveLogStatus, type LogStatus } from "@/shared/engine/logs";
 import { sessionLog, setLog } from "@/shared/db/schema";
 import { type CalendarDate, toOsloDate } from "@/shared/lib/dates";
 import { type ActionResult, fail, ok } from "@/shared/lib/result";
@@ -109,7 +110,13 @@ export async function getLoggingSession(
   const sets = log ? await readSets(userId, log.id) : [];
   const ids = session.exercises.map((e) => e.exerciseId);
   const before = await loggedBefore(userId, ids, log?.id ?? null);
-  const status = log ? (log.status as "in_progress" | "finished") : "not_started";
+  // An open log from an earlier day counts as finished (the midnight rule, Story 3.3).
+  const status = log
+    ? effectiveLogStatus(
+        { status: log.status as LogStatus, startedOn: log.startedOn },
+        toOsloDate(now),
+      )
+    : "not_started";
   return {
     session,
     active: session.date === toOsloDate(now) && status !== "finished",
@@ -191,7 +198,12 @@ export async function logSet(
       .limit(1)
       .for("update");
     if (!log) return fail<null>("not_found", LOG_MESSAGES.notFound);
-    if (log.status === "finished") return fail<null>("finished", LOG_MESSAGES.finished);
+    if (
+      effectiveLogStatus({ status: log.status as LogStatus, startedOn: log.startedOn }, today) ===
+      "finished"
+    ) {
+      return fail<null>("finished", LOG_MESSAGES.finished);
+    }
 
     const existing = await tx
       .select({ setNumber: setLog.setNumber })
@@ -241,7 +253,8 @@ export async function removeSet(
   const parsed = refSchema.safeParse(input);
   if (!parsed.success) return fail("invalid_input", LOG_MESSAGES.invalidSet);
   const { slotId, exerciseId, setNumber } = parsed.data;
-  const target = await checkTarget(userId, slotId, exerciseId, toOsloDate(now));
+  const today = toOsloDate(now);
+  const target = await checkTarget(userId, slotId, exerciseId, today);
   if (!target.ok) return target;
 
   return getDb().transaction(async (tx) => {
@@ -252,7 +265,12 @@ export async function removeSet(
       .limit(1)
       .for("update");
     if (!log) return fail<null>("invalid_input", LOG_MESSAGES.invalidSet);
-    if (log.status === "finished") return fail<null>("finished", LOG_MESSAGES.finished);
+    if (
+      effectiveLogStatus({ status: log.status as LogStatus, startedOn: log.startedOn }, today) ===
+      "finished"
+    ) {
+      return fail<null>("finished", LOG_MESSAGES.finished);
+    }
     const mine = and(
       eq(setLog.userId, userId),
       eq(setLog.sessionLogId, log.id),

@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { getSession, type SessionDetail } from "@/features/plan/api";
 import { getDb } from "@/shared/db/client";
+import { effectiveLogStatus, type LogStatus } from "@/shared/engine/logs";
 import { runLog, sessionLog } from "@/shared/db/schema";
 import { toOsloDate } from "@/shared/lib/dates";
 import { type ActionResult, fail, ok } from "@/shared/lib/result";
@@ -49,6 +50,7 @@ export async function getRunSession(
   const [row] = await getDb()
     .select({
       status: sessionLog.status,
+      startedOn: sessionLog.startedOn,
       distanceKm: runLog.distanceKm,
       durationSeconds: runLog.durationSeconds,
     })
@@ -56,7 +58,13 @@ export async function getRunSession(
     .leftJoin(runLog, and(eq(runLog.sessionLogId, sessionLog.id), eq(runLog.userId, userId)))
     .where(and(eq(sessionLog.userId, userId), eq(sessionLog.sessionSlotId, slotId)))
     .limit(1);
-  const status = row ? (row.status as "in_progress" | "finished") : "not_started";
+  // An open log from an earlier day counts as finished (the midnight rule, Story 3.3).
+  const status = row
+    ? effectiveLogStatus(
+        { status: row.status as LogStatus, startedOn: row.startedOn },
+        toOsloDate(now),
+      )
+    : "not_started";
   const saved =
     row && row.distanceKm !== null && row.durationSeconds !== null
       ? { distanceKm: row.distanceKm, durationSeconds: row.durationSeconds }
@@ -108,7 +116,12 @@ export async function saveRun(
       .limit(1)
       .for("update");
     if (!log) return fail<null>("not_found", RUN_LOG_MESSAGES.notFound);
-    if (log.status === "finished") return fail<null>("finished", RUN_LOG_MESSAGES.finished);
+    if (
+      effectiveLogStatus({ status: log.status as LogStatus, startedOn: log.startedOn }, today) ===
+      "finished"
+    ) {
+      return fail<null>("finished", RUN_LOG_MESSAGES.finished);
+    }
     await tx
       .insert(runLog)
       .values({ userId, sessionLogId: log.id, ...valid.values })

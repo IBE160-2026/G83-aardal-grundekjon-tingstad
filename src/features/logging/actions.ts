@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { getUserId, UNAUTHORIZED_MESSAGE } from "@/shared/auth/session";
 import { type ActionResult, fail } from "@/shared/lib/result";
 
+import { FINISH_MESSAGES, finishSession } from "./finish";
 import { LOG_MESSAGES, type LogSetResult, logSet, removeSet } from "./log";
 import { RUN_LOG_MESSAGES, saveRun } from "./run";
 
@@ -50,4 +52,23 @@ export async function saveRunAction(input: unknown): Promise<ActionResult<null>>
     console.error("Saving a run failed", error);
     return fail("unexpected", RUN_LOG_MESSAGES.saveFailed);
   }
+}
+
+/**
+ * «Fullfør» on the effort screen (Story 3.3): finishes and locks the session, then goes to Uke
+ * (the finished-session popup comes with Story 3.6). Never returns on success.
+ */
+export async function finishSessionAction(input: unknown): Promise<ActionResult<null>> {
+  const userId = await getUserId();
+  if (!userId) return fail("unauthorized", UNAUTHORIZED_MESSAGE);
+  let result;
+  try {
+    result = await finishSession(userId, input, new Date());
+  } catch (error) {
+    console.error("Finishing a session failed", error);
+    return fail("unexpected", FINISH_MESSAGES.saveFailed);
+  }
+  if (!result.ok) return result;
+  revalidatePath("/", "layout");
+  redirect("/uke");
 }

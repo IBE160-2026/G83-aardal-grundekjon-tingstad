@@ -4,12 +4,13 @@ import { eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { getActiveSlotId, getLoggingSession, getRunSession } from "@/features/logging/api";
+import { finishSession, getFinishContext, getFinishedSlotIds } from "@/features/logging/finish";
 import { logSet, removeSet } from "@/features/logging/log";
 import { saveRun } from "@/features/logging/run";
 import { getCurrentWeek } from "@/features/plan/api";
 import { saveProfile } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
-import { runLog, sessionLog, setLog, user } from "@/shared/db/schema";
+import { program, runLog, sessionLog, setLog, user } from "@/shared/db/schema";
 
 // Story 3.1: logging a strength session set by set (FR7, AD-8, NFR9, NFR11). Runs against the
 // compose Postgres; skipped without DATABASE_URL, but never skipped in CI.
@@ -339,5 +340,177 @@ describe.skipIf(!DATABASE_URL)("logging a run (Story 3.2)", () => {
       code: "finished",
     });
     expect(await getRunSession(id, slotId, MONDAY)).toMatchObject({ active: false });
+  });
+});
+
+// Story 3.3: finishing a session with an effort, locking it, and the midnight rule (FR7, AD-8).
+describe.skipIf(!DATABASE_URL)("finishing a session (Story 3.3)", () => {
+  const RUNNER = {
+    focus: "running",
+    experience: "beginner",
+    goal: "5k",
+    longestRunKm: 3,
+    sessionsPerWeek: 3,
+  } as const;
+  const WEDNESDAY = new Date("2026-11-25T10:00:00Z");
+
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  const logOf = async (userId: string) =>
+    (await getDb().select().from(sessionLog).where(eq(sessionLog.userId, userId)))[0];
+
+  it("finishes once with effort and note, derives the status, and locks the session", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const [first] = session.exercises;
+    await logSet(
+      id,
+      { slotId, exerciseId: first.exerciseId, setNumber: 1, load: 20, reps: 10 },
+      TUESDAY,
+    );
+    await logSet(
+      id,
+      { slotId, exerciseId: first.exerciseId, setNumber: 2, load: 20, reps: 0 },
+      TUESDAY,
+    );
+
+    const input = { slotId, effort: "ok", note: "  Tung siste runde  " };
+    expect(await finishSession(id, input, TUESDAY)).toEqual({
+      ok: true,
+      data: { status: "partly_completed" },
+    });
+    expect(await finishSession(id, { ...input, effort: "hard" }, TUESDAY)).toMatchObject({
+      ok: true,
+    });
+    expect(await logOf(id)).toMatchObject({
+      status: "finished",
+      effort: "ok",
+      note: "Tung siste runde",
+    });
+
+    const set = { slotId, exerciseId: first.exerciseId, setNumber: 3, load: 20, reps: 10 };
+    expect(await logSet(id, set, TUESDAY)).toMatchObject({ ok: false, code: "finished" });
+    expect(
+      await removeSet(id, { slotId, exerciseId: first.exerciseId, setNumber: 1 }, TUESDAY),
+    ).toMatchObject({ ok: false, code: "finished" });
+    expect(await getFinishContext(id, slotId, TUESDAY)).toMatchObject({ open: false });
+    expect(await getFinishedSlotIds(id, [slotId], "2026-11-24")).toEqual([slotId]);
+  });
+
+  it("finishes a strength session with nothing logged as not completed", async () => {
+    const { id, slotId } = await userWithSession();
+    expect(await finishSession(id, { slotId, effort: "easy" }, TUESDAY)).toEqual({
+      ok: true,
+      data: { status: "not_completed" },
+    });
+  });
+
+  it("counts every planned set with at least 1 rep as completed", async () => {
+    const { id, slotId, session } = await userWithSession();
+    for (const exercise of session.exercises) {
+      for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
+        await logSet(
+          id,
+          {
+            slotId,
+            exerciseId: exercise.exerciseId,
+            setNumber,
+            load: exercise.bodyweight ? null : 20,
+            reps: 8,
+          },
+          TUESDAY,
+        );
+      }
+    }
+    expect(await finishSession(id, { slotId, effort: "easy" }, TUESDAY)).toEqual({
+      ok: true,
+      data: { status: "completed" },
+    });
+  });
+
+  it("requires an effort and a note of at most 500 characters, and stores nothing otherwise", async () => {
+    const { id, slotId } = await userWithSession();
+    expect(await finishSession(id, { slotId }, TUESDAY)).toMatchObject({
+      ok: false,
+      fieldErrors: { effort: "Velg hvor anstrengende økta var." },
+    });
+    expect(
+      await finishSession(id, { slotId, effort: "ok", note: "x".repeat(501) }, TUESDAY),
+    ).toMatchObject({ ok: false, fieldErrors: { note: "Notatet kan være høyst 500 tegn." } });
+    expect(await finishSession(id, { slotId, effort: "medium" }, TUESDAY)).toMatchObject({
+      ok: false,
+    });
+    expect(await logOf(id)).toBeUndefined();
+  });
+
+  it("counts a session left open as finished after midnight, and rejects changes to it", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const exerciseId = session.exercises[0].exerciseId;
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+
+    // Still open late on Tuesday, finished at midnight: read-time only, nothing is written.
+    expect(await getFinishedSlotIds(id, [slotId], "2026-11-24")).toEqual([]);
+    expect(await getFinishedSlotIds(id, [slotId], "2026-11-25")).toEqual([slotId]);
+    expect((await getLoggingSession(id, slotId, WEDNESDAY))?.status).toBe("finished");
+    expect(await logOf(id)).toMatchObject({ status: "in_progress", effort: null });
+
+    // A change is rejected (here the log is moved to look started yesterday, as a session started
+    // before midnight would be).
+    await getDb()
+      .update(sessionLog)
+      .set({ startedOn: "2026-11-23" })
+      .where(eq(sessionLog.userId, id));
+    expect(
+      await logSet(id, { slotId, exerciseId, setNumber: 2, load: 20, reps: 10 }, TUESDAY),
+    ).toMatchObject({ ok: false, code: "finished" });
+  });
+
+  it("finishes a run only with a saved run, and records the running goal once (R14)", async () => {
+    const id = randomUUID();
+    await getDb()
+      .insert(user)
+      .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+    await saveProfile(id, RUNNER);
+    const week = await getCurrentWeek(id, MONDAY);
+    const slotId = week!.sessions[0].slotId;
+
+    expect(await getFinishContext(id, slotId, MONDAY)).toMatchObject({
+      open: true,
+      needsRun: true,
+    });
+    expect(await finishSession(id, { slotId, effort: "ok" }, MONDAY)).toMatchObject({
+      ok: false,
+      code: "run_missing",
+    });
+
+    // The goal is 5 km: a run of 5,0 km reaches it.
+    await saveRun(id, { slotId, distance: "5,0", duration: "30:00" }, MONDAY);
+    expect(await finishSession(id, { slotId, effort: "ok" }, MONDAY)).toEqual({
+      ok: true,
+      data: { status: "completed" },
+    });
+    expect(await finishSession(id, { slotId, effort: "ok" }, MONDAY)).toMatchObject({ ok: true });
+    const [row] = await getDb().select().from(program).where(eq(program.userId, id));
+    expect(row.runningGoalReachedOn).toBe("2026-11-23");
+    expect(await saveRun(id, { slotId, distance: "6", duration: "30:00" }, MONDAY)).toMatchObject({
+      ok: false,
+      code: "finished",
+    });
+  });
+
+  it("finishes only today's own session", async () => {
+    const { id, slotId } = await userWithSession();
+    expect(await finishSession(id, { slotId, effort: "ok" }, THURSDAY)).toMatchObject({
+      ok: false,
+      code: "not_today",
+    });
+    const other = await userWithSession();
+    expect(await finishSession(other.id, { slotId, effort: "ok" }, TUESDAY)).toMatchObject({
+      ok: false,
+      code: "not_found",
+    });
   });
 });
