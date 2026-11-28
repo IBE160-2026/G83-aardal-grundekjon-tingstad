@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/shared/ui/button";
 import { Dialog } from "@/shared/ui/dialog";
 
+import { Confetti } from "./confetti";
+
 // popup-done (Story 3.6, UX-DR21, UX-DR13): a modal with role and name that traps focus and never
-// closes by itself. «Ferdig» and Escape go to Uke. Everything is text; no animation (confetti is a
-// separate, decorative should-have, Story 3.8).
+// closes by itself. «Ferdig» and Escape go to Uke. Everything is text; the confetti behind it is only
+// decoration (Story 3.8).
 
 type Props = {
   heading: string;
@@ -24,6 +26,7 @@ export function FinishedPopup({ heading, summary, message, quote, goal, next }: 
   const done = () => router.push("/uke");
   return (
     <Dialog open onClose={done} title={heading} description={summary}>
+      <Confetti />
       <p className="rounded-md border-l-4 border-accent bg-surface py-2 pl-4 text-body text-text">
         {message}
       </p>

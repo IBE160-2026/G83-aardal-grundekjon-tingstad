@@ -95,6 +95,10 @@ test.describe("logging a strength session (Story 3.1)", () => {
     await expect(popup).toBeVisible();
     await expect(popup).toContainText(/\d+ øvelser · \d+ sett · (Fullført|Delvis fullført)/);
     await expect(popup.locator('[lang="en"]')).toHaveCount(1);
+    // Story 3.8: decorative confetti behind the content, hidden from screen readers.
+    await expect(popup.getByTestId("confetti")).toBeVisible();
+    await expect(popup.getByTestId("confetti")).toHaveAttribute("aria-hidden", "true");
+    await expect(popup.getByTestId("confetti-static")).toBeHidden();
     await expect(popup).toContainText(/Neste økt: |Neste ukes plan kommer mandag\./);
     const scan = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
@@ -143,6 +147,22 @@ test.describe("logging a strength session (Story 3.1)", () => {
     await expect(page.getByText(/^Sett 2 av/)).toBeVisible();
     await page.goto("/uke");
     await expect(page.getByText("Fortsett økta")).toBeVisible();
+  });
+
+  test("shows no confetti with reduced motion, only a calm static marker (Story 3.8)", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openTodaysSession(page);
+    // Finishing with nothing logged is allowed (not completed); it opens the same popup.
+    await page.getByRole("link", { name: "Fullfør økt" }).click();
+    await page.getByRole("radio", { name: /^Lett/ }).check();
+    await page.getByRole("button", { name: "Fullfør" }).click();
+    const popup = page.getByRole("dialog", { name: /^Bra jobba/ });
+    await expect(popup).toBeVisible();
+    await expect(popup.getByTestId("confetti")).toBeHidden();
+    await expect(popup.getByTestId("confetti-static")).toBeVisible();
+    await expect(popup.getByRole("button", { name: "Ferdig" })).toBeVisible();
   });
 
   test("keeps − value + on one line at 320 px and 200 % text, with labelled buttons", async ({
