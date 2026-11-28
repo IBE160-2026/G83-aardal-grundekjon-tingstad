@@ -5,7 +5,7 @@ import { DAY_PATTERNS } from "../../src/shared/engine/plan-constants";
 import { isoWeekday, toOsloDate } from "../../src/shared/lib/dates";
 
 // Story 3.1: logging a strength session set by set as a demo user (FR7, UX-DR8, UX-DR17,
-// UX-DR18, NFR8). A demo program starts today, so only a profile with a session today can log:
+// UX-DR18, NFR8). Only a demo profile with a session today can log it:
 // profile A trains Tue and Thu, profile B Mon, Tue, Thu, Fri and Sat. On Wednesday and Sunday no
 // strength demo has a session, and the tests are skipped; the integration tests cover logging
 // with injected dates on every day.
@@ -54,9 +54,10 @@ test.describe("logging a strength session (Story 3.1)", () => {
       page.getByText(
         "Velg en vekt du kan løfte kontrollert. Neste gang foreslår vi en vekt til deg.",
       ),
-    ).toBeVisible();
-    // Story 3.5: nothing logged before, so no «Forrige / Anbefalt» line and an empty load field.
-    await expect(page.getByText(/^Forrige:/)).toHaveCount(0);
+    ).toHaveCount(0);
+    // The demo logged this exercise last week (Story 3.5 del 2): no first-time hint above, and
+    // the «Forrige» line shows what was lifted last time.
+    await expect(page.getByText(/^Forrige:/)).toBeVisible();
 
     // Log until the app goes back to the overview after the last exercise.
     const onOverview = () => /^\/okt\/[0-9a-f-]+$/.test(new URL(page.url()).pathname);
@@ -90,7 +91,8 @@ test.describe("logging a strength session (Story 3.1)", () => {
 
     // Uke counts the finished session and marks it; the session is locked.
     await expect(page).toHaveURL(/\/uke$/);
-    await expect(page.getByText(/^1 av \d+ økter$/)).toBeVisible();
+    // Earlier sessions this week are finished by the demo seed, so the count is at least 1.
+    await expect(page.getByText(/^[1-9]\d* av \d+ økter$/)).toBeVisible();
     await expect(page.getByText("Fullført").first()).toBeVisible();
     await page.locator('a[href^="/okt/"]').first().click();
     await expect(page.getByText("Økta er fullført.")).toBeVisible();
