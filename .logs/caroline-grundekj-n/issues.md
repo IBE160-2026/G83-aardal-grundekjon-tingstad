@@ -15,4 +15,5 @@
 - [ ] 2026-11-28 [story-3-3-fullfor-okt](990-2026-11-28-19-23-38-story-3-3-fullfor-okt.md) — Kjør migrering 0007_running_goal_reached mot Supabase før deploy av story 3.3
 - [ ] 2026-11-28 [story-3-3-fullfor-okt](990-2026-11-28-19-23-38-story-3-3-fullfor-okt.md) — Database- og E2E-testene for story 3.3 må gå grønt i CI før merge
 - [ ] 2026-11-28 [story-3-3-fullfor-okt](990-2026-11-28-19-23-38-story-3-3-fullfor-okt.md) — Avklar om en automatisk fullført løpetur skal telle mot løpemålet (R14)
-- [ ] 2026-11-28 [story-3-4-progresjon](989-2026-11-28-19-39-09-story-3-4-progresjon.md) — Fullfør story 3.4: README, sporbarhet, sprint-status, bygg, push og PR
+- [x] 2026-11-28 [story-3-4-progresjon](989-2026-11-28-19-39-09-story-3-4-progresjon.md) — Fullfør story 3.4: README, sporbarhet, sprint-status, bygg, push og PR (løst 2026-11-28)
+- [ ] 2026-11-28 [story-3-4-progresjon](989-2026-11-28-19-39-09-story-3-4-progresjon.md) — Database-testene for story 3.4 må gå grønt i CI før merge
