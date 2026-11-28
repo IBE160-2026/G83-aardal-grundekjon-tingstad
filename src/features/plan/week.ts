@@ -40,14 +40,14 @@ export type SessionDetail = SessionView & {
 };
 
 /** The profile in the engine's plain shape; the profile schema already guarantees 2–5 sessions. */
-function toEngineProfile(profile: ProfileInput): EngineProfile {
+export function toEngineProfile(profile: ProfileInput): EngineProfile {
   return {
     ...profile,
     sessionsPerWeek: profile.sessionsPerWeek as SessionsPerWeek,
   } as EngineProfile;
 }
 
-type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
 
 /**
  * The latest week of the program before `monday`, at its current version, in the engine's shape.
@@ -91,7 +91,7 @@ async function previousWeek(
 }
 
 /** A stored version session in the engine's shape; `nameKey` is the template or the run type. */
-function toPlannedSession(row: typeof versionSession.$inferSelect): PlannedSession {
+export function toPlannedSession(row: typeof versionSession.$inferSelect): PlannedSession {
   const weekday = isoWeekday(row.date) as Weekday;
   if (row.kind === "run") {
     return {
@@ -186,24 +186,44 @@ export async function ensureCurrentWeek(userId: string, now: Date): Promise<bool
         .set({ fastShortRunKm: week.fastShortRunKm })
         .where(and(eq(program.id, current.id), eq(program.userId, userId)));
     }
-    for (const session of week.sessions) {
-      const [slot] = await tx
-        .insert(sessionSlot)
-        .values({ userId, planWeekId: created.id })
-        .returning({ id: sessionSlot.id });
-      await tx.insert(versionSession).values({
-        planVersionId: version.id,
-        sessionSlotId: slot.id,
-        userId,
-        date: session.date,
-        kind: session.kind,
-        nameKey: session.kind === "strength" ? session.template : session.runType,
-        exercises: session.kind === "strength" ? session.exercises : null,
-        distanceKm: session.kind === "run" ? session.distanceKm : null,
-      });
-    }
+    await storeSessions(tx, userId, created.id, version.id, week.sessions);
     return true;
   });
+}
+
+/**
+ * Stores the sessions of one version of a week. Each session takes the next id from `slotIds`
+ * (AD-8: a slot keeps its id across versions); a new slot is made when they run out.
+ */
+export async function storeSessions(
+  tx: Tx,
+  userId: string,
+  planWeekId: string,
+  planVersionId: string,
+  sessions: readonly PlannedSession[],
+  slotIds: readonly string[] = [],
+): Promise<void> {
+  const free = [...slotIds];
+  for (const session of sessions) {
+    let slotId = free.shift();
+    if (!slotId) {
+      const [slot] = await tx
+        .insert(sessionSlot)
+        .values({ userId, planWeekId })
+        .returning({ id: sessionSlot.id });
+      slotId = slot.id;
+    }
+    await tx.insert(versionSession).values({
+      planVersionId,
+      sessionSlotId: slotId,
+      userId,
+      date: session.date,
+      kind: session.kind,
+      nameKey: session.kind === "strength" ? session.template : session.runType,
+      exercises: session.kind === "strength" ? session.exercises : null,
+      distanceKm: session.kind === "run" ? session.distanceKm : null,
+    });
+  }
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

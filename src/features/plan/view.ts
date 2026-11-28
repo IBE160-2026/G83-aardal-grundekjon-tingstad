@@ -1,6 +1,7 @@
 // Pure helpers for showing a plan week (Story 2.3): Norwegian names, the day list, the counter
 // and «Neste økt». No database and no clock: the caller passes today's date.
 
+import type { DayChange, PlannedExercise, PlannedSession } from "@/shared/engine/plan";
 import { addDays, isoWeekday, type CalendarDate } from "@/shared/lib/dates";
 
 export type SessionView = {
@@ -103,4 +104,44 @@ export function nextSession(
 /** «Neste økt: Fredag, Fullkropp». */
 export function nextSessionText(session: SessionView): string {
   return `Neste økt: ${dayName(session.date)}, ${sessionName(session.nameKey)}`;
+}
+
+/** Shown in the confirmation dialog when the change leaves this week's plan as it is (Story 2.6). */
+export const NO_PLAN_CHANGES = "Ingen endringer i planen denne uka.";
+export const LATER_SESSION_COUNT = "Nytt antall økter gjelder fra neste uke.";
+
+function sessionText(session: PlannedSession | null): string {
+  if (!session) return "Hviledag";
+  if (session.kind === "run") {
+    return `${sessionName(session.runType)} ${distanceText(session.distanceKm)}`;
+  }
+  return sessionName(session.template);
+}
+
+function exerciseText(e: PlannedExercise | undefined, name: (id: string) => string): string {
+  return e ? `${name(e.exerciseId)} ${e.sets} × ${e.reps}` : "—";
+}
+
+/**
+ * The before → after lines for one changed day (UX F6: only what changes). A strength session that
+ * keeps its template gets one line per changed exercise; anything else gets one line for the day.
+ */
+export function changeLines(change: DayChange, exerciseName: (id: string) => string): string[] {
+  const day = dayName(change.date);
+  const { before, after } = change;
+  if (
+    before?.kind === "strength" &&
+    after?.kind === "strength" &&
+    before.template === after.template
+  ) {
+    const lines: string[] = [];
+    const count = Math.max(before.exercises.length, after.exercises.length);
+    for (let i = 0; i < count; i++) {
+      const was = exerciseText(before.exercises[i], exerciseName);
+      const is = exerciseText(after.exercises[i], exerciseName);
+      if (was !== is) lines.push(`${day}, ${sessionName(after.template)}: ${was} → ${is}`);
+    }
+    return lines;
+  }
+  return [`${day}: ${sessionText(before)} → ${sessionText(after)}`];
 }

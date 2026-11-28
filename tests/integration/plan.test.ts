@@ -8,6 +8,8 @@ import {
   getCurrentWeek,
   getSession,
   isHintDismissed,
+  previewReplan,
+  replanFromToday,
   WELCOME_HINT,
 } from "@/features/plan/api";
 import { dismissHint } from "@/features/plan/hints";
@@ -357,5 +359,163 @@ describe.skipIf(!DATABASE_URL)("a new week (Story 2.5)", () => {
       .innerJoin(planWeek, eq(planWeek.id, planVersion.planWeekId))
       .where(and(eq(planVersion.userId, id), eq(planWeek.weekStart, "2026-11-30")));
     expect(versions.map((v) => v.plan_version.version)).toEqual([1]);
+  });
+});
+
+// Story 2.6: a confirmed profile change replans the week from today (AD-7, AD-8, R13).
+describe.skipIf(!DATABASE_URL)("replanning after a profile change (Story 2.6)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  const THREE = { ...PROFILE_A, sessionsPerWeek: 3 } as const;
+  const AT_HOME = { ...THREE, equipment: "home" } as const;
+
+  async function currentPrograms(userId: string) {
+    return getDb()
+      .select()
+      .from(program)
+      .where(eq(program.userId, userId))
+      .orderBy(asc(program.startedOn));
+  }
+
+  it("previews the changed days and makes version 2 from today, keeping past slots", async () => {
+    const id = await newUser(THREE);
+    const first = await getCurrentWeek(id, MONDAY);
+
+    const preview = await previewReplan(id, THREE, AT_HOME, WEDNESDAY);
+    expect(preview?.lines.length).toBeGreaterThan(0);
+    expect(preview?.lines.every((l) => l.startsWith("Onsdag") || l.startsWith("Lørdag"))).toBe(
+      true,
+    );
+
+    const result = await replanFromToday(id, {
+      before: THREE,
+      after: AT_HOME,
+      base: preview?.base ?? "",
+      now: WEDNESDAY,
+    });
+    await saveProfile(id, AT_HOME);
+
+    expect(result).toBe("changed");
+    const week = await getCurrentWeek(id, WEDNESDAY);
+    // Same slots: Monday is kept, Wednesday and Saturday get new content in version 2.
+    expect(week?.sessions.map((s) => s.slotId)).toEqual(first?.sessions.map((s) => s.slotId));
+    const [monday, wednesday] = await Promise.all(
+      (week?.sessions ?? []).slice(0, 2).map((s) => getSession(id, s.slotId)),
+    );
+    const [oldMonday, oldWednesday] = await Promise.all(
+      (first?.sessions ?? []).slice(0, 2).map((s) => getSession(id, s.slotId)),
+    );
+    expect(monday?.exercises).toEqual(oldMonday?.exercises);
+    expect(wednesday?.exercises).not.toEqual(oldWednesday?.exercises);
+    expect(await counts(id)).toMatchObject({ planWeek: 1, planVersion: 2, sessionSlot: 3 });
+  });
+
+  it("makes one change for a double submit: the second is stale", async () => {
+    const id = await newUser(THREE);
+    await getCurrentWeek(id, MONDAY);
+    const preview = await previewReplan(id, THREE, AT_HOME, WEDNESDAY);
+    const change = { before: THREE, after: AT_HOME, base: preview?.base ?? "", now: WEDNESDAY };
+
+    const results = await Promise.all([replanFromToday(id, change), replanFromToday(id, change)]);
+
+    expect([...results].sort()).toEqual(["changed", "stale"]);
+    expect(await counts(id)).toMatchObject({ planVersion: 2 });
+  });
+
+  it("keeps this week when only the session count changes, and says it applies next week", async () => {
+    const id = await newUser(THREE);
+    await getCurrentWeek(id, MONDAY);
+    const four = { ...THREE, sessionsPerWeek: 4 } as const;
+
+    const preview = await previewReplan(id, THREE, four, WEDNESDAY);
+    const result = await replanFromToday(id, {
+      before: THREE,
+      after: four,
+      base: preview?.base ?? "",
+      now: WEDNESDAY,
+    });
+
+    expect(preview?.lines).toEqual([
+      "Ingen endringer i planen denne uka.",
+      "Nytt antall økter gjelder fra neste uke.",
+    ]);
+    expect(result).toBe("unchanged");
+    expect(await counts(id)).toMatchObject({ planVersion: 1 });
+  });
+
+  it("starts a new program from today for a new focus, with a first week from today", async () => {
+    const id = await newUser(THREE);
+    await getCurrentWeek(id, MONDAY);
+
+    const preview = await previewReplan(id, THREE, PROFILE_C, WEDNESDAY);
+    const result = await replanFromToday(id, {
+      before: THREE,
+      after: PROFILE_C,
+      base: preview?.base ?? "",
+      now: WEDNESDAY,
+    });
+    await saveProfile(id, PROFILE_C);
+
+    expect(result).toBe("changed");
+    const programs = await currentPrograms(id);
+    expect(programs.map((p) => [p.focus, p.isCurrent, p.startedOn])).toEqual([
+      ["strength", false, "2026-11-23"],
+      ["running", true, "2026-11-25"],
+    ]);
+    const week = await getCurrentWeek(id, WEDNESDAY);
+    expect(week?.programStart).toBe("2026-11-25");
+    expect(week?.isNewWeek).toBe(false);
+    expect(week?.sessions.map((s) => [s.date, s.nameKey])).toEqual([
+      ["2026-11-25", "fast_short"],
+      ["2026-11-28", "long"],
+    ]);
+  });
+
+  it("starts a new program for a new running goal, and keeps it for a new longest run", async () => {
+    const id = await newUser(PROFILE_C);
+    await getCurrentWeek(id, MONDAY);
+    const longer = { ...PROFILE_C, longestRunKm: 6 } as const;
+
+    let preview = await previewReplan(id, PROFILE_C, longer, WEDNESDAY);
+    expect(
+      await replanFromToday(id, {
+        before: PROFILE_C,
+        after: longer,
+        base: preview?.base ?? "",
+        now: WEDNESDAY,
+      }),
+    ).toBe("changed");
+    expect(await currentPrograms(id)).toHaveLength(1);
+
+    const halfMarathon = { ...longer, goal: "half_marathon" } as const;
+    preview = await previewReplan(id, longer, halfMarathon, WEDNESDAY);
+    expect(
+      await replanFromToday(id, {
+        before: longer,
+        after: halfMarathon,
+        base: preview?.base ?? "",
+        now: WEDNESDAY,
+      }),
+    ).toBe("changed");
+    expect((await currentPrograms(id)).map((p) => p.isCurrent)).toEqual([false, true]);
+  });
+
+  it("rejects a change built on an old version", async () => {
+    const id = await newUser(THREE);
+    await getCurrentWeek(id, MONDAY);
+
+    const result = await replanFromToday(id, {
+      before: THREE,
+      after: AT_HOME,
+      base: "not-a-version",
+      now: WEDNESDAY,
+    });
+
+    expect(result).toBe("stale");
+    expect(await counts(id)).toMatchObject({ planVersion: 1 });
   });
 });
