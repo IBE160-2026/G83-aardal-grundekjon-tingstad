@@ -28,7 +28,9 @@ const rows = (page: Page) => page.getByRole("list", { name: "Fullførte økter" 
 test("a demo user sees the logged sessions and opens one", async ({ page }) => {
   await startDemo(page, "A");
   await openHistory(page);
-  // Profile A trains twice a week: at least last week's two sessions are listed.
+  // Profile A trains twice a week: at least last week's two sessions are listed. Wait for the
+  // second row before counting, so the loading state is not counted as an empty list.
+  await expect(rows(page).nth(1)).toBeVisible();
   expect(await rows(page).count()).toBeGreaterThanOrEqual(2);
   await expect(rows(page).first()).toContainText(/Fullført|Delvis fullført|Ikke fullført/);
   await expect(rows(page).first()).toContainText(/Lett|Passe|Tung|Fullført ved midnatt/);

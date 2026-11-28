@@ -70,8 +70,10 @@ test("the app shell shows four tabs with the active one marked", async ({ page }
     await tabBar(page).getByRole("link", { name }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    // Uke shows the plan now; the other tabs are placeholders until their epics.
-    if (name !== "Uke") await expect(page.locator("main p").first()).toContainText(/snart/i);
+    // Uke shows the plan and Historikk the (empty) history (Story 3.7); Coach is a placeholder
+    // until epic 4.
+    if (name === "Coach") await expect(page.locator("main p").first()).toContainText(/snart/i);
+    if (name === "Historikk") await expect(page.getByText(/^Ingen økter ennå\./)).toBeVisible();
     const active = tabBar(page).locator('[aria-current="page"]');
     await expect(active).toHaveText(name);
     // The 3 px marker above the icon is drawn only on the active tab.
