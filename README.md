@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter og progresjon fra loggene er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.4). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.5). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -64,6 +64,8 @@ Dagens løpetur åpner **Løpelogg** (Story 3.2): én skjerm med «Distanse (km)
 **Fullfør økt** (Story 3.3) spør «Hvor anstrengende var økta?». Du velger Lett, Passe eller Tung, med ankertekster for styrke eller løping, og kan skrive et notat. Da er økta låst. Statusen (fullført, delvis fullført eller ikke fullført) regnes ut fra settene, og en lagret løpetur regnes som fullført. En økt du starter, men ikke fullfører, regnes som fullført etter midnatt. Uke viser «✓ Fullført», telleren teller fullførte økter, og ny-uke-banneret forsvinner etter første fullførte økt i uka. En løpetur på minst måldistansen markerer løpemålet som nådd (R14).
 
 Neste uke bygger på loggene (Story 3.4). For styrke blir første loggede vekt startvekten. En fullført øvelse på Lett eller Passe gir opptil 10 % mer, avrundet til 0,5 kg, eller én rep mer når avrundingen ikke gir økning. Kroppsvektøvelser får én rep mer, opp til 20 (R6). For løping går rolige korte turer og langturen opp hver for seg, med minst 0,5 km. En tur kan være høyst 10 % (eller én 0,5 km-økning) lengre enn lengste tur siste 30 dager, og uka høyst 10 % lengre enn forrige uke. Den raske korte turen har fast distanse (R7). To tunge eller ikke fullførte resultater på rad gir 10 % ned (R12). Hver øvelse eller løpetype endres høyst én gang per uke.
+
+Øvelseskortet viser «Forrige: X kg · Anbefalt: Y kg» for en øvelse du har logget før (Story 3.5). Den anbefalte vekten er den planen har regnet ut, og vektfeltet starter på den. Uke viser «Sist: m:ss min/km» på løpeturer der du har løpt samme type før, og en rask kort tur i Løpelogg utfordrer deg til å slå forrige pace.
 
 Et styrkeprogram varer i 8 uker (Story 2.7, R13). I uke 9 viser Uke kortet «8 uker unnagjort! Vil du ha et nytt program?» i stedet for ny-uke-banneret. **Ja, nytt program** starter et nytt program fra i dag med samme fokus og antall økter, og med nye øvelser der biblioteket har alternativer der du trener. **Fortsett med dette** beholder programmet. Svaret lagres én gang. Fra uke 10 spør appen ikke lenger, og et løpeprogram har ingen tidsgrense.
 
