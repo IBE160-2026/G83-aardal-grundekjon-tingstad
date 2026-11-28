@@ -151,6 +151,14 @@ test("a run shows its type and its distance in km with one decimal", async ({ pa
   await expect(page.getByText(`${first.distanceKm.toFixed(1).replace(".", ",")} km`)).toBeVisible();
 });
 
+// Story 2.5: the new-week banner shows only from the program's second week. A new demo user is in
+// its first week, so the banner is absent here; the later weeks are covered by the integration
+// tests with injected dates, since the server's clock cannot be moved in E2E.
+test("the new-week banner is not shown in the program's first week", async ({ page }) => {
+  await startDemo(page, "A");
+  await expect(page.getByRole("note", { name: "Ny uke" })).toHaveCount(0);
+});
+
 test("the welcome hint shows once, closes with a ✕ of at least 44 px and stays closed", async ({
   page,
 }) => {

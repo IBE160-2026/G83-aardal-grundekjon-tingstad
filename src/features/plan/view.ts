@@ -45,6 +45,10 @@ export const REST_LINES = {
   running: "Hvile gjør at kroppen tåler neste løpetur bedre.",
 } as const;
 
+/** The new-week banner's text (EXPERIENCE.md, Story 2.5). */
+export const NEW_WEEK_BANNER =
+  "Ny uke, dette blir bra! Si ifra til coachen dersom dagene ikke passer eller du vil gjøre andre justeringer.";
+
 export function dayName(date: CalendarDate): string {
   return DAY_NAMES[isoWeekday(date) - 1];
 }

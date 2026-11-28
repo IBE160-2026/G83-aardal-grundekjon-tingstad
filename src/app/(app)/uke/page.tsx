@@ -11,13 +11,13 @@ export default async function WeekPage() {
   const week = await getCurrentWeek(userId, new Date());
 
   if (!week) {
-    // The week is not planned yet: the first week is made on the first visit, and the following
-    // weeks come with Story 2.5. A user without a profile never gets here (onboarding comes first).
+    // Every week is made on the first visit in it (Story 2.5), so this is only a user without a
+    // profile, who normally never gets here because onboarding comes first.
     return (
       <>
         <h1 className="text-display text-text">Uke</h1>
         <p className="text-body text-text-muted">
-          Planen for denne uka er ikke klar ennå. Den kommer første gang du åpner en ny uke.
+          Planen din kommer når du har svart på spørsmålene om treningen din.
         </p>
       </>
     );

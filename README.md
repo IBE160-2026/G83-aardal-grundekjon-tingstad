@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen og onboarding er på plass (Story 1.1–1.6, 2.1–2.4). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding og ny uke er på plass (Story 1.1–1.6, 2.1–2.5). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -53,7 +53,7 @@ En ny bruker uten profil sendes fra alle appens sider til `/onboarding` (Story 2
 
 ### Ukeplanen
 
-Første gang en bruker med profil åpner **Uke**, lages programmet og første uke fra planmotoren (Story 2.3): én versjon per uke, lagret i databasen, og dager før programstart planlegges ikke. Uke viser en rad per dag, hviledager med en kort støttelinje, «X av Y økter» (X er 0 til logging kommer i Epic 3) og «Neste økt» når dagen er fri. Trykk på en økt for å se øvelsene med sett og repetisjoner, eller løpetypen og distansen. En ny uke for et program som alt finnes lages først i Story 2.5.
+Første gang en bruker med profil åpner **Uke**, lages programmet og første uke fra planmotoren (Story 2.3): én versjon per uke, lagret i databasen, og dager før programstart planlegges ikke. Uke viser en rad per dag, hviledager med en kort støttelinje, «X av Y økter» (X er 0 til logging kommer i Epic 3) og «Neste økt» når dagen er fri. Trykk på en økt for å se øvelsene med sett og repetisjoner, eller løpetypen og distansen. Første gang du åpner appen i en ny uke (mandag til søndag, norsk tid), lages den uka fra forrige lagrede uke (Story 2.5): alle dagene i mønsteret, med de samme øvelsene, settene og distansene til logging og progresjon kommer i Epic 3. Uker du har hoppet over fylles ikke inn. Fra programmets andre uke viser Uke banneret «Ny uke, dette blir bra! …» øverst.
 
 Planen bruker flere tabeller (`program`, `plan_week`, `plan_version`, `session_slot`, `version_session` og `user_hint`). **Husk å kjøre migreringene mot Supabase før en deploy som trenger dem** (se «Kjør migreringene mot Supabase»), ellers feiler Uke i den publiserte appen.
 

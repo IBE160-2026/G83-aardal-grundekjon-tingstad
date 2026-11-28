@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { eq, like } from "drizzle-orm";
+import { and, asc, eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import {
@@ -35,10 +35,9 @@ if (process.env.CI && !DATABASE_URL) {
 
 const DOMAIN = `plan-${randomUUID().slice(0, 8)}.flexpt.test`;
 
-// Monday, Wednesday and Thursday of the week of 23 November 2026, and the Tuesday after it.
+// Monday and Wednesday of the week of 23 November 2026.
 const MONDAY = new Date("2026-11-23T10:00:00Z");
 const WEDNESDAY = new Date("2026-11-25T10:00:00Z");
-const NEXT_TUESDAY = new Date("2026-12-01T10:00:00Z");
 
 const PROFILE_A = {
   focus: "strength",
@@ -175,15 +174,6 @@ describe.skipIf(!DATABASE_URL)("the plan week (Story 2.3)", () => {
     });
   });
 
-  it("never fills in a later week of an existing program (Story 2.5 does that)", async () => {
-    const id = await newUser(PROFILE_A);
-    await getCurrentWeek(id, MONDAY);
-
-    expect(await ensureCurrentWeek(id, NEXT_TUESDAY)).toBe(false);
-    expect(await getCurrentWeek(id, NEXT_TUESDAY)).toBeNull();
-    expect(await counts(id)).toMatchObject({ planWeek: 1, planVersion: 1 });
-  });
-
   it("lets a user open their own session, with exercises, sets and reps but no load", async () => {
     const id = await newUser(PROFILE_A);
     const week = await getCurrentWeek(id, MONDAY);
@@ -250,5 +240,122 @@ describe.skipIf(!DATABASE_URL)("the plan week (Story 2.3)", () => {
     expect(await isHintDismissed(id, WELCOME_HINT)).toBe(true);
     expect(await isHintDismissed(other, WELCOME_HINT)).toBe(false);
     expect(await getDb().select().from(userHint).where(eq(userHint.userId, id))).toHaveLength(1);
+  });
+});
+
+// Story 2.5: a later week is created on the first visit in it, from the latest earlier week, and
+// skipped weeks are never filled in (FR4, AD-7). The dates are injected, as the page does.
+describe.skipIf(!DATABASE_URL)("a new week (Story 2.5)", () => {
+  // The program starts Monday 23 November 2026.
+  const NEXT_MONDAY = new Date("2026-11-30T06:00:00Z");
+  const NEXT_THURSDAY = new Date("2026-12-03T18:00:00Z");
+  const FOUR_WEEKS_ON = new Date("2026-12-16T10:00:00Z");
+
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  async function weekStarts(userId: string): Promise<string[]> {
+    const rows = await getDb()
+      .select({ weekStart: planWeek.weekStart })
+      .from(planWeek)
+      .where(eq(planWeek.userId, userId))
+      .orderBy(asc(planWeek.weekStart));
+    return rows.map((r) => r.weekStart);
+  }
+
+  it("creates next week on a normal Monday, with every day and the first week's content", async () => {
+    const id = await newUser(PROFILE_A);
+    const first = await getCurrentWeek(id, MONDAY);
+
+    const second = await getCurrentWeek(id, NEXT_MONDAY);
+
+    expect(second?.weekStart).toBe("2026-11-30");
+    expect(second?.isNewWeek).toBe(true);
+    expect(first?.isNewWeek).toBe(false);
+    expect(second?.sessions.map((s) => [s.date, s.nameKey])).toEqual([
+      ["2026-12-01", "full_body"],
+      ["2026-12-03", "full_body"],
+    ]);
+    // New slots for the new week; the first week's slots stay as they were.
+    const firstIds = first?.sessions.map((s) => s.slotId) ?? [];
+    expect(second?.sessions.some((s) => firstIds.includes(s.slotId))).toBe(false);
+    expect(await weekStarts(id)).toEqual(["2026-11-23", "2026-11-30"]);
+    expect(await counts(id)).toEqual({
+      program: 1,
+      planWeek: 2,
+      planVersion: 2,
+      sessionSlot: 4,
+      versionSession: 4,
+    });
+
+    const [a, b] = await Promise.all(
+      [first, second].map((week) => getSession(id, week?.sessions[0].slotId ?? "")),
+    );
+    expect(b?.exercises).toEqual(a?.exercises);
+  });
+
+  it("creates the whole week on a first visit on Thursday, the days before today included", async () => {
+    const id = await newUser({ ...PROFILE_A, sessionsPerWeek: 3 });
+    await getCurrentWeek(id, MONDAY);
+
+    const week = await getCurrentWeek(id, NEXT_THURSDAY);
+
+    expect(week?.weekStart).toBe("2026-11-30");
+    expect(week?.today).toBe("2026-12-03");
+    expect(week?.sessions.map((s) => s.date)).toEqual(["2026-11-30", "2026-12-02", "2026-12-05"]);
+  });
+
+  it("creates only today's week after a gap of three weeks, built from the latest week", async () => {
+    const id = await newUser(PROFILE_C);
+    await getCurrentWeek(id, MONDAY);
+
+    const week = await getCurrentWeek(id, FOUR_WEEKS_ON);
+
+    expect(week?.weekStart).toBe("2026-12-14");
+    expect(await weekStarts(id)).toEqual(["2026-11-23", "2026-12-14"]);
+    expect(week?.sessions.map((s) => [s.date, s.nameKey, s.distanceKm])).toEqual([
+      ["2026-12-14", "easy_short", 2],
+      ["2026-12-16", "fast_short", 2],
+      ["2026-12-19", "long", 3],
+    ]);
+  });
+
+  it("gives a partial first week's missing session types their starting values", async () => {
+    const id = await newUser(PROFILE_C);
+    // Started on Saturday: the first week has only the long run.
+    const first = await getCurrentWeek(id, new Date("2026-11-28T10:00:00Z"));
+    expect(first?.sessions.map((s) => s.nameKey)).toEqual(["long"]);
+
+    const week = await getCurrentWeek(id, NEXT_MONDAY);
+
+    expect(week?.sessions.map((s) => [s.nameKey, s.distanceKm])).toEqual([
+      ["easy_short", 2],
+      ["fast_short", 2],
+      ["long", 3],
+    ]);
+  });
+
+  it("creates the new week once for repeat and simultaneous visits (NFR9)", async () => {
+    const id = await newUser(PROFILE_A);
+    await getCurrentWeek(id, MONDAY);
+
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () => ensureCurrentWeek(id, NEXT_MONDAY)),
+    );
+    const once = await getCurrentWeek(id, NEXT_MONDAY);
+    const again = await getCurrentWeek(id, NEXT_THURSDAY);
+
+    expect(results).toEqual(Array(6).fill(true));
+    expect(again?.sessions.map((s) => s.slotId)).toEqual(once?.sessions.map((s) => s.slotId));
+    expect(await counts(id)).toMatchObject({ planWeek: 2, planVersion: 2, sessionSlot: 4 });
+    const versions = await getDb()
+      .select()
+      .from(planVersion)
+      .innerJoin(planWeek, eq(planWeek.id, planVersion.planWeekId))
+      .where(and(eq(planVersion.userId, id), eq(planWeek.weekStart, "2026-11-30")));
+    expect(versions.map((v) => v.plan_version.version)).toEqual([1]);
   });
 });

@@ -6,12 +6,14 @@ import { exerciseLibrarySchema } from "@/shared/engine/exercise";
 import {
   floorToStep,
   generateFirstWeek,
+  generateNextWeek,
   startingRunDistances,
   type EngineProfile,
   type RunningProfile,
   type RunSession,
   type StrengthProfile,
   type StrengthSession,
+  type WeekPlan,
 } from "@/shared/engine/plan";
 import {
   BASE_SLOTS,
@@ -319,5 +321,107 @@ describe("pattern fallback", () => {
         expect(exercises.find((x) => x.id === e.exerciseId)?.location).toBe("both");
       }
     }
+  });
+});
+
+describe("the next week (Story 2.5)", () => {
+  const NEXT_MONDAY = "2026-11-30";
+  const next = (profile: EngineProfile, previous: WeekPlan, monday = NEXT_MONDAY) =>
+    generateNextWeek({
+      previous,
+      profile,
+      exercises,
+      weekStart: monday,
+      fastShortRunKm: previous.fastShortRunKm,
+      logs: [],
+    });
+
+  it.each([
+    ["A", profileA],
+    ["B", profileB],
+    ["C", profileC],
+    ["D", profileD],
+    ["E", profileE],
+  ] as const)(
+    "%s: has every R9 day of the next week, and repeats a full first week",
+    (_, profile) => {
+      const first = week(profile);
+      const second = next(profile, first);
+      expect(second.weekStart).toBe(NEXT_MONDAY);
+      expect(second.sessions.map((s) => s.weekday)).toEqual(DAY_PATTERNS[profile.sessionsPerWeek]);
+      // Without logs nothing progresses: the content is the first week's, a week later (R6, R7).
+      const undated = (w: WeekPlan) => w.sessions.map((s) => ({ ...s, date: "" }));
+      expect(undated(second)).toEqual(undated(first));
+      expect(second.fastShortRunKm).toBe(first.fastShortRunKm);
+    },
+  );
+
+  it("builds a week of any later Monday, and a date inside the week means its Monday", () => {
+    const later = next(profileA, week(profileA), "2026-12-17");
+    expect(later.weekStart).toBe("2026-12-14");
+    expect(later.sessions.map((s) => s.date)).toEqual(["2026-12-15", "2026-12-17"]);
+  });
+
+  it("copies each strength template's content by occurrence, so a changed exercise stays", () => {
+    const first = week(profileB);
+    const [lower, upper, ...rest] = first.sessions as StrengthSession[];
+    const changedUpper: StrengthSession = {
+      ...upper,
+      exercises: upper.exercises.map((e, i) => (i === 0 ? { ...e, sets: 2 } : e)),
+    };
+    const second = next(profileB, { ...first, sessions: [lower, changedUpper, ...rest] });
+    const secondUpper = (second.sessions as StrengthSession[]).find((s) => s.template === "upper");
+    expect(secondUpper?.exercises).toEqual(changedUpper.exercises);
+  });
+
+  it("keeps each run type's distance, and the fast short run's fixed distance from the program", () => {
+    const first = week(profileC);
+    const longer = first.sessions.map((s) =>
+      s.kind === "run" && s.runType === "long" ? { ...s, distanceKm: 4 } : s,
+    );
+    const second = generateNextWeek({
+      previous: { ...first, sessions: longer },
+      profile: profileC,
+      exercises,
+      weekStart: NEXT_MONDAY,
+      fastShortRunKm: 2.5,
+      logs: [],
+    });
+    expect((second.sessions as RunSession[]).map((r) => [r.runType, r.distanceKm])).toEqual([
+      ["easy_short", 2],
+      ["fast_short", 2.5],
+      ["long", 4],
+    ]);
+    expect(second.fastShortRunKm).toBe(2.5);
+  });
+
+  it("gives starting values to a session type the partial first week did not have", () => {
+    // Started on Saturday: the first week has only the long run.
+    const partial = week(profileC, "2026-11-28");
+    expect((partial.sessions as RunSession[]).map((r) => r.runType)).toEqual(["long"]);
+    const second = next(profileC, partial);
+    expect(second.sessions).toEqual(week(profileC, NEXT_MONDAY).sessions);
+
+    const emptyStrength = week(profileA, "2026-11-27");
+    expect(emptyStrength.sessions).toEqual([]);
+    expect(next(profileA, emptyStrength).sessions).toEqual(week(profileA, NEXT_MONDAY).sessions);
+  });
+
+  it("never copies a gym exercise into a week at home, but uses the starting values (R5)", () => {
+    const atHome: StrengthProfile = { ...profileA, equipment: "home" };
+    const second = next(atHome, week(profileA));
+    expect(second.sessions).toEqual(week(atHome, NEXT_MONDAY).sessions);
+  });
+
+  it("follows the current profile when the session count changed", () => {
+    const second = next({ ...profileA, sessionsPerWeek: 3 }, week(profileA));
+    expect(second.sessions.map((s) => s.weekday)).toEqual(DAY_PATTERNS[3]);
+  });
+
+  it("is pure: the same input gives an equal week and the input is not changed", () => {
+    const first = week(profileD);
+    const snapshot = structuredClone(first);
+    expect(next(profileD, first)).toEqual(next(profileD, first));
+    expect(first).toEqual(snapshot);
   });
 });
