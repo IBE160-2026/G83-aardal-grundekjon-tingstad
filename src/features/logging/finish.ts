@@ -80,7 +80,7 @@ export async function finishSession(
   userId: string,
   input: unknown,
   now: Date,
-): Promise<ActionResult<{ status: SessionStatus }>> {
+): Promise<ActionResult<{ status: SessionStatus; goalReached: boolean }>> {
   const parsed = finishSchema.safeParse(input);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
@@ -159,14 +159,16 @@ export async function finishSession(
   if (!result.ok) return result;
 
   // R14: only the call that finished the run records it, so a repeated press does nothing more.
+  let goalReached = false;
   if (session.kind === "run" && result.data.first && result.data.distanceKm !== null) {
-    await recordFinishedSession(
+    goalReached = await recordFinishedSession(
       userId,
       { slotId, distanceKm: result.data.distanceKm, status: result.data.status },
       today,
     );
   }
-  return ok({ status: result.data.status });
+  // Story 3.6: the popup celebrates the goal once, on the run that reached it.
+  return ok({ status: result.data.status, goalReached });
 }
 
 /** The slots of the week whose session is finished, also by the midnight rule (Uke, Story 3.3). */

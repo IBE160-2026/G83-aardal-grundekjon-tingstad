@@ -95,6 +95,11 @@ test.describe("logging a run (Story 3.2)", () => {
     await page.getByRole("button", { name: "Fullfør økt" }).click();
     await page.getByRole("radio", { name: /^Lett/ }).check();
     await page.getByRole("button", { name: "Fullfør" }).click();
+    // Story 3.6: the popup sums up the run with distance, time and pace; «Ferdig» goes to Uke.
+    const popup = page.getByRole("dialog", { name: /^Bra jobba/ });
+    await expect(popup).toContainText("4,2 km · 25:05 · 5:58 min/km");
+    await expect(popup.locator('[lang="en"]')).toHaveCount(1);
+    await popup.getByRole("button", { name: "Ferdig" }).click();
     await expect(page).toHaveURL(/\/uke$/);
     await expect(page.getByText("Fullført").first()).toBeVisible();
     await page.locator('a[href^="/okt/"]').first().click();

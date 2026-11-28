@@ -6,6 +6,7 @@ import "server-only";
 
 export { ExerciseLogger } from "./components/exercise-logger";
 export { FinishForm } from "./components/finish-form";
+export { FinishedPopup } from "./components/finished-popup";
 export { RunLogger } from "./components/run-logger";
 export { SessionOverview } from "./components/session-overview";
 export { finishSession, getFinishContext, getFinishedSlotIds } from "./finish";
@@ -13,5 +14,8 @@ export { getFinishedLogs } from "./history";
 export type { FinishedLog } from "./history";
 export { getActiveSlotId, getLoggingSession, logSet, removeSet } from "./log";
 export type { LoggingSession } from "./log";
+export { pickQuote } from "./quotes";
 export { getRunSession, saveRun } from "./run";
+export { getFinishedSummary } from "./summary";
+export type { FinishedSummary } from "./summary";
 export type { RunSession } from "./run";

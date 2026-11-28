@@ -7,6 +7,7 @@ import { getActiveSlotId, getLoggingSession, getRunSession } from "@/features/lo
 import { finishSession, getFinishContext, getFinishedSlotIds } from "@/features/logging/finish";
 import { logSet, removeSet } from "@/features/logging/log";
 import { saveRun } from "@/features/logging/run";
+import { getFinishedSummary } from "@/features/logging/summary";
 import { getCurrentWeek } from "@/features/plan/api";
 import { saveProfile } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
@@ -382,7 +383,7 @@ describe.skipIf(!DATABASE_URL)("finishing a session (Story 3.3)", () => {
     const input = { slotId, effort: "ok", note: "  Tung siste runde  " };
     expect(await finishSession(id, input, TUESDAY)).toEqual({
       ok: true,
-      data: { status: "partly_completed" },
+      data: { status: "partly_completed", goalReached: false },
     });
     expect(await finishSession(id, { ...input, effort: "hard" }, TUESDAY)).toMatchObject({
       ok: true,
@@ -406,7 +407,7 @@ describe.skipIf(!DATABASE_URL)("finishing a session (Story 3.3)", () => {
     const { id, slotId } = await userWithSession();
     expect(await finishSession(id, { slotId, effort: "easy" }, TUESDAY)).toEqual({
       ok: true,
-      data: { status: "not_completed" },
+      data: { status: "not_completed", goalReached: false },
     });
   });
 
@@ -429,7 +430,7 @@ describe.skipIf(!DATABASE_URL)("finishing a session (Story 3.3)", () => {
     }
     expect(await finishSession(id, { slotId, effort: "easy" }, TUESDAY)).toEqual({
       ok: true,
-      data: { status: "completed" },
+      data: { status: "completed", goalReached: false },
     });
   });
 
@@ -492,7 +493,7 @@ describe.skipIf(!DATABASE_URL)("finishing a session (Story 3.3)", () => {
     await saveRun(id, { slotId, distance: "5,0", duration: "30:00" }, MONDAY);
     expect(await finishSession(id, { slotId, effort: "ok" }, MONDAY)).toEqual({
       ok: true,
-      data: { status: "completed" },
+      data: { status: "completed", goalReached: true },
     });
     expect(await finishSession(id, { slotId, effort: "ok" }, MONDAY)).toMatchObject({ ok: true });
     const [row] = await getDb().select().from(program).where(eq(program.userId, id));
@@ -562,5 +563,72 @@ describe.skipIf(!DATABASE_URL)("previous and recommended load (Story 3.5)", () =
     const { session } = await userWithSession();
     // A first week has no planned load yet (R6: until a load is logged).
     expect(session.session.exercises.every((e) => e.load === null)).toBe(true);
+  });
+});
+
+// Story 3.6: what the finished-session popup says about the session (FR17).
+describe.skipIf(!DATABASE_URL)("the finished-session summary (Story 3.6)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  it("sums up a finished strength session, and is null before it is finished", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const exerciseId = session.exercises[0].exerciseId;
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+    await logSet(id, { slotId, exerciseId, setNumber: 2, load: 20, reps: 0 }, TUESDAY);
+    expect(await getFinishedSummary(id, slotId, TUESDAY)).toBeNull();
+
+    await finishSession(id, { slotId, effort: "ok" }, TUESDAY);
+    expect(await getFinishedSummary(id, slotId, TUESDAY)).toEqual({
+      kind: "strength",
+      summary: `${session.exercises.length} øvelser · 1 sett · Delvis fullført`,
+      message: "Bra jobba! Du er i gang.",
+    });
+  });
+
+  it("compares with the previous session of the exercise", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const exerciseId = session.exercises[0].exerciseId;
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+    await finishSession(id, { slotId, effort: "ok" }, TUESDAY);
+    const week = await getCurrentWeek(id, THURSDAY);
+    const thursday = week!.sessions[1].slotId;
+    await logSet(
+      id,
+      { slotId: thursday, exerciseId, setNumber: 1, load: 22.5, reps: 10 },
+      THURSDAY,
+    );
+    await finishSession(id, { slotId: thursday, effort: "ok" }, THURSDAY);
+
+    const summary = await getFinishedSummary(id, thursday, THURSDAY);
+    const name = session.exercises[0].name;
+    const lower = name.charAt(0).toLocaleLowerCase("nb") + name.slice(1);
+    expect(summary?.message).toBe(`Du løftet 2,5 kg mer i ${lower} enn sist. Sterk økt!`);
+  });
+
+  it("sums up a run with distance, time and pace", async () => {
+    const id = randomUUID();
+    await getDb()
+      .insert(user)
+      .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+    await saveProfile(id, {
+      focus: "running",
+      experience: "beginner",
+      goal: "10k",
+      longestRunKm: 3,
+      sessionsPerWeek: 3,
+    });
+    const week = await getCurrentWeek(id, MONDAY);
+    const slotId = week!.sessions[0].slotId;
+    await saveRun(id, { slotId, distance: "5,2", duration: "31:05" }, MONDAY);
+    await finishSession(id, { slotId, effort: "ok" }, MONDAY);
+    expect(await getFinishedSummary(id, slotId, MONDAY)).toEqual({
+      kind: "run",
+      summary: "5,2 km · 31:05 · 5:59 min/km",
+      message: "Bra jobba! Du er i gang.",
+    });
   });
 });

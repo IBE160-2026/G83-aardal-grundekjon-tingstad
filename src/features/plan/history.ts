@@ -4,7 +4,7 @@ import { and, eq } from "drizzle-orm";
 
 import { getFinishedLogs } from "@/features/logging/api";
 import { getDb } from "@/shared/db/client";
-import { planVersion, planWeek, sessionSlot, versionSession } from "@/shared/db/schema";
+import { planVersion, planWeek, program, sessionSlot, versionSession } from "@/shared/db/schema";
 import { formatPace } from "@/shared/engine/logs";
 import type { PlannedExercise } from "@/shared/engine/plan";
 import type { RunType } from "@/shared/engine/plan-constants";
@@ -143,4 +143,60 @@ export async function previousPace(
   if (!slot) return null;
   const paces = await runPaces(userId, slot.programId, [target], today);
   return paces[target.slotId] ?? null;
+}
+
+/** The previous finished run of the target's type before its day (Story 3.6), or null. */
+export async function previousRun(
+  userId: string,
+  target: PaceTarget,
+  today: CalendarDate,
+): Promise<{ distanceKm: number; durationSeconds: number } | null> {
+  const [slot] = await getDb()
+    .select({ programId: planWeek.programId })
+    .from(sessionSlot)
+    .innerJoin(planWeek, eq(planWeek.id, sessionSlot.planWeekId))
+    .where(and(eq(sessionSlot.id, target.slotId), eq(sessionSlot.userId, userId)))
+    .limit(1);
+  if (!slot) return null;
+  const planned = await getDb()
+    .select({ slotId: versionSession.sessionSlotId, nameKey: versionSession.nameKey })
+    .from(versionSession)
+    .innerJoin(planVersion, eq(planVersion.id, versionSession.planVersionId))
+    .innerJoin(
+      planWeek,
+      and(
+        eq(planWeek.id, planVersion.planWeekId),
+        eq(planWeek.currentVersion, planVersion.version),
+      ),
+    )
+    .where(
+      and(
+        eq(versionSession.userId, userId),
+        eq(planWeek.programId, slot.programId),
+        eq(versionSession.kind, "run"),
+        eq(versionSession.nameKey, target.runType),
+      ),
+    );
+  const logs = await getFinishedLogs(
+    userId,
+    planned.map((p) => p.slotId).filter((id) => id !== target.slotId),
+    today,
+  );
+  const earlier = logs.filter(
+    (log) => log.date < target.date && log.distanceKm !== null && log.durationSeconds !== null,
+  );
+  const latest = earlier.at(-1);
+  return latest
+    ? { distanceKm: latest.distanceKm ?? 0, durationSeconds: latest.durationSeconds ?? 0 }
+    : null;
+}
+
+/** True when the user's current running program has reached its goal (R14, Story 3.6). */
+export async function isRunningGoalReached(userId: string): Promise<boolean> {
+  const [row] = await getDb()
+    .select({ reachedOn: program.runningGoalReachedOn })
+    .from(program)
+    .where(and(eq(program.userId, userId), eq(program.isCurrent, true)))
+    .limit(1);
+  return Boolean(row?.reachedOn);
 }
