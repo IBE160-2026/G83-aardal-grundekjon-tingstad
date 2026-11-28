@@ -55,6 +55,8 @@ test.describe("logging a strength session (Story 3.1)", () => {
         "Velg en vekt du kan løfte kontrollert. Neste gang foreslår vi en vekt til deg.",
       ),
     ).toBeVisible();
+    // Story 3.5: nothing logged before, so no «Forrige / Anbefalt» line and an empty load field.
+    await expect(page.getByText(/^Forrige:/)).toHaveCount(0);
 
     // Log until the app goes back to the overview after the last exercise.
     const onOverview = () => /^\/okt\/[0-9a-f-]+$/.test(new URL(page.url()).pathname);

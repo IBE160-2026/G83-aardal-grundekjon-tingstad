@@ -24,11 +24,16 @@ export default async function ExercisePage({
   const exercise = session.exercises.find((e) => e.exerciseId === exerciseId);
   if (!exercise) notFound();
 
-  // Later sets start at the previous set's values; the first set has no load (decision 2026-11-28).
-  const previous = exercise.logged.at(-1);
-  const initialLoad =
-    previous && previous.loadKg !== null ? String(previous.loadKg).replace(".", ",") : "";
-  const initialReps = String(previous?.reps ?? exercise.reps);
+  // Later sets start at the previous set's values. The first set starts at the recommended load,
+  // else the load from last time, else empty (Story 3.5; decision 2026-11-28 for the empty case).
+  const lastSet = exercise.logged.at(-1);
+  const recommended =
+    session.session.exercises.find((e) => e.exerciseId === exerciseId)?.load ?? null;
+  const lastTime = session.previous[exerciseId] ?? null;
+  const firstLoad = recommended ?? lastTime?.loadKg ?? null;
+  const load = lastSet ? lastSet.loadKg : firstLoad;
+  const initialLoad = load !== null ? String(load).replace(".", ",") : "";
+  const initialReps = String(lastSet?.reps ?? exercise.reps);
   const announced = /^\d{1,2}$/.test(logget ?? "") ? `Sett ${logget} logget. Neste!` : null;
 
   return (
@@ -41,6 +46,8 @@ export default async function ExercisePage({
       initialLoad={initialLoad}
       initialReps={initialReps}
       announced={announced}
+      lastTime={lastTime}
+      recommended={recommended}
     />
   );
 }

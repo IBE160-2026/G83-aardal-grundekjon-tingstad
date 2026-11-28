@@ -32,9 +32,11 @@ type Props = {
   active: boolean;
   /** The saved values, or null: both fields then start empty (decision 2026-11-28). */
   saved: { distanceKm: number; durationSeconds: number } | null;
+  /** The previous pace of this run type, «m:ss» per km (Story 3.5), or null the first time. */
+  previousPace?: string | null;
 };
 
-export function RunLogger({ slotId, runType, active, saved }: Props) {
+export function RunLogger({ slotId, runType, active, saved, previousPace = null }: Props) {
   const router = useRouter();
   const [distance, setDistance] = useState(saved ? formatKm(saved.distanceKm) : "");
   const [duration, setDuration] = useState(saved ? formatDuration(saved.durationSeconds) : "");
@@ -99,6 +101,11 @@ export function RunLogger({ slotId, runType, active, saved }: Props) {
       {runType === "fast_short" ? (
         <p className="rounded-md border-2 border-accent bg-surface p-4 text-body text-text">
           {FAST_SHORT_NOTE}
+        </p>
+      ) : null}
+      {runType === "fast_short" && previousPace ? (
+        <p className="text-body text-text">
+          Sist løp du denne på {previousPace} per km. Klarer du å slå det i dag?
         </p>
       ) : null}
       <Stepper
