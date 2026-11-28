@@ -188,6 +188,118 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
   return { weekStart: start, sessions, fastShortRunKm: fixedFastKm };
 }
 
+export type ReplanInput = {
+  /** The current version of the week that contains today. */
+  current: WeekPlan;
+  /** The new profile. */
+  profile: EngineProfile;
+  /** The profile the week was made from: its session count is preferred when the days allow two. */
+  previousSessionsPerWeek: SessionsPerWeek;
+  exercises: readonly Exercise[];
+  /** The program's start date; days before it are not part of the week. */
+  programStart: CalendarDate;
+  /** Today in Europe/Oslo, in the week of `current`. Sessions before it are kept. */
+  today: CalendarDate;
+  /** Running only: the fast short run's fixed distance stored on the program (R7). */
+  fastShortRunKm: number | null;
+};
+
+/**
+ * The session count a stored week was made with: the R9 pattern whose days from `from` on, and
+ * whose templates or run types, match the week. `preferred` wins a tie, and is the answer when no
+ * pattern matches.
+ */
+export function inferSessionsPerWeek(
+  week: WeekPlan,
+  from: CalendarDate,
+  preferred: SessionsPerWeek,
+): SessionsPerWeek {
+  const sessions = [...week.sessions].sort((a, b) => a.date.localeCompare(b.date));
+  const counts = Object.keys(DAY_PATTERNS).map(Number) as SessionsPerWeek[];
+  const matching = counts.filter((count) => {
+    const days = DAY_PATTERNS[count].map((weekday, index) => ({
+      date: addDays(week.weekStart, weekday - 1),
+      index,
+    }));
+    const planned = days.filter((day) => day.date >= from);
+    if (planned.length !== sessions.length) return false;
+    return planned.every((day, i) => {
+      const session = sessions[i];
+      if (session.date !== day.date) return false;
+      return session.kind === "strength"
+        ? STRENGTH_TEMPLATES[count][day.index] === session.template
+        : RUN_TYPES[count][day.index] === session.runType;
+    });
+  });
+  if (matching.includes(preferred) || matching.length === 0) return preferred;
+  return matching[0];
+}
+
+/**
+ * Plans the rest of the current week again after a profile change that keeps the program (FR3,
+ * AD-7). Sessions before today are kept as they are. From today on the sessions get the starting
+ * content of the new profile, on the days of the session count the week already has: a new count
+ * applies from next Monday, so past and new days never break R2 or R3 (decision 2026-11-28).
+ */
+export function replanWeek(input: ReplanInput): WeekPlan {
+  const { current, profile, exercises, programStart, today, fastShortRunKm } = input;
+  const start = weekStart(current.weekStart);
+  if (weekStart(today) !== start) {
+    throw new RangeError("today must be in the week being replanned");
+  }
+  const from = programStart > start ? programStart : start;
+  const count = inferSessionsPerWeek(current, from, input.previousSessionsPerWeek);
+  const fresh = generateFirstWeek({
+    profile: { ...profile, sessionsPerWeek: count },
+    exercises,
+    programStart: from,
+    today,
+  });
+  const fixedFastKm =
+    profile.focus === "running"
+      ? (fastShortRunKm ?? startingRunDistances(profile).fastShortKm)
+      : null;
+  const later = fresh.sessions.map((session) =>
+    session.kind === "run" && session.runType === "fast_short" && fixedFastKm !== null
+      ? { ...session, distanceKm: fixedFastKm }
+      : session,
+  );
+  const kept = current.sessions.filter((session) => session.date < today);
+  return {
+    weekStart: start,
+    sessions: [...kept, ...later].sort((a, b) => a.date.localeCompare(b.date)),
+    fastShortRunKm: fixedFastKm,
+  };
+}
+
+/** A day whose session differs between two versions of a week; null is no session that day. */
+export type DayChange = {
+  date: CalendarDate;
+  before: PlannedSession | null;
+  after: PlannedSession | null;
+};
+
+/** The days whose session differs between `before` and `after`, in date order. */
+export function changedDays(before: WeekPlan, after: WeekPlan): DayChange[] {
+  const dates = [...new Set([...before.sessions, ...after.sessions].map((s) => s.date))].sort();
+  const changes: DayChange[] = [];
+  for (const date of dates) {
+    const a = before.sessions.find((s) => s.date === date) ?? null;
+    const b = after.sessions.find((s) => s.date === date) ?? null;
+    if (canonical(a) !== canonical(b)) changes.push({ date, before: a, after: b });
+  }
+  return changes;
+}
+
+/** JSON with sorted keys, so a session read back from the database compares equal to a new one. */
+function canonical(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
+      : v,
+  );
+}
+
 function weekdayOf(date: CalendarDate): Weekday {
   return isoWeekday(date) as Weekday;
 }
