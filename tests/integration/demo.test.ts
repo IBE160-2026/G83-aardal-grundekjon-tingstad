@@ -9,6 +9,8 @@ import { getProfile, saveProfile } from "@/features/profile/api";
 import * as profileModule from "@/features/profile/profile";
 import { startDemoAction } from "@/seed/actions";
 import { startDemo } from "@/seed/demo";
+import { getFinishedSlotIds, getLoggingSession } from "@/features/logging/api";
+import { getCurrentWeek } from "@/features/plan/api";
 import { DEMO_PROFILES } from "@/seed/demo-profiles";
 import { getAuth } from "@/shared/auth/server";
 import { isDemoSession } from "@/shared/auth/session";
@@ -342,5 +344,52 @@ describe.skipIf(!DATABASE_URL)("demo users (Story 1.4)", () => {
     expect(error).toBeNull();
     expect(row).toBeDefined();
     expect(row.isDemo).toBe(false);
+  });
+});
+
+// Story 3.5 del 2: «Prøv demo» comes with a logged history, so the demo shows progression,
+// «Forrige / Anbefalt», pace and a filled counter (AD-16). Started on Wednesday 25 November 2026.
+describe.skipIf(!DATABASE_URL)("the demo history (Story 3.5 del 2)", () => {
+  const WEDNESDAY = new Date("2026-11-25T10:00:00Z");
+  const created: string[] = [];
+
+  afterAll(async () => {
+    if (created.length > 0) await getDb().delete(user).where(inArray(user.id, created));
+  });
+
+  async function demo(key: "A" | "C"): Promise<string> {
+    jar.clear();
+    const id = await startDemo(key, WEDNESDAY);
+    created.push(id);
+    return id;
+  }
+
+  it("profile A: last week finished, this Tuesday finished, Thursday recommends a heavier load", async () => {
+    const id = await demo("A");
+    const week = await getCurrentWeek(id, WEDNESDAY);
+    expect(week?.programStart).toBe("2026-11-16");
+    expect(week?.weekStart).toBe("2026-11-23");
+    const [tuesday, thursday] = week!.sessions;
+    expect(await getFinishedSlotIds(id, [tuesday.slotId, thursday.slotId], "2026-11-25")).toEqual([
+      tuesday.slotId,
+    ]);
+
+    const session = await getLoggingSession(id, thursday.slotId, new Date("2026-11-26T10:00:00Z"));
+    const weighted = session!.session.exercises.find((e) => !e.bodyweight)!;
+    // Logged at 20 kg last week and completed on «Passe»: 22 kg (R6); this Tuesday logged it too.
+    expect(weighted.load).toBe(22);
+    expect(session!.previous[weighted.exerciseId]?.loadKg).toBe(22);
+    expect(session!.firstTime).toEqual([]);
+  });
+
+  it("profile C: three runs last week and Monday's run are finished, and today's run shows a pace", async () => {
+    const id = await demo("C");
+    const week = await getCurrentWeek(id, WEDNESDAY);
+    const [monday, wednesday] = week!.sessions;
+    expect(await getFinishedSlotIds(id, [monday.slotId, wednesday.slotId], "2026-11-25")).toEqual([
+      monday.slotId,
+    ]);
+    // Demo pace 6:30 per km for profile C.
+    expect(week!.paces[wednesday.slotId]).toBe("6:30");
   });
 });

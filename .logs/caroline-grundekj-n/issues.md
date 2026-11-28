@@ -13,7 +13,11 @@
 - [ ] 2026-11-28 [story-3-2-logg-lopetur](991-2026-11-28-19-00-17-story-3-2-logg-lopetur.md) — Kjør migrering 0006_run_log mot Supabase før deploy av story 3.2
 - [x] 2026-11-28 [story-3-2-logg-lopetur](991-2026-11-28-19-00-17-story-3-2-logg-lopetur.md) — Database- og E2E-testene for story 3.2 må gå grønt i CI før merge (løst 2026-11-28)
 - [ ] 2026-11-28 [story-3-3-fullfor-okt](990-2026-11-28-19-23-38-story-3-3-fullfor-okt.md) — Kjør migrering 0007_running_goal_reached mot Supabase før deploy av story 3.3
-- [ ] 2026-11-28 [story-3-3-fullfor-okt](990-2026-11-28-19-23-38-story-3-3-fullfor-okt.md) — Database- og E2E-testene for story 3.3 må gå grønt i CI før merge
+- [x] 2026-11-28 [story-3-3-fullfor-okt](990-2026-11-28-19-23-38-story-3-3-fullfor-okt.md) — Database- og E2E-testene for story 3.3 må gå grønt i CI før merge (løst 2026-11-28)
 - [ ] 2026-11-28 [story-3-3-fullfor-okt](990-2026-11-28-19-23-38-story-3-3-fullfor-okt.md) — Avklar om en automatisk fullført løpetur skal telle mot løpemålet (R14)
 - [x] 2026-11-28 [story-3-4-progresjon](989-2026-11-28-19-39-09-story-3-4-progresjon.md) — Fullfør story 3.4: README, sporbarhet, sprint-status, bygg, push og PR (løst 2026-11-28)
-- [ ] 2026-11-28 [story-3-4-progresjon](989-2026-11-28-19-39-09-story-3-4-progresjon.md) — Database-testene for story 3.4 må gå grønt i CI før merge
+- [x] 2026-11-28 [story-3-4-progresjon](989-2026-11-28-19-39-09-story-3-4-progresjon.md) — Database-testene for story 3.4 må gå grønt i CI før merge (løst 2026-11-28)
+- [x] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Story 3.5 (del 2): demo seed med egen spec og PR, før 3.6 (løst 2026-11-28)
+- [ ] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Sjekk det feilende Vercel-prosjektet aardal-grundekjon-tingstad (g83-prosjektet er grønt)
+- [ ] 2026-11-28 [story-3-5-forrige-og-anbefalt](988-2026-11-28-23-23-18-story-3-5-forrige-og-anbefalt.md) — Database- og E2E-testene for PR #52 må gå grønt i CI
+- [ ] 2026-11-28 [story-3-5-del2-demo-seed](987-2026-11-28-23-32-46-story-3-5-del2-demo-seed.md) — Database- og E2E-testene for PR #53 må gå grønt i CI før merge

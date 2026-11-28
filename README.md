@@ -45,7 +45,7 @@ Du trenger ingen konto for å prøve appen. Trykk **Prøv demo** under innloggin
 | C      | Løping, nybegynner, mål 10 km, lengste tur 3 km, 3 økter i uka     |
 | D      | Løping, erfaren, mål halvmaraton, lengste tur 15 km, 4 økter i uka |
 
-Hvert valg lager en ny demobruker bare for deg (logget inn gjennom Better Auth, med tilfeldig passord som aldri vises), så besøkende deler aldri data. Merket «Demo» vises øverst så lenge du er logget inn som demobruker, og demobrukere kan ikke endre e-post eller passord. Demobrukere eldre enn 24 timer slettes når neste demobruker lages. Ingen demobrukere lages ved oppstart. Planer, logger og coach-scenarier for demoprofilene kommer med Epic 2–4.
+Hvert valg lager en ny demobruker bare for deg (logget inn gjennom Better Auth, med tilfeldig passord som aldri vises), så besøkende deler aldri data. Merket «Demo» vises øverst så lenge du er logget inn som demobruker, og demobrukere kan ikke endre e-post eller passord. Demobrukere eldre enn 24 timer slettes når neste demobruker lages. Ingen demobrukere lages ved oppstart. Hver demobruker får en logget historikk (Story 3.5 del 2): programmet starter forrige mandag, hele forrige uke er logget og fullført, og det samme gjelder øktene denne uka før i dag. Dagens økt står igjen, så du kan logge den selv. Uke viser derfor en progrediert uke, telleren, «Forrige / Anbefalt» på øvelsene og pace på løpeturene. Coach-scenarier kommer med Epic 4.
 
 ### Onboarding
 

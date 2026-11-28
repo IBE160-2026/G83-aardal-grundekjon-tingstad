@@ -7,8 +7,8 @@ import { exerciseLibrarySchema } from "../../src/shared/engine/exercise";
 import { generateFirstWeek, type RunningProfile } from "../../src/shared/engine/plan";
 import { toOsloDate } from "../../src/shared/lib/dates";
 
-// Story 3.2: logging a run in Løpelogg as a demo user (FR7, UX-DR19, NFR9, NFR11). A demo program
-// starts today, so only a profile with a run today can log: profile C runs Mon, Wed and Sat,
+// Story 3.2: logging a run in Løpelogg as a demo user (FR7, UX-DR19, NFR9, NFR11). Only a demo
+// profile with a run today can log it: profile C runs Mon, Wed and Sat,
 // profile D Mon, Wed, Fri and Sun. On Tuesday and Thursday no running demo has a run, and the
 // tests are skipped; the integration tests cover saving a run with injected dates.
 
@@ -64,8 +64,10 @@ test.describe("logging a run (Story 3.2)", () => {
     await expect(duration(page)).toHaveValue("");
     const note = page.getByText(/Denne økta skal kjennes tung\. Distansen er fast/);
     await expect(note).toHaveCount(run?.runType === "fast_short" ? 1 : 0);
-    // Story 3.5: a first run has no previous pace, so no challenge.
-    await expect(page.getByText(/^Sist løp du denne på/)).toHaveCount(0);
+    // Story 3.5: the demo ran this run type last week, so a fast short run shows the challenge.
+    await expect(page.getByText(/^Sist løp du denne på/)).toHaveCount(
+      run?.runType === "fast_short" ? 1 : 0,
+    );
 
     // The steppers: 0,1 km and 5 seconds per press.
     await page.getByRole("button", { name: "Øk distanse med 0,1 km" }).click();

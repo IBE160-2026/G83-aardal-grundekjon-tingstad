@@ -121,18 +121,21 @@ const WITH_PLAN = {
   set_log: 1,
   run_log: 1,
 };
-// A demo user has a profile but no plan yet; every plan table is empty.
-const DEMO_ONLY = {
+// A demo user for profile C started on Wednesday 25 November 2026 (Story 3.5 del 2): the program
+// starts on Monday 16 November, last week's three runs and this Monday's run are logged and
+// finished, and both weeks are planned (3 slots each).
+const DEMO_DAY = new Date("2026-11-25T10:00:00Z");
+const DEMO_SEEDED = {
   ...WITH_PLAN,
-  program: 0,
-  plan_week: 0,
-  plan_version: 0,
-  session_slot: 0,
-  version_session: 0,
+  program: 1,
+  plan_week: 2,
+  plan_version: 2,
+  session_slot: 6,
+  version_session: 6,
   user_hint: 0,
-  session_log: 0,
+  session_log: 4,
   set_log: 0,
-  run_log: 0,
+  run_log: 4,
 };
 const NOTHING = Object.fromEntries(Object.keys(WITH_PLAN).map((name) => [name, 0]));
 
@@ -260,11 +263,9 @@ describe.skipIf(!DATABASE_URL)("deleting the account (Story 1.5)", () => {
 
   it("a demo user can delete their account as well", async () => {
     jar.clear();
-    const id = await startDemo("C", new Date());
-    expect(await rowsOf(id)).toEqual(DEMO_ONLY);
-    // After the first Uke visit the demo user has a plan too, and that goes with the account.
-    await ensureCurrentWeek(id, PLAN_DAY);
-    expect((await rowsOf(id)).plan_week).toBe(1);
+    // The demo comes with a plan and logs, and all of it goes with the account.
+    const id = await startDemo("C", DEMO_DAY);
+    expect(await rowsOf(id)).toEqual(DEMO_SEEDED);
 
     expect(await redirectOf(deleteAccountAction())).toBe("/logg-inn");
 

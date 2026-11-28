@@ -195,7 +195,8 @@ describe.skipIf(!DATABASE_URL)("the plan week (Story 2.3)", () => {
       expect(exercise.name).not.toBe("");
       expect([exercise.sets, exercise.reps]).toEqual([3, 10]);
     }
-    expect(JSON.stringify(detail)).not.toMatch(/"load"/);
+    // No load before the user has logged one (R6): the recommended load (Story 3.5) is null.
+    expect(detail!.exercises.every((e) => e.load === null)).toBe(true);
   });
 
   it("does not show a session to another user, or to a path that is not an id", async () => {

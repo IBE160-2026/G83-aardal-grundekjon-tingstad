@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import AxeBuilder from "@axe-core/playwright";
@@ -5,11 +6,14 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { exerciseLibrarySchema } from "../../src/shared/engine/exercise";
 import { generateFirstWeek, type EngineProfile } from "../../src/shared/engine/plan";
-import { isoWeekday, toOsloDate } from "../../src/shared/lib/dates";
+import { toOsloDate, weekStart } from "../../src/shared/lib/dates";
 
-// Story 2.3: Uke shows the week's plan for demo users A and C. A demo user's program starts the
-// day they press «Prøv demo», so the first week holds only the days from today to Sunday. The
-// expected sessions come from the same pure engine, called with today's date, so the tests hold
+import { completeOnboarding } from "./onboarding-helper";
+
+// Story 2.3: Uke shows the week's plan for demo users A and C. Since Story 3.5 (del 2) a demo
+// program starts last Monday with a logged week, so this week is a full week and its sessions
+// before today are finished. The expected days come from the same pure engine and today's date,
+// so the tests hold
 // on any weekday. Needs the compose database: `docker compose up -d db && npm run db:migrate`.
 
 const { exercises } = exerciseLibrarySchema.parse(
@@ -34,19 +38,23 @@ const SESSION_NAMES: Record<string, string> = {
   long: "Langtur",
 };
 
-/** What Uke should show if the demo user was created just now. */
+/** What Uke should show for a demo user created just now: a full week from Monday. */
 function expectedWeek(key: "A" | "C") {
   const today = toOsloDate(new Date());
+  const monday = weekStart(today);
+  // The days and session names of the full week; loads and distances come from progression.
   const plan = generateFirstWeek({
     profile: PROFILES[key],
     exercises,
-    programStart: today,
-    today,
+    programStart: monday,
+    today: monday,
   });
   return {
     sessions: plan.sessions,
-    dayCount: 8 - isoWeekday(today),
+    dayCount: 7,
     todayHasSession: plan.sessions.some((s) => s.date === today),
+    finished: plan.sessions.filter((s) => s.date < today).length,
+    hasLater: plan.sessions.some((s) => s.date > today),
   };
 }
 
@@ -63,29 +71,28 @@ const scrollsSideways = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
 
 for (const key of ["A", "C"] as const) {
-  test(`demo profile ${key}: Uke shows the counter, the days from today and today's row`, async ({
+  test(`demo profile ${key}: Uke shows the counter, the whole week and today's row`, async ({
     page,
   }) => {
     const expected = expectedWeek(key);
     await startDemo(page, key);
 
-    if (expected.sessions.length === 0) {
-      // A start late in the week: no counter, and a line that the plan comes on Monday.
-      await expect(page.getByText("Ukeplanen din kommer mandag.")).toBeVisible();
-      await expect(page.getByText(/^0 av d+ økter$/)).toHaveCount(0);
-    } else {
-      await expect(page.getByText(`0 av ${expected.sessions.length} økter`)).toBeVisible();
-    }
+    // The sessions before today are finished by the demo seed and counted.
+    await expect(
+      page.getByText(`${expected.finished} av ${expected.sessions.length} økter`),
+    ).toBeVisible();
     await expect(dayRows(page)).toHaveCount(expected.dayCount);
-    // Today is the first row and is marked with text, not only a border.
-    await expect(dayRows(page).first()).toContainText("(i dag)");
+    // Today is marked with text, not only a border.
+    const todayRow = dayRows(page).filter({ hasText: "(i dag)" });
+    await expect(todayRow).toHaveCount(1);
     // A rest day says why rest matters; a day with a session names it.
     if (expected.todayHasSession) {
-      await expect(dayRows(page).first()).not.toContainText("Hviledag");
+      await expect(todayRow).not.toContainText("Hviledag");
     } else {
-      await expect(dayRows(page).first()).toContainText("Hviledag");
-      await expect(dayRows(page).first()).toContainText(/Hvile gir|Hvile gjør/);
+      await expect(todayRow).toContainText("Hviledag");
+      await expect(todayRow).toContainText(/Hvile gir|Hvile gjør/);
     }
+    await expect(page.getByText("Fullført")).toHaveCount(expected.finished);
     for (const session of expected.sessions) {
       await expect(
         page
@@ -104,7 +111,7 @@ for (const key of ["A", "C"] as const) {
     await startDemo(page, key);
     const next = page.getByText(/^Neste økt: /);
 
-    if (expected.todayHasSession || expected.sessions.length === 0) {
+    if (expected.todayHasSession || !expected.hasLater) {
       await expect(next).toHaveCount(0);
     } else {
       await expect(next).toBeVisible();
@@ -150,14 +157,19 @@ test("a run shows its type and its distance in km with one decimal", async ({ pa
   await expect(
     page.getByRole("heading", { level: 1, name: SESSION_NAMES[first.runType] }),
   ).toBeVisible();
-  await expect(page.getByText(`${first.distanceKm.toFixed(1).replace(".", ",")} km`)).toBeVisible();
+  // The distance comes from progression (Story 3.4), so only its format is checked here.
+  await expect(page.getByText(/^\d+,\d km$/).first()).toBeVisible();
 });
 
-// Story 2.5: the new-week banner shows only from the program's second week. A new demo user is in
-// its first week, so the banner is absent here; the later weeks are covered by the integration
-// tests with injected dates, since the server's clock cannot be moved in E2E.
+// Story 2.5: the new-week banner shows only from the program's second week. A newly registered
+// user is in their first week (a demo is in its second since Story 3.5 del 2), so the banner is
+// absent here; the later weeks are covered by the integration tests with injected dates.
 test("the new-week banner is not shown in the program's first week", async ({ page }) => {
-  await startDemo(page, "A");
+  await page.goto("/registrer");
+  await page.getByLabel("E-post").fill(`e2e-${randomUUID().slice(0, 12)}@flexpt.test`);
+  await page.getByLabel("Passord").fill("hemmelig1");
+  await page.getByRole("button", { name: "Registrer" }).click();
+  await completeOnboarding(page);
   await expect(page.getByRole("note", { name: "Ny uke" })).toHaveCount(0);
   // Story 2.7: the program card belongs to week 9 of a strength program, never week 1.
   await expect(page.getByRole("note", { name: "Nytt program" })).toHaveCount(0);
