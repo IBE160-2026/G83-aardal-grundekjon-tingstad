@@ -1,12 +1,20 @@
 "use client";
 
 import { unstable_rethrow } from "next/navigation";
-import { type ReactNode, startTransition, useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/shared/ui/button";
 import { ChoiceCard } from "@/shared/ui/choice-card";
+import { ChoiceList as Choices, FieldGroup as Group } from "@/shared/ui/choice-group";
 import { InputField } from "@/shared/ui/input-field";
 import { NumberChip } from "@/shared/ui/number-chip";
+import {
+  EQUIPMENT_OPTIONS,
+  EXPERIENCE_OPTIONS,
+  GOAL_OPTIONS,
+  MAIN_FOCUS_OPTIONS,
+  SESSION_COUNTS,
+} from "@/shared/ui/profile-options";
 import { ProgressBar } from "@/shared/ui/progress-bar";
 
 import { completeOnboardingAction } from "../actions";
@@ -46,62 +54,6 @@ const TITLES: Record<StepId, string> = {
 
 const UNEXPECTED = "Vi fikk ikke laget planen. Prøv igjen om litt.";
 const LONGEST_RUN_REQUIRED = "Skriv lengste løpetur i km.";
-
-const MAIN_FOCUS_OPTIONS = [
-  { value: "upper_body", label: "Overkropp" },
-  { value: "lower_body", label: "Underkropp" },
-  { value: "full_body", label: "Hele kroppen" },
-];
-const EXPERIENCE_OPTIONS = [
-  { value: "beginner", label: "Nybegynner" },
-  { value: "experienced", label: "Erfaren" },
-];
-const GOAL_OPTIONS = [
-  { value: "5k", label: "Første 5 km" },
-  { value: "10k", label: "10 km" },
-  { value: "half_marathon", label: "Halvmaraton" },
-];
-const EQUIPMENT_OPTIONS = [
-  { value: "gym", label: "På treningssenter" },
-  { value: "home", label: "Hjemme" },
-];
-
-function Group({ legend, children }: { legend: string; children: ReactNode }) {
-  return (
-    <fieldset className="flex min-w-0 flex-col gap-2">
-      <legend className="mb-2 text-label text-text">{legend}</legend>
-      {children}
-    </fieldset>
-  );
-}
-
-function Choices({
-  name,
-  options,
-  value,
-  onChange,
-}: {
-  name: string;
-  options: { value: string; label: string }[];
-  value: string | undefined;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      {options.map((option) => (
-        <ChoiceCard
-          key={option.value}
-          name={name}
-          value={option.value}
-          checked={value === option.value}
-          onChange={() => onChange(option.value)}
-        >
-          {option.label}
-        </ChoiceCard>
-      ))}
-    </div>
-  );
-}
 
 export function OnboardingFlow() {
   const [answers, setAnswers] = useState<Answers>({ longestRun: "" });
@@ -336,7 +288,7 @@ export function OnboardingFlow() {
       {step === "sessions" ? (
         <Group legend="Antall økter i uka">
           <div className="flex flex-wrap gap-3">
-            {[2, 3, 4, 5].map((count) => (
+            {SESSION_COUNTS.map((count) => (
               <NumberChip
                 key={count}
                 name="sessionsPerWeek"
