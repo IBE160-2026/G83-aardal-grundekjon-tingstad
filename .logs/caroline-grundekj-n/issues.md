@@ -6,5 +6,7 @@
 - [x] 2026-11-28 [story-2-6-rediger-profil](994-2026-11-28-17-37-06-story-2-6-rediger-profil.md) — Database- og E2E-testene for story 2.6 må gå grønt i CI før merge (løst 2026-11-28)
 - [ ] 2026-11-28 [story-2-6-rediger-profil](994-2026-11-28-17-37-06-story-2-6-rediger-profil.md) — Epic 3: replanFromToday må la loggede økter fra i dag stå urørt (AD-8)
 - [ ] 2026-11-28 [story-2-7-8-ukers-program](993-2026-11-28-17-54-14-story-2-7-8-ukers-program.md) — Kjør migrering 0004_program_renewal_answer mot Supabase før deploy av story 2.7
-- [ ] 2026-11-28 [story-2-7-8-ukers-program](993-2026-11-28-17-54-14-story-2-7-8-ukers-program.md) — Database- og E2E-testene for story 2.7 må gå grønt i CI før merge
+- [x] 2026-11-28 [story-2-7-8-ukers-program](993-2026-11-28-17-54-14-story-2-7-8-ukers-program.md) — Database- og E2E-testene for story 2.7 må gå grønt i CI før merge (løst 2026-11-28)
 - [ ] 2026-11-28 [story-2-7-8-ukers-program](993-2026-11-28-17-54-14-story-2-7-8-ukers-program.md) — Epic 3: send logget belastning til chooseRenewal (R13)
+- [ ] 2026-11-28 [story-3-1-logg-styrkeokt](992-2026-11-28-18-29-15-story-3-1-logg-styrkeokt.md) — Kjør migrering 0005_logging_tables mot Supabase før deploy av story 3.1
+- [ ] 2026-11-28 [story-3-1-logg-styrkeokt](992-2026-11-28-18-29-15-story-3-1-logg-styrkeokt.md) — Database- og E2E-testene for story 3.1 må gå grønt i CI før merge
