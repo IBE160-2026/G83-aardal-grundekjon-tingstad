@@ -134,3 +134,19 @@ export const MAX_RUN_INCREASE = 1.1;
 
 /** A strength program lasts 8 weeks; the first visit in week 9 asks about a new one (R13). */
 export const PROGRAM_WEEKS = 8;
+
+// Progression (Story 3.4, R6, R7, R12, PRD Appendix A progression table).
+/** R6: loads move in steps of 0.5 kg. */
+export const LOAD_STEP_KG = 0.5;
+/** R6, R7: an increase is up to 10 %. */
+export const INCREASE_FACTOR = 1.1;
+/** R12: a step back is −10 %. */
+export const STEP_BACK_FACTOR = 0.9;
+/** R6: bodyweight exercises add one rep up to 20 reps per set. */
+export const MAX_BODYWEIGHT_REPS = 20;
+/** R12: the second "hard" or not completed result in a row steps back. */
+export const STEP_BACK_AFTER = 2;
+/** R7: no run is more than 10 % longer than the longest run in the last 30 days. */
+export const RECENT_RUN_DAYS = 30;
+/** R7: a running increase is at least one 0.5 km step (team decision 2026-11-28). */
+export const MIN_RUN_INCREASE_KM = 0.5;
