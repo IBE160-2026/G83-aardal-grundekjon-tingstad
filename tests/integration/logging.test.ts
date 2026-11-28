@@ -7,6 +7,7 @@ import { getActiveSlotId, getLoggingSession, getRunSession } from "@/features/lo
 import { finishSession, getFinishContext, getFinishedSlotIds } from "@/features/logging/finish";
 import { logSet, removeSet } from "@/features/logging/log";
 import { saveRun } from "@/features/logging/run";
+import { getHistory, getHistoryDetail } from "@/features/logging/journal";
 import { getFinishedSummary } from "@/features/logging/summary";
 import { getCurrentWeek } from "@/features/plan/api";
 import { saveProfile } from "@/features/profile/api";
@@ -630,5 +631,96 @@ describe.skipIf(!DATABASE_URL)("the finished-session summary (Story 3.6)", () =>
       summary: "5,2 km · 31:05 · 5:59 min/km",
       message: "Bra jobba! Du er i gang.",
     });
+  });
+});
+
+// Story 3.7: the training history lists finished sessions only, newest first, and only the user's.
+describe.skipIf(!DATABASE_URL)("the training history (Story 3.7)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  it("lists finished sessions newest first, with status and effort, and leaves out one in progress", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const exerciseId = session.exercises[0].exerciseId;
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+    await finishSession(id, { slotId, effort: "hard", note: "Tung dag" }, TUESDAY);
+    const week = await getCurrentWeek(id, THURSDAY);
+    const thursday = week!.sessions[1].slotId;
+    await logSet(id, { slotId: thursday, exerciseId, setNumber: 1, load: 22.5, reps: 8 }, THURSDAY);
+
+    // Thursday is still in progress on Thursday: not in the history yet.
+    expect((await getHistory(id, "2026-11-26")).map((e) => e.slotId)).toEqual([slotId]);
+    // On Friday the open Thursday session counts as finished at midnight, without effort.
+    const history = await getHistory(id, "2026-11-27");
+    expect(history.map((e) => [e.slotId, e.date, e.status, e.effort])).toEqual([
+      [thursday, "2026-11-26", "partly_completed", null],
+      [slotId, "2026-11-24", "partly_completed", "hard"],
+    ]);
+  });
+
+  it("shows the detail read-only, with sets per exercise and the note", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const [first, second] = session.exercises;
+    await logSet(
+      id,
+      { slotId, exerciseId: first.exerciseId, setNumber: 1, load: 20, reps: 10 },
+      TUESDAY,
+    );
+    await logSet(
+      id,
+      { slotId, exerciseId: first.exerciseId, setNumber: 2, load: 22.5, reps: 0 },
+      TUESDAY,
+    );
+    await finishSession(id, { slotId, effort: "ok", note: "Bra økt" }, TUESDAY);
+
+    const detail = await getHistoryDetail(id, slotId, "2026-11-24");
+    expect(detail).toMatchObject({
+      effort: "ok",
+      note: "Bra økt",
+      run: null,
+      nameKey: "full_body",
+    });
+    expect(detail?.exercises.find((e) => e.exerciseId === first.exerciseId)?.sets).toEqual([
+      { setNumber: 1, loadKg: 20, reps: 10 },
+      { setNumber: 2, loadKg: 22.5, reps: 0 },
+    ]);
+    expect(detail?.exercises.find((e) => e.exerciseId === second.exerciseId)?.sets).toEqual([]);
+  });
+
+  it("shows a run's distance and time", async () => {
+    const id = randomUUID();
+    await getDb()
+      .insert(user)
+      .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+    await saveProfile(id, {
+      focus: "running",
+      experience: "beginner",
+      goal: "10k",
+      longestRunKm: 3,
+      sessionsPerWeek: 3,
+    });
+    const week = await getCurrentWeek(id, MONDAY);
+    const slotId = week!.sessions[0].slotId;
+    await saveRun(id, { slotId, distance: "5,2", duration: "31:05" }, MONDAY);
+    await finishSession(id, { slotId, effort: "easy" }, MONDAY);
+    expect(await getHistoryDetail(id, slotId, "2026-11-23")).toMatchObject({
+      kind: "run",
+      status: "completed",
+      effort: "easy",
+      run: { distanceKm: 5.2, durationSeconds: 1865 },
+    });
+  });
+
+  it("never shows another user's sessions, an unfinished one or a path that is not an id", async () => {
+    const { id, slotId } = await userWithSession();
+    await finishSession(id, { slotId, effort: "ok" }, TUESDAY);
+    const other = await userWithSession();
+    expect(await getHistory(other.id, "2026-11-24")).toEqual([]);
+    expect(await getHistoryDetail(other.id, slotId, "2026-11-24")).toBeNull();
+    expect(await getHistoryDetail(other.id, other.slotId, "2026-11-24")).toBeNull();
+    expect(await getHistoryDetail(id, "not-a-uuid", "2026-11-24")).toBeNull();
   });
 });
