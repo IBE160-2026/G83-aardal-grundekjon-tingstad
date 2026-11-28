@@ -407,6 +407,12 @@ describe("the next week (Story 2.5)", () => {
     expect(next(profileA, emptyStrength).sessions).toEqual(week(profileA, NEXT_MONDAY).sessions);
   });
 
+  it("never copies a gym exercise into a week at home, but uses the starting values (R5)", () => {
+    const atHome: StrengthProfile = { ...profileA, equipment: "home" };
+    const second = next(atHome, week(profileA));
+    expect(second.sessions).toEqual(week(atHome, NEXT_MONDAY).sessions);
+  });
+
   it("follows the current profile when the session count changed", () => {
     const second = next({ ...profileA, sessionsPerWeek: 3 }, week(profileA));
     expect(second.sessions.map((s) => s.weekday)).toEqual(DAY_PATTERNS[3]);

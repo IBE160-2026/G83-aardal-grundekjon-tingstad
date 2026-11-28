@@ -165,7 +165,13 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
       const occurrence = seen.get(session.template) ?? 0;
       seen.set(session.template, occurrence + 1);
       const match = earlier.filter((s) => s.template === session.template)[occurrence];
-      return match
+      // Only a session whose exercises are all still allowed where the user trains is copied (R5).
+      const allowed = match?.exercises.every((planned) =>
+        candidates(exercises, planned.pattern, profile.equipment).some(
+          (e) => e.id === planned.exerciseId,
+        ),
+      );
+      return match && allowed
         ? { ...session, exercises: match.exercises.map((e) => ({ ...e, load: null })) }
         : session;
     });
