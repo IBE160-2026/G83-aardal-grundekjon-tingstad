@@ -152,3 +152,24 @@ test("an approved proposal changes the week plan, and a rejected one does not", 
   await expect(page).toHaveURL(/\/uke$/);
   await expect(page.getByText(after, { exact: false }).first()).toBeVisible();
 });
+
+test("chest pain gets the fixed medical reply and no swap question", async ({ page }) => {
+  // Story 4.4: caught in code before any provider (AD-11, R11).
+  await startDemo(page);
+  await openCoach(page);
+  await page.getByLabel("Melding til coachen").fill("Jeg har brystsmerter");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(
+    chatLog(page).getByText(
+      "Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging.",
+    ),
+  ).toBeVisible();
+  await expect(page.getByText("Vil du bytte øvelse?")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Forslag: endringer" })).toHaveCount(0);
+
+  const scan = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+});
