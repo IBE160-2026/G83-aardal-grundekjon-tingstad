@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
+import { planChangesSchema } from "../engine/changes";
+
 import type { CoachProvider, CoachReply, CoachRequest } from "./types";
 
 // The Live provider (AD-9): Claude through the official SDK, with a structured result. It checks
@@ -16,20 +18,39 @@ const MAX_TOKENS = 2_000;
 const SYSTEM_PROMPT = [
   "Du er coachen i treningsappen Flex PT. Du svarer på norsk bokmål, i du-form, kort og oppmuntrende.",
   "Brukeren forteller om uka si. Du får meldingen, ukeplanen og treningsprofilen som JSON.",
-  "Du endrer aldri planen selv, og du lover ikke endringer: planendringer krever brukerens godkjenning i appen.",
+  "Når brukeren trenger en endring i planen, foreslår du den i changes, og du skriver en kort tekst i reply, for eksempel «Greit! Her er et forslag:».",
+  "Mulige endringer: exclude_days (dager brukeren ikke kan trene), move_session (flytt en økt fra en dag til en annen), drop_session (dropp økta på en dag), reduce_session (lite energi eller dårlig tid i dag: reason energy eller time), swap_exercise (bytt en øvelse, med navnet slik det står i planen) og swap_to_bodyweight (trening hjemme uten utstyr).",
+  "Du oppgir aldri tall, datoer eller id-er: appen regner ut sett, distanser og dager og sjekker reglene.",
+  "Trengs ingen endring, er changes en tom liste. Du lover ikke endringer: brukeren må godkjenne forslaget i appen.",
   "Du gir aldri medisinske råd. Ved smerte, skade eller symptomer ber du brukeren kontakte lege.",
-  'Svar bare med JSON på formen {"reply": "..."}.',
 ].join(" ");
 
-/** The structured result: a reply of at most 2000 characters. */
-const resultSchema = z.object({ reply: z.string().trim().min(1).max(2000) }).strict();
+/** The structured result: a reply of at most 2000 characters and the proposed plan changes. */
+const resultSchema = z.strictObject({
+  reply: z.string().trim().min(1).max(2000),
+  changes: planChangesSchema,
+});
 
-const RESULT_JSON_SCHEMA = {
-  type: "object",
-  properties: { reply: { type: "string" } },
-  required: ["reply"],
-  additionalProperties: false,
-} as const;
+/** Keywords the structured-output schema does not take; Zod still checks these bounds. */
+const UNSUPPORTED_KEYWORDS = new Set(["$schema", "maxItems", "minLength", "maxLength"]);
+
+/**
+ * The JSON schema for the API, derived from the engine's change types (AD-9, AD-10). `oneOf`
+ * becomes `anyOf`, and keywords the API does not take are left out.
+ */
+export function toModelSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(toModelSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const result: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(schema)) {
+    if (UNSUPPORTED_KEYWORDS.has(key)) continue;
+    if (key === "minItems" && typeof value === "number" && value > 1) continue;
+    result[key === "oneOf" ? "anyOf" : key] = toModelSchema(value);
+  }
+  return result;
+}
+
+const RESULT_JSON_SCHEMA = toModelSchema(z.toJSONSchema(resultSchema)) as Record<string, unknown>;
 
 /** The request body sent to the API: only the message, the plan week and the training fields. */
 export function buildLiveRequest(request: CoachRequest, model: string) {
@@ -66,7 +87,9 @@ export function readReply(response: Anthropic.Message): CoachReply {
     return { ok: false, reason: "invalid" };
   }
   const parsed = resultSchema.safeParse(json);
-  return parsed.success ? { ok: true, reply: parsed.data.reply } : { ok: false, reason: "invalid" };
+  return parsed.success
+    ? { ok: true, reply: parsed.data.reply, changes: parsed.data.changes }
+    : { ok: false, reason: "invalid" };
 }
 
 type MessagesClient = Pick<Anthropic, "messages">;

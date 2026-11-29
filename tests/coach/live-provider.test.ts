@@ -8,6 +8,7 @@ import {
   COACH_TIMEOUT_MS,
   createLiveProvider,
   DEFAULT_COACH_MODEL,
+  toModelSchema,
 } from "@/shared/coach-provider/live";
 import type { CoachRequest } from "@/shared/coach-provider/types";
 
@@ -45,7 +46,9 @@ function message(overrides: Partial<Anthropic.Message>): Anthropic.Message {
     type: "message",
     role: "assistant",
     model: DEFAULT_COACH_MODEL,
-    content: [{ type: "text", text: JSON.stringify({ reply: "Ta det rolig i dag." }) }],
+    content: [
+      { type: "text", text: JSON.stringify({ reply: "Ta det rolig i dag.", changes: [] }) },
+    ],
     stop_reason: "end_turn",
     stop_sequence: null,
     usage: { input_tokens: 1, output_tokens: 1 },
@@ -80,17 +83,34 @@ describe("the Live request (AD-12)", () => {
     );
   });
 
-  it("asks for a structured result with a JSON schema", () => {
+  it("asks for a structured result with a JSON schema derived from the engine's changes", () => {
     const body = buildLiveRequest(REQUEST, DEFAULT_COACH_MODEL);
-    expect(body.output_config.format).toEqual({
-      type: "json_schema",
-      schema: {
-        type: "object",
-        properties: { reply: { type: "string" } },
-        required: ["reply"],
-        additionalProperties: false,
-      },
-    });
+    const { format } = body.output_config;
+    expect(format.type).toBe("json_schema");
+    const schema = format.schema as {
+      required: string[];
+      properties: { changes: { items: { anyOf: { properties: { type: { const: string } } }[] } } };
+    };
+    expect(schema.required.sort()).toEqual(["changes", "reply"]);
+    expect(schema.properties.changes.items.anyOf.map((s) => s.properties.type.const)).toEqual([
+      "exclude_days",
+      "move_session",
+      "drop_session",
+      "reduce_session",
+      "swap_exercise",
+      "swap_to_bodyweight",
+    ]);
+    // Keywords the API does not take are left out; Zod checks them instead.
+    const text = JSON.stringify(schema);
+    for (const keyword of ['"oneOf"', '"$schema"', '"maxItems"', '"maxLength"', '"minLength"']) {
+      expect(text).not.toContain(keyword);
+    }
+  });
+
+  it("toModelSchema turns oneOf into anyOf and drops unsupported keywords", () => {
+    expect(
+      toModelSchema({ $schema: "x", oneOf: [{ type: "array", minItems: 2, maxItems: 3 }] }),
+    ).toEqual({ anyOf: [{ type: "array" }] });
   });
 
   it("uses the configured model, the default when none is set, and a timeout", async () => {
@@ -112,6 +132,38 @@ describe("the Live reply", () => {
     expect(await createLiveProvider({ client }).reply(REQUEST)).toEqual({
       ok: true,
       reply: "Ta det rolig i dag.",
+      changes: [],
+    });
+  });
+
+  it("returns the validated plan changes", async () => {
+    const changes = [{ type: "reduce_session", reason: "time" }];
+    const { client } = clientReturning(async () =>
+      message({
+        content: [
+          { type: "text", text: JSON.stringify({ reply: "Greit!", changes }) },
+        ] as Anthropic.ContentBlock[],
+      }),
+    );
+    expect(await createLiveProvider({ client }).reply(REQUEST)).toEqual({
+      ok: true,
+      reply: "Greit!",
+      changes,
+    });
+  });
+
+  it("a change with numbers or ids is invalid content (AD-10)", async () => {
+    const changes = [{ type: "reduce_session", reason: "time", sets: 2 }];
+    const { client } = clientReturning(async () =>
+      message({
+        content: [
+          { type: "text", text: JSON.stringify({ reply: "Greit!", changes }) },
+        ] as Anthropic.ContentBlock[],
+      }),
+    );
+    expect(await createLiveProvider({ client }).reply(REQUEST)).toEqual({
+      ok: false,
+      reason: "invalid",
     });
   });
 
@@ -184,7 +236,7 @@ describe("choosing the provider (AD-9)", () => {
     vi.stubEnv("COACH_MODE", "live");
     const provider = getCoachProvider({ isDemo: true });
     expect(provider.kind).toBe("demo");
-    expect(await provider.reply(REQUEST)).toEqual({ ok: true, reply: DEMO_REPLY });
+    expect(await provider.reply(REQUEST)).toEqual({ ok: true, reply: DEMO_REPLY, changes: [] });
   });
 
   it("other users get the provider set by COACH_MODE, Demo when unset", () => {
