@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 20:09
-last_updated: 11-29-2026 12:00
+last_updated: 11-29-2026 13:15
 project: flexpt
 project_key: NOKEY
 tracking_system: file-system
@@ -65,10 +65,10 @@ development_status:
   3-8-confetti-when-a-session-is-finished-should-have: review
   epic-3-retrospective: optional
 
-  epic-4: in-progress
-  4-1-talk-to-the-coach: review
-  4-2-the-coach-proposes-a-valid-change: review
-  4-3-approve-or-reject-a-proposal: review
-  4-4-pain-and-injury-get-a-safe-reply: review
-  4-5-coach-scenarios-work-in-demo-mode: review
+  epic-4: done
+  4-1-talk-to-the-coach: done
+  4-2-the-coach-proposes-a-valid-change: done
+  4-3-approve-or-reject-a-proposal: done
+  4-4-pain-and-injury-get-a-safe-reply: done
+  4-5-coach-scenarios-work-in-demo-mode: done
   epic-4-retrospective: optional
