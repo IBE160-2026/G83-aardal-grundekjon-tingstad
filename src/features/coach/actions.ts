@@ -7,7 +7,13 @@ import { getCoachProvider } from "@/shared/coach-provider";
 import { type ActionResult, fail } from "@/shared/lib/result";
 
 import { CHAT_MESSAGES, type ChatReply, sendMessage } from "./chat";
-import { approveProposal, type ProposalUpdate, rejectProposal } from "./proposals";
+import {
+  answerSwapOffer,
+  approveProposal,
+  type ProposalUpdate,
+  rejectProposal,
+  type SwapAnswer,
+} from "./proposals";
 
 // The chat's server action (Story 4.1). The user id and the demo flag come only from the session,
 // and the clock is read here (AD-13). An unexpected error gives the error bubble; the log line
@@ -56,6 +62,21 @@ export async function rejectProposalAction(
     return await rejectProposal(userId, proposalId);
   } catch (error) {
     console.error("Rejecting a proposal failed", { name: (error as Error)?.name });
+    return fail("unexpected", CHAT_MESSAGES.failed);
+  }
+}
+
+/** «Nei» or «Ja, bytt» after the fixed medical reply (Story 4.4). */
+export async function answerSwapOfferAction(input: {
+  messageId: unknown;
+  answer: unknown;
+}): Promise<ActionResult<SwapAnswer>> {
+  const userId = await getUserId();
+  if (!userId) return fail("unauthorized", UNAUTHORIZED_MESSAGE);
+  try {
+    return await answerSwapOffer(userId, input, new Date());
+  } catch (error) {
+    console.error("Answering a swap offer failed", { name: (error as Error)?.name });
     return fail("unexpected", CHAT_MESSAGES.failed);
   }
 }

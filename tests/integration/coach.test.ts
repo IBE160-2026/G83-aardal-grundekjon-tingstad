@@ -5,9 +5,12 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { countCoachMessage } from "@/features/account/api";
 import {
+  answerSwapOffer,
   approveProposal,
   CHAT_MESSAGES,
+  R11_REPLY,
   rejectProposal,
+  SWAP_REPLY,
   limitReply,
   listMessages,
   ruleBreakReply,
@@ -48,12 +51,20 @@ const GYM = {
   equipment: "gym",
 } as const;
 
-async function newUser() {
+const RUNNER = {
+  focus: "running",
+  experience: "beginner",
+  goal: "5k",
+  longestRunKm: 3,
+  sessionsPerWeek: 3,
+} as const;
+
+async function newUser(profile: typeof GYM | typeof RUNNER = GYM) {
   const id = randomUUID();
   await getDb()
     .insert(user)
     .values({ id, name: "Mari Testesen", email: `${id.slice(0, 8)}@${DOMAIN}` });
-  await saveProfile(id, GYM);
+  await saveProfile(id, profile);
   await getCurrentWeek(id, NOW);
   return id;
 }
@@ -487,5 +498,151 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
     }
     expect(await statusOf(proposalId)).toBe("pending");
     expect(await versions(owner)).toEqual([1]);
+  });
+
+  describe("pain and injury (Story 4.4)", () => {
+    const usage = async (userId: string) =>
+      getDb().select().from(coachUsage).where(eq(coachUsage.userId, userId));
+
+    it("«Det gjør vondt i kneet»: the fixed reply and a swap offer, nothing sent or counted", async () => {
+      const id = await newUser();
+      const { provider } = fakeProvider();
+
+      const result = await send(id, "Det gjør vondt i kneet", provider);
+
+      expect(result).toMatchObject({
+        ok: true,
+        data: { content: R11_REPLY, proposal: null, medical: { answer: null } },
+      });
+      const offered = result.ok ? result.data.medical?.swapExercise : null;
+      expect(offered).toBeTruthy();
+      expect(provider.reply).not.toHaveBeenCalled();
+      expect(await usage(id)).toEqual([]);
+      expect(await versions(id)).toEqual([1]);
+      expect((await listMessages(id)).at(-1)?.medical).toEqual({
+        swapExercise: offered,
+        answer: null,
+      });
+    });
+
+    it("«Jeg har brystsmerter»: only the fixed reply, no swap", async () => {
+      const id = await newUser();
+      const { provider } = fakeProvider();
+      expect(await send(id, "Jeg har brystsmerter", provider)).toMatchObject({
+        ok: true,
+        data: { content: R11_REPLY, medical: { swapExercise: null, answer: null } },
+      });
+      expect(provider.reply).not.toHaveBeenCalled();
+    });
+
+    it("«Jeg har vondt i ryggen» with no matching exercise: only the fixed reply", async () => {
+      const id = await newUser(RUNNER);
+      const { provider } = fakeProvider();
+      expect(await send(id, "Jeg har vondt i ryggen", provider)).toMatchObject({
+        ok: true,
+        data: { content: R11_REPLY, medical: { swapExercise: null } },
+      });
+    });
+
+    it("a medical message is not counted against the daily limit", async () => {
+      const id = await newUser();
+      const { provider } = fakeProvider();
+      const limited = (text: string) =>
+        sendMessage(
+          id,
+          { requestId: randomUUID(), text },
+          { provider, isDemo: false, now: NOW, limit: 1 },
+        );
+      await limited("Jeg har vondt i skulderen");
+      expect(await limited("Hei")).toMatchObject({ ok: true, data: { content: "Greit!" } });
+    });
+
+    it("«Ja, bytt» adds a swap proposal that is approved as usual; a repeat changes nothing", async () => {
+      const id = await newUser();
+      const { provider } = fakeProvider();
+      const sent = await send(id, "Det gjør vondt i kneet", provider);
+      const medicalId = sent.ok ? sent.data.id : "";
+      const offered = sent.ok ? (sent.data.medical?.swapExercise ?? "") : "";
+
+      const first = await answerSwapOffer(id, { messageId: medicalId, answer: "yes" }, NOW);
+      expect(first).toMatchObject({
+        ok: true,
+        data: { answer: "yes", reply: { content: SWAP_REPLY, proposal: { status: "pending" } } },
+      });
+      const lines = first.ok ? (first.data.reply?.proposal?.lines ?? []) : [];
+      expect(lines.some((line) => line.includes(offered))).toBe(true);
+      expect(await versions(id)).toEqual([1]);
+
+      const again = await answerSwapOffer(id, { messageId: medicalId, answer: "yes" }, NOW);
+      expect(again).toEqual(first);
+      expect(
+        await getDb().select().from(changeProposal).where(eq(changeProposal.userId, id)),
+      ).toHaveLength(1);
+
+      const proposalId = first.ok ? (first.data.reply?.proposal?.id ?? "") : "";
+      expect(await approveProposal(id, proposalId, NOW)).toMatchObject({
+        ok: true,
+        data: { status: "approved" },
+      });
+      expect(await versions(id)).toEqual([2]);
+    });
+
+    it("«Nei» changes nothing, and the first answer stays", async () => {
+      const id = await newUser();
+      const { provider } = fakeProvider();
+      const sent = await send(id, "Det gjør vondt i kneet", provider);
+      const medicalId = sent.ok ? sent.data.id : "";
+
+      expect(await answerSwapOffer(id, { messageId: medicalId, answer: "no" }, NOW)).toEqual({
+        ok: true,
+        data: { answer: "no", reply: null },
+      });
+      expect(await answerSwapOffer(id, { messageId: medicalId, answer: "yes" }, NOW)).toEqual({
+        ok: true,
+        data: { answer: "no", reply: null },
+      });
+      expect(await versions(id)).toEqual([1]);
+      expect((await listMessages(id)).at(-1)?.medical?.answer).toBe("no");
+    });
+
+    it("another user's offer, or an ordinary reply, cannot be answered", async () => {
+      const owner = await newUser();
+      const other = await newUser();
+      const { provider } = fakeProvider();
+      const sent = await send(owner, "Det gjør vondt i kneet", provider);
+      const plain = await send(owner, "Hei", provider);
+      const failed = { ok: false, code: "not_found", message: CHAT_MESSAGES.failed };
+      expect(
+        await answerSwapOffer(
+          other,
+          { messageId: sent.ok ? sent.data.id : "", answer: "yes" },
+          NOW,
+        ),
+      ).toEqual(failed);
+      expect(
+        await answerSwapOffer(
+          owner,
+          { messageId: plain.ok ? plain.data.id : "", answer: "yes" },
+          NOW,
+        ),
+      ).toEqual(failed);
+    });
+
+    it("a Live result with medicalCondition is dropped and the fixed reply is shown", async () => {
+      const id = await newUser();
+      const { provider } = fakeProvider({
+        ok: true,
+        reply: "Du bør hvile kneet og ta ibux.",
+        changes: [{ type: "reduce_session", reason: "energy" }],
+        medicalCondition: true,
+      });
+      expect(await send(id, "Jeg føler meg rar", provider)).toMatchObject({
+        ok: true,
+        data: { content: R11_REPLY, proposal: null, medical: { swapExercise: null } },
+      });
+      expect(
+        await getDb().select().from(changeProposal).where(eq(changeProposal.userId, id)),
+      ).toEqual([]);
+    });
   });
 });

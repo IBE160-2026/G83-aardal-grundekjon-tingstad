@@ -21,4 +21,4 @@ export type { ReplanPreview, ReplanResult } from "./replan";
 export { nextSession, nextSessionText } from "./view";
 export { dayName as sessionDayName, sessionName as sessionTitle } from "./view";
 export { ensureCurrentWeek, getCurrentWeek, getSession } from "./week";
-export type { CurrentWeek, SessionDetail } from "./week";
+export type { CurrentWeek, SessionDetail, Tx } from "./week";
