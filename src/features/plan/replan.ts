@@ -3,6 +3,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 
 import type { ProfileInput } from "@/features/profile/api";
+import { getLoggedSlotIds } from "@/features/logging/api";
 import { getDb } from "@/shared/db/client";
 import { planVersion, planWeek, program, versionSession } from "@/shared/db/schema";
 import {
@@ -114,11 +115,24 @@ type Plan =
   | { kind: "program"; before: WeekPlan; after: WeekPlan }
   | { kind: "version"; before: WeekPlan; after: WeekPlan };
 
+/** The dates from today whose session has a log, in progress or finished (AD-8). */
+async function loggedDatesFrom(
+  userId: string,
+  current: CurrentPlan,
+  today: CalendarDate,
+): Promise<CalendarDate[]> {
+  const logged = new Set(await getLoggedSlotIds(userId, current.slotIds));
+  return current.week.sessions
+    .filter((session, index) => session.date >= today && logged.has(current.slotIds[index]))
+    .map((session) => session.date);
+}
+
 function planChange(
   current: CurrentPlan,
   before: ProfileInput,
   after: ProfileInput,
   today: CalendarDate,
+  loggedDates: readonly CalendarDate[],
 ): Plan {
   if (startsNewProgram(before, after)) {
     const next = generateFirstWeek({
@@ -139,6 +153,7 @@ function planChange(
     programStart: current.programStart,
     today,
     fastShortRunKm: current.fastShortRunKm,
+    loggedDates,
   });
   return { kind: "version", before: current.week, after: next };
 }
@@ -168,7 +183,13 @@ export async function previewReplan(
   const today = toOsloDate(now);
   const current = await readCurrent(getDb(), userId, today, false);
   if (!current) return null;
-  const plan = planChange(current, before, after, today);
+  const plan = planChange(
+    current,
+    before,
+    after,
+    today,
+    await loggedDatesFrom(userId, current, today),
+  );
   return { base: `${current.weekId}:${current.version}`, lines: linesFor(plan, before, after) };
 }
 
@@ -190,7 +211,8 @@ export async function replanFromToday(
     const current = await readCurrent(tx, userId, today, true);
     if (!current || `${current.weekId}:${current.version}` !== base) return "stale";
 
-    const plan = planChange(current, before, after, today);
+    const loggedDates = await loggedDatesFrom(userId, current, today);
+    const plan = planChange(current, before, after, today, loggedDates);
     if (plan.kind === "program") {
       await startProgram(tx, userId, current.programId, after, plan.after, today);
       return "changed";
@@ -208,7 +230,7 @@ export async function replanFromToday(
       current.weekId,
       created.id,
       plan.after.sessions,
-      slotOrder(current, plan.after.sessions, today),
+      slotOrder(current, plan.after.sessions, today, loggedDates),
     );
     await tx
       .update(planWeek)
@@ -219,19 +241,22 @@ export async function replanFromToday(
 }
 
 /**
- * The slot ids for the new version's sessions in date order (AD-8): a session before today keeps
- * the slot of the session on its date; sessions from today take the old unlogged slots from today
- * in date order. When those run out a new slot is made, and an unused slot gets no row.
+ * The slot ids for the new version's sessions in date order (AD-8): a session before today, or a
+ * logged one from today, keeps the slot of the session on its date; the other sessions from today
+ * take the old unlogged slots from today in date order. When those run out a new slot is made, and
+ * an unused slot gets no row.
  */
 function slotOrder(
   current: CurrentPlan,
   sessions: readonly PlannedSession[],
   today: CalendarDate,
+  loggedDates: readonly CalendarDate[],
 ): string[] {
-  const later = current.slotIds.filter((_, i) => current.week.sessions[i].date >= today);
+  const keepsSlot = (date: CalendarDate) => date < today || loggedDates.includes(date);
+  const later = current.slotIds.filter((_, i) => !keepsSlot(current.week.sessions[i].date));
   const ids: string[] = [];
   for (const session of sessions) {
-    if (session.date < today) {
+    if (keepsSlot(session.date)) {
       const index = current.week.sessions.findIndex((s) => s.date === session.date);
       ids.push(current.slotIds[index]);
     } else {

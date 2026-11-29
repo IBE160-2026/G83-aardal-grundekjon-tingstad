@@ -423,6 +423,49 @@ describe.skipIf(!DATABASE_URL)("replanning after a profile change (Story 2.6)", 
     expect(await counts(id)).toMatchObject({ planWeek: 1, planVersion: 2, sessionSlot: 3 });
   });
 
+  it("leaves a session logged today as it is when the profile changes (AD-8)", async () => {
+    const id = await newUser(THREE);
+    const first = await getCurrentWeek(id, MONDAY);
+    const [, wednesdaySlot, saturdaySlot] = first?.sessions ?? [];
+    const oldWednesday = await getSession(id, wednesdaySlot.slotId);
+    const oldSaturday = await getSession(id, saturdaySlot.slotId);
+    // The user starts Wednesday's session: one set is logged.
+    const logged = await logSet(
+      id,
+      {
+        slotId: wednesdaySlot.slotId,
+        exerciseId: oldWednesday!.exercises[0].exerciseId,
+        setNumber: 1,
+        load: "20",
+        reps: "10",
+      },
+      WEDNESDAY,
+    );
+    expect(logged.ok).toBe(true);
+
+    const preview = await previewReplan(id, THREE, AT_HOME, WEDNESDAY);
+    // Only Saturday changes: Wednesday is logged and stays.
+    expect(preview?.lines.length).toBeGreaterThan(0);
+    expect(preview?.lines.every((l) => l.startsWith("Lørdag"))).toBe(true);
+
+    const result = await replanFromToday(id, {
+      before: THREE,
+      after: AT_HOME,
+      base: preview?.base ?? "",
+      now: WEDNESDAY,
+    });
+
+    expect(result).toBe("changed");
+    const week = await getCurrentWeek(id, WEDNESDAY);
+    expect(week?.sessions.map((s) => s.slotId)).toEqual(first?.sessions.map((s) => s.slotId));
+    expect((await getSession(id, wednesdaySlot.slotId))?.exercises).toEqual(
+      oldWednesday?.exercises,
+    );
+    expect((await getSession(id, saturdaySlot.slotId))?.exercises).not.toEqual(
+      oldSaturday?.exercises,
+    );
+  });
+
   it("makes one change for a double submit: the second is stale", async () => {
     const id = await newUser(THREE);
     await getCurrentWeek(id, MONDAY);
