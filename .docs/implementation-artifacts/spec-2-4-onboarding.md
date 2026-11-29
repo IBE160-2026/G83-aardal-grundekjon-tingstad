@@ -2,7 +2,7 @@
 title: 'Story 2.4: Onboarding'
 type: 'feature'
 created: '2026-11-26'
-status: 'in-review'
+status: 'done'
 baseline_commit: 'ebec67272b68e41eb60cff0a14230591ebd35fd9'
 route: 'dispatch'
 review_loop_iteration: 0
