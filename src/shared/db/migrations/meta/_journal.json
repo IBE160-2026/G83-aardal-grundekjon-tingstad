@@ -57,6 +57,13 @@
       "when": 1795889714994,
       "tag": "0007_running_goal_reached",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795949225263,
+      "tag": "0008_coach_chat",
+      "breakpoints": true
     }
   ]
 }

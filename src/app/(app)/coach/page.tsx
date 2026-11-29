@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 
+import { CoachChat, listMessages } from "@/features/coach/api";
 import { requireUserId } from "@/shared/auth/session";
 
 export const metadata: Metadata = { title: "Coach – Flex PT" };
 
+// The Coach tab (Story 4.1): the stored chat and the free-text input.
 export default async function CoachPage() {
-  await requireUserId();
+  const userId = await requireUserId();
+  const messages = await listMessages(userId);
   return (
     <>
       <h1 className="text-display text-text">Coach</h1>
-      <p className="text-body text-text-muted">
-        Her kan du snart snakke med coachen din når uka ikke går som planlagt.
-      </p>
+      <CoachChat initialMessages={messages} />
     </>
   );
 }

@@ -25,3 +25,7 @@
 - [x] 2026-11-28 [story-3-7-historikk](985-2026-11-28-23-53-22-story-3-7-historikk.md) — Database- og E2E-testene for PR #55 må gå grønt i CI før merge (løst 2026-11-29)
 - [ ] 2026-11-28 [story-3-7-historikk](985-2026-11-28-23-53-22-story-3-7-historikk.md) — Flytt øktnavn og ukedager til shared, så plan og logging deler dem
 - [ ] 2026-11-28 [story-3-8-konfetti](984-2026-11-28-23-59-14-story-3-8-konfetti.md) — Sjekk med skjermbilde at konfettien ligger synlig bak innholdet i pop-upen
+- [x] 2026-11-29 [story-3-7-historikk](985-2026-11-28-23-53-22-story-3-7-historikk.md) — PR #57 (rød E2E på main) må merges (løst 2026-11-29)
+- [ ] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — Kjør migrering 0008_coach_chat mot Supabase før deploy av story 4.1
+- [ ] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — Integrasjonstestene og E2E for story 4.1 må gå grønt i CI før merge
+- [ ] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — Sjekk Coach-skjermen visuelt i lys og mørk

@@ -13,6 +13,8 @@ import * as dbClient from "@/shared/db/client";
 import { getDb } from "@/shared/db/client";
 import {
   account,
+  coachMessage,
+  coachUsage,
   planVersion,
   planWeek,
   profile,
@@ -102,6 +104,8 @@ const USER_OWNED_TABLES = {
   session_log: sessionLog.userId,
   set_log: setLog.userId,
   run_log: runLog.userId,
+  coach_message: coachMessage.userId,
+  coach_usage: coachUsage.userId,
 } as const;
 
 // A user with a profile and a plan for Monday 2026-11-23: profile A has two sessions (Tue, Thu).
@@ -120,6 +124,8 @@ const WITH_PLAN = {
   session_log: 1,
   set_log: 1,
   run_log: 1,
+  coach_message: 2,
+  coach_usage: 1,
 };
 // A demo user for profile C started on Wednesday 25 November 2026 (Story 3.5 del 2): the program
 // starts on Monday 16 November, last week's three runs and this Monday's run are logged and
@@ -136,6 +142,8 @@ const DEMO_SEEDED = {
   session_log: 4,
   set_log: 0,
   run_log: 4,
+  coach_message: 0,
+  coach_usage: 0,
 };
 const NOTHING = Object.fromEntries(Object.keys(WITH_PLAN).map((name) => [name, 0]));
 
@@ -202,6 +210,21 @@ describe.skipIf(!DATABASE_URL)("deleting the account (Story 1.5)", () => {
     await getDb()
       .insert(runLog)
       .values({ userId: id, sessionLogId: log.id, distanceKm: 5, durationSeconds: 1800 });
+    // A coach message with its reply, and the day's usage counter (Story 4.1).
+    const [question] = await getDb()
+      .insert(coachMessage)
+      .values({
+        userId: id,
+        role: "user",
+        content: "Hei",
+        requestId: randomUUID(),
+        status: "answered",
+      })
+      .returning({ id: coachMessage.id });
+    await getDb()
+      .insert(coachMessage)
+      .values({ userId: id, role: "coach", content: "Hei!", replyToId: question.id });
+    await getDb().insert(coachUsage).values({ userId: id, day: "2026-11-23", count: 1 });
     return { id, email };
   }
 

@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat med coachen er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -91,7 +91,7 @@ Verdiene settes bare i Vercel (Settings → Environment Variables) og Supabase, 
 | `DATABASE_DIRECT_URL` | Supabases direkte tilkobling (port 5432); brukes bare til migreringer           |
 | `BETTER_AUTH_SECRET`  | Egen tilfeldig verdi: `openssl rand -base64 32`                                 |
 | `BETTER_AUTH_URL`     | Den publiserte URL-en. Tom på Vercel: `VERCEL_PROJECT_PRODUCTION_URL` brukes da |
-| `COACH_MODE`          | `demo` (settes til `live` først når coachen kommer i Epic 4)                    |
+| `COACH_MODE`          | `demo` (standard) eller `live`, se «Coachen» under                              |
 
 Koden slår av prepared statements når `DATABASE_URL` bruker port 6543 (poolen støtter dem ikke).
 
@@ -209,6 +209,8 @@ Coachen har to moduser, styrt av miljøvariabelen `COACH_MODE`:
 | `live`            | Kaller Claude via det offisielle Anthropic SDK-et | `ANTHROPIC_API_KEY` |
 
 Demobrukere («Prøv demo») bruker alltid demo-modus, uansett `COACH_MODE`.
+
+**Chatten** (Story 4.1) ligger på Coach-fanen: du skriver fritt, svaret kommer i en boble til venstre, og samtalen (de siste 50 meldingene) står der når du kommer tilbake. Teksten i feltet beholdes når du bytter fane. Går noe galt, vises «Noe gikk galt. Planen er uendret.» med «Prøv igjen». Til modellen sendes bare meldingen, ukeplanen og treningsfeltene i profilen (fokus, mål, økter per uke, utstyr, erfaring), aldri navn, e-post, notater eller tidligere meldinger. I demo-modus har ingen meldinger innspilte svar ennå (de kommer i Story 4.2 og 4.5), så coachen sier fra om det. Coachen endrer ikke planen ennå.
 
 Verken brukere eller sensor logger inn hos Anthropic. Det er serveren som kaller Claude med nøkkelen; brukeren logger bare inn i appen.
 

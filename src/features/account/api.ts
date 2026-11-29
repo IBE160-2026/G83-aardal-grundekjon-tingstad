@@ -8,3 +8,4 @@ export { LogoutButton } from "./components/logout-button";
 export { RegisterForm } from "./components/register-form";
 export { deleteDemoUser, deleteStaleDemoUsers, signUpDemoUser } from "./demo";
 export { getDisplayName } from "./name";
+export { coachDailyLimit, countCoachMessage, DEFAULT_COACH_DAILY_LIMIT } from "./usage";
