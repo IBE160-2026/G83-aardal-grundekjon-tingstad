@@ -70,9 +70,8 @@ test("the app shell shows four tabs with the active one marked", async ({ page }
     await tabBar(page).getByRole("link", { name }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    // Uke shows the plan and Historikk the (empty) history (Story 3.7); Coach is a placeholder
-    // until epic 4.
-    if (name === "Coach") await expect(page.locator("main p").first()).toContainText(/snart/i);
+    // Uke shows the plan, Coach the chat (Story 4.1) and Historikk the (empty) history (Story 3.7).
+    if (name === "Coach") await expect(page.getByLabel("Melding til coachen")).toBeVisible();
     if (name === "Historikk") await expect(page.getByText(/^Ingen økter ennå\./)).toBeVisible();
     const active = tabBar(page).locator('[aria-current="page"]');
     await expect(active).toHaveText(name);

@@ -1,0 +1,92 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+// Story 4.1: the coach chat (FR9, UX-DR22). A demo user always gets the Demo provider, so these
+// tests need no API key; the Live provider's failures are covered in tests/coach.
+
+const DEMO_REPLY =
+  "I demomodus svarer coachen med innspilte svar, og denne meldingen har ikke noe innspilt svar. Planen din er uendret.";
+
+async function startDemo(page: Page) {
+  await page.goto("/logg-inn");
+  await page.getByRole("link", { name: "Prøv demo" }).click();
+  await page.getByRole("button", { name: /^Profil B\b/ }).click();
+  await expect(page).toHaveURL(/\/uke$/);
+}
+
+const tabBar = (page: Page) => page.getByRole("navigation", { name: "Hovedmeny" });
+
+async function openCoach(page: Page) {
+  await tabBar(page).getByRole("link", { name: "Coach" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Coach" })).toBeVisible();
+}
+
+const chatLog = (page: Page) => page.getByRole("log", { name: "Samtale med coachen" });
+
+test("a demo user sends a message and gets the recorded demo reply", async ({ page }) => {
+  await startDemo(page);
+  await openCoach(page);
+
+  await page.getByLabel("Melding til coachen").fill("Jeg er sliten i dag");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(chatLog(page).getByText("Jeg er sliten i dag")).toBeVisible();
+  await expect(chatLog(page).getByText(DEMO_REPLY)).toBeVisible();
+  await expect(page.getByLabel("Melding til coachen")).toHaveValue("");
+
+  // The chat is stored: it is still there after a reload.
+  await page.reload();
+  await expect(chatLog(page).getByText("Jeg er sliten i dag")).toBeVisible();
+  await expect(chatLog(page).getByText(DEMO_REPLY)).toBeVisible();
+});
+
+test("the text in the field is kept when switching tabs", async ({ page }) => {
+  await startDemo(page);
+  await openCoach(page);
+  await page.getByLabel("Melding til coachen").fill("Jeg kan ikke onsdag");
+
+  await tabBar(page).getByRole("link", { name: "Uke" }).click();
+  await expect(page).toHaveURL(/\/uke$/);
+  await openCoach(page);
+
+  await expect(page.getByLabel("Melding til coachen")).toHaveValue("Jeg kan ikke onsdag");
+});
+
+test("an empty message shows a message under the field and sends nothing", async ({ page }) => {
+  await startDemo(page);
+  await openCoach(page);
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(page.getByText("Skriv en melding til coachen.")).toBeVisible();
+  await expect(page.getByLabel("Melding til coachen")).toHaveAttribute("aria-invalid", "true");
+  await expect(chatLog(page).getByText(DEMO_REPLY)).toHaveCount(0);
+});
+
+test("Coach works at 320 px and 200 % text without sideways scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await startDemo(page);
+  await openCoach(page);
+  await page.getByLabel("Melding til coachen").fill("Hei");
+  await page.getByRole("button", { name: "Send" }).click();
+  await expect(chatLog(page).getByText(DEMO_REPLY)).toBeVisible();
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  const sideways = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(sideways).toBe(false);
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`axe finds no WCAG 2.2 AA violations on Coach in ${theme}`, async ({ page, baseURL }) => {
+    await page.context().addCookies([{ name: "theme", value: theme, url: baseURL }]);
+    await startDemo(page);
+    await openCoach(page);
+    await page.getByLabel("Melding til coachen").fill("Hei");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(chatLog(page).getByText(DEMO_REPLY)).toBeVisible();
+    const scan = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(scan.violations, theme).toEqual([]);
+  });
+}
