@@ -116,3 +116,39 @@ test("the time-limited session scenario shows a proposal card with only the chan
   await page.reload();
   await expect(page.getByRole("region", { name: "Forslag: endringer" })).toBeVisible();
 });
+
+test("an approved proposal changes the week plan, and a rejected one does not", async ({
+  page,
+}) => {
+  // Story 4.3: demo profile D always has a run today or later to reduce (see above).
+  await startDemo(page, "D");
+  await openCoach(page);
+  const send = async () => {
+    await page.getByLabel("Melding til coachen").fill("Må bli ferdig på 40 min i dag");
+    await page.getByRole("button", { name: "Send" }).click();
+  };
+
+  // Rejected: the muted line, and the plan keeps its distance.
+  await send();
+  const first = page.getByRole("region", { name: "Forslag: endringer" }).last();
+  const line = (await first.getByRole("listitem").first().textContent()) ?? "";
+  const [before, after] = line.split("→").map((part) => part.match(/\d+,\d km/)?.[0] ?? "");
+  expect(before).not.toBe("");
+  expect(after).not.toBe("");
+  await first.getByRole("button", { name: "Avvis" }).click();
+  await expect(page.getByText("Avvist. Planen er uendret.")).toBeVisible();
+
+  // Approved: «Godkjent ✓», the lines kept, and «Se dagens økt».
+  await send();
+  const card = page.getByRole("region", { name: "Forslag: endringer" }).last();
+  await card.getByRole("button", { name: "Godkjenn" }).click();
+  await expect(card.getByRole("status")).toHaveText("Godkjent ✓");
+  await expect(card.getByRole("listitem").first()).toHaveText(line);
+  await expect(card.getByRole("button", { name: "Godkjenn" })).toHaveCount(0);
+  await expect(card.getByRole("link", { name: "Se dagens økt" })).toBeVisible();
+
+  // Uke shows the new version, with no change marker (FR15).
+  await tabBar(page).getByRole("link", { name: "Uke" }).click();
+  await expect(page).toHaveURL(/\/uke$/);
+  await expect(page.getByText(after, { exact: false }).first()).toBeVisible();
+});

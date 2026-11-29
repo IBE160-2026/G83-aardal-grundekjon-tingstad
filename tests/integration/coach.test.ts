@@ -5,19 +5,28 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { countCoachMessage } from "@/features/account/api";
 import {
+  approveProposal,
   CHAT_MESSAGES,
+  rejectProposal,
   limitReply,
   listMessages,
   ruleBreakReply,
   sendMessage,
 } from "@/features/coach/api";
-import { getCurrentWeek } from "@/features/plan/api";
+import { getCurrentWeek, getSession } from "@/features/plan/api";
 import { saveProfile } from "@/features/profile/api";
 import type { CoachProvider, CoachReply, CoachRequest } from "@/shared/coach-provider";
 import { DEMO_REPLY, demoProvider } from "@/shared/coach-provider/demo";
 import { getDb } from "@/shared/db/client";
-import { changeProposal, coachMessage, coachUsage, planWeek, user } from "@/shared/db/schema";
-import { CHANGE_REASONS } from "@/shared/engine/changes";
+import {
+  changeProposal,
+  coachMessage,
+  coachUsage,
+  planDayExclusion,
+  planWeek,
+  user,
+} from "@/shared/db/schema";
+import { CHANGE_REASONS, type PlanChange } from "@/shared/engine/changes";
 
 // Story 4.1: the coach chat (FR9, AD-9, AD-12, NFR7, NFR9). Runs against the compose Postgres;
 // skipped without DATABASE_URL, but never skipped in CI.
@@ -330,5 +339,153 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
     // Profile A: 3 sets × 10 reps become 2 sets.
     expect(lines.length).toBeGreaterThan(0);
     expect(lines.every((line) => / 3 × 10 → .* 2 × 10$/.test(line))).toBe(true);
+  });
+
+  /** Sends a message whose fake reply proposes the given changes, and returns the proposal id. */
+  async function propose(userId: string, changes: PlanChange[]) {
+    const { provider } = fakeProvider({ ok: true, reply: "Greit! Her er et forslag:", changes });
+    const result = await send(userId, "Forslag", provider);
+    if (!result.ok || !result.data.proposal) throw new Error("expected a pending proposal");
+    return result.data.proposal.id;
+  }
+
+  const statusOf = async (proposalId: string) =>
+    (await getDb().select().from(changeProposal).where(eq(changeProposal.id, proposalId)))[0]
+      ?.status;
+
+  /** Thursday's session (the only one: the program starts on Wednesday) at the current version. */
+  async function thursday(userId: string) {
+    const week = await getCurrentWeek(userId, NOW);
+    const session = week!.sessions.find((s) => s.date === "2026-11-26")!;
+    return { slotId: session.slotId, detail: await getSession(userId, session.slotId) };
+  }
+
+  it("«Godkjenn» stores the next version with the change, keeps the slot, and marks it approved", async () => {
+    const id = await newUser();
+    const before = await thursday(id);
+    const proposalId = await propose(id, [{ type: "reduce_session", reason: "time" }]);
+
+    expect(await approveProposal(id, proposalId, NOW)).toEqual({
+      ok: true,
+      data: { status: "approved", todaySlotId: null },
+    });
+
+    expect(await versions(id)).toEqual([2]);
+    expect(await statusOf(proposalId)).toBe("approved");
+    const after = await thursday(id);
+    expect(after.slotId).toBe(before.slotId);
+    expect(after.detail!.exercises.map((e) => e.sets)).toEqual(
+      before.detail!.exercises.map((e) => e.sets - 1),
+    );
+    expect((await listMessages(id)).at(-1)?.proposal?.status).toBe("approved");
+  });
+
+  it("two approvals at the same time make one new version (NFR9)", async () => {
+    const id = await newUser();
+    const proposalId = await propose(id, [{ type: "reduce_session", reason: "time" }]);
+
+    const results = await Promise.all([
+      approveProposal(id, proposalId, NOW),
+      approveProposal(id, proposalId, NOW),
+    ]);
+
+    expect(results.map((r) => r.ok && r.data.status)).toEqual(["approved", "approved"]);
+    expect(await versions(id)).toEqual([2]);
+  });
+
+  it("approving an approved proposal again returns the result without a new version", async () => {
+    const id = await newUser();
+    const proposalId = await propose(id, [{ type: "reduce_session", reason: "time" }]);
+    await approveProposal(id, proposalId, NOW);
+
+    expect(await approveProposal(id, proposalId, NOW)).toMatchObject({
+      ok: true,
+      data: { status: "approved" },
+    });
+    expect(await versions(id)).toEqual([2]);
+  });
+
+  it("a proposal made on an older version becomes stale and changes nothing", async () => {
+    const id = await newUser();
+    const older = await propose(id, [{ type: "reduce_session", reason: "time" }]);
+    const newer = await propose(id, [{ type: "move_session", from: "thursday", to: "friday" }]);
+    await approveProposal(id, newer, NOW);
+
+    expect(await approveProposal(id, older, NOW)).toEqual({
+      ok: true,
+      data: { status: "stale", todaySlotId: null },
+    });
+    expect(await statusOf(older)).toBe("stale");
+    expect(await versions(id)).toEqual([2]);
+  });
+
+  it("«Avvis» rejects a pending proposal and the plan is unchanged; a decided one stays", async () => {
+    const id = await newUser();
+    const proposalId = await propose(id, [{ type: "reduce_session", reason: "time" }]);
+
+    expect(await rejectProposal(id, proposalId)).toEqual({
+      ok: true,
+      data: { status: "rejected", todaySlotId: null },
+    });
+    expect(await versions(id)).toEqual([1]);
+    // Approving after a rejection changes nothing.
+    expect(await approveProposal(id, proposalId, NOW)).toMatchObject({
+      ok: true,
+      data: { status: "rejected" },
+    });
+    expect(await versions(id)).toEqual([1]);
+
+    // Rejecting an approved proposal leaves it approved.
+    const approved = await propose(id, [{ type: "reduce_session", reason: "time" }]);
+    await approveProposal(id, approved, NOW);
+    expect(await rejectProposal(id, approved)).toMatchObject({
+      ok: true,
+      data: { status: "approved" },
+    });
+  });
+
+  it("an approved exclusion is stored, and a later move to that day is a rule break", async () => {
+    const id = await newUser();
+    const before = await thursday(id);
+    const proposalId = await propose(id, [{ type: "exclude_days", days: ["thursday"] }]);
+
+    expect(await approveProposal(id, proposalId, NOW)).toMatchObject({
+      ok: true,
+      data: { status: "approved" },
+    });
+    const exclusions = await getDb()
+      .select()
+      .from(planDayExclusion)
+      .where(eq(planDayExclusion.userId, id));
+    expect(exclusions.map((row) => row.date)).toEqual(["2026-11-26"]);
+    // Thursday's session moved to Wednesday (today) and kept its slot.
+    const week = await getCurrentWeek(id, NOW);
+    expect(week!.sessions.map((s) => [s.date, s.slotId])).toEqual([["2026-11-25", before.slotId]]);
+
+    const { provider } = fakeProvider({
+      ok: true,
+      reply: "Greit!",
+      changes: [{ type: "move_session", from: "wednesday", to: "thursday" }],
+    });
+    expect(await send(id, "Flytt til torsdag", provider)).toMatchObject({
+      ok: true,
+      data: { content: ruleBreakReply(CHANGE_REASONS.excluded("thursday")), proposal: null },
+    });
+  });
+
+  it("another user's proposal, or an unknown id, cannot be approved or rejected", async () => {
+    const owner = await newUser();
+    const other = await newUser();
+    const proposalId = await propose(owner, [{ type: "reduce_session", reason: "time" }]);
+
+    for (const result of [
+      await approveProposal(other, proposalId, NOW),
+      await rejectProposal(other, proposalId),
+      await approveProposal(owner, "not-a-uuid", NOW),
+    ]) {
+      expect(result).toEqual({ ok: false, code: "not_found", message: CHAT_MESSAGES.failed });
+    }
+    expect(await statusOf(proposalId)).toBe("pending");
+    expect(await versions(owner)).toEqual([1]);
   });
 });

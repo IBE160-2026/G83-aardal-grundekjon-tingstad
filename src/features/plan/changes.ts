@@ -5,19 +5,19 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import { getLoggedSlotIds } from "@/features/logging/api";
 import { getProfile } from "@/features/profile/api";
 import { getDb } from "@/shared/db/client";
-import { planDayExclusion } from "@/shared/db/schema";
-import { applyChanges, type PlanChange } from "@/shared/engine/changes";
+import { planDayExclusion, planVersion, planWeek } from "@/shared/db/schema";
+import { applyChanges as applyToWeek, type PlanChange } from "@/shared/engine/changes";
 import { addDays, type CalendarDate, toOsloDate } from "@/shared/lib/dates";
 
 import { getExercises } from "./library";
-import { readCurrent } from "./replan";
+import { type CurrentPlan, readCurrent } from "./replan";
 import { changeLines } from "./view";
-import { ensureCurrentWeek, toEngineProfile } from "./week";
+import { ensureCurrentWeek, storeSessions, toEngineProfile, type Tx } from "./week";
 
 // What a coach proposal would do to this week (Story 4.2, AD-10, FR10, FR15). The engine applies
 // the changes to the current version; this file reads that version, the logged sessions and the
-// excluded days, and turns the changed days into the before → after lines. Nothing is written:
-// approving arrives in Story 4.3 and computes the same result from the same base.
+// excluded days, and turns the changed days into the before → after lines. Approving (Story 4.3)
+// computes the same result from the same base and stores it as the next version.
 
 export type ChangePreview =
   | { ok: true; base: { weekId: string; version: number }; lines: string[] }
@@ -58,24 +58,88 @@ export async function previewChanges(
   ]);
   if (!profile || !current) return null;
 
-  const logged = new Set(await getLoggedSlotIds(userId, current.slotIds));
-  const loggedDates = current.week.sessions
-    .filter((_, index) => logged.has(current.slotIds[index]))
-    .map((session) => session.date);
-  const exercises = getExercises();
-  const result = applyChanges(current.week, changes, {
-    profile: toEngineProfile(profile),
-    exercises,
-    today,
-    loggedDates,
-    excludedDates: await getExcludedDays(userId, current.week.weekStart),
-  });
+  const result = await compute(userId, current, profile, changes, today);
   if (!result.ok) return result;
 
+  const exercises = getExercises();
   const name = (id: string) => exercises.find((e) => e.id === id)?.nameNo ?? id;
   return {
     ok: true,
     base: { weekId: current.weekId, version: current.version },
     lines: result.days.flatMap((day) => changeLines(day, name)),
   };
+}
+
+type Profile = NonNullable<Awaited<ReturnType<typeof getProfile>>>;
+
+/** The engine's result for the changes on the given version, with logged and excluded days. */
+async function compute(
+  userId: string,
+  current: CurrentPlan,
+  profile: Profile,
+  changes: readonly PlanChange[],
+  today: CalendarDate,
+) {
+  const logged = new Set(await getLoggedSlotIds(userId, current.slotIds));
+  const loggedDates = current.week.sessions
+    .filter((_, index) => logged.has(current.slotIds[index]))
+    .map((session) => session.date);
+  return applyToWeek(current.week, changes, {
+    profile: toEngineProfile(profile),
+    exercises: getExercises(),
+    today,
+    loggedDates,
+    excludedDates: await getExcludedDays(userId, current.week.weekStart),
+  });
+}
+
+export type ApplyResult =
+  { status: "applied"; version: number; todaySlotId: string | null } | { status: "stale" };
+
+/**
+ * Stores an approved proposal as the next version of the current week, inside the caller's
+ * transaction (Story 4.3, AD-7, AD-10). The week is locked; if its id or version is not the
+ * proposal's base, or the engine now finds a rule break (a day has passed, a session was logged),
+ * nothing is written and the result is `stale` (NFR9). Each session keeps its slot (AD-8); a
+ * dropped session gets no row in the new version. Excluded days are stored for later changes.
+ */
+export async function applyChanges(
+  tx: Tx,
+  userId: string,
+  input: {
+    changes: readonly PlanChange[];
+    base: { weekId: string; version: number };
+    now: Date;
+  },
+): Promise<ApplyResult> {
+  const today = toOsloDate(input.now);
+  const current = await readCurrent(tx, userId, today, true);
+  if (!current || current.weekId !== input.base.weekId || current.version !== input.base.version) {
+    return { status: "stale" };
+  }
+  const profile = await getProfile(userId);
+  if (!profile) return { status: "stale" };
+  const result = await compute(userId, current, profile, input.changes, today);
+  if (!result.ok) return { status: "stale" };
+
+  const version = current.version + 1;
+  const [created] = await tx
+    .insert(planVersion)
+    .values({ userId, planWeekId: current.weekId, version })
+    .returning({ id: planVersion.id });
+  const slotIds = result.origins.map((index) => current.slotIds[index]);
+  await storeSessions(tx, userId, current.weekId, created.id, result.week.sessions, slotIds);
+  if (result.excludedDates.length > 0) {
+    await tx
+      .insert(planDayExclusion)
+      .values(result.excludedDates.map((date) => ({ userId, date })))
+      .onConflictDoNothing();
+  }
+  await tx
+    .update(planWeek)
+    .set({ currentVersion: version })
+    .where(and(eq(planWeek.id, current.weekId), eq(planWeek.userId, userId)));
+
+  const todayIndex = result.week.sessions.findIndex((session) => session.date === today);
+  return { status: "applied", version, todaySlotId: todayIndex >= 0 ? slotIds[todayIndex] : null };
 }

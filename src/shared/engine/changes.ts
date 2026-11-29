@@ -84,6 +84,11 @@ export type ChangeResult =
       days: DayChange[];
       /** Every excluded day of the week after the change, stored on approval (Story 4.3). */
       excludedDates: CalendarDate[];
+      /**
+       * For each session of the new week, the index in the input week of the session it came
+       * from, so a moved, reduced or swapped session keeps its slot (AD-8, Story 4.3).
+       */
+      origins: number[];
     }
   | { ok: false; reason: string };
 
@@ -148,9 +153,16 @@ export function applyChanges(
   changes: readonly PlanChange[],
   context: ChangeContext,
 ): ChangeResult {
-  const state = {
-    sessions: week.sessions.map((s) => structuredClone(s)).sort(byDate),
+  const origin = new Map<PlannedSession, number>();
+  const sessions = week.sessions.map((session, index) => {
+    const copy = structuredClone(session);
+    origin.set(copy, index);
+    return copy;
+  });
+  const state: State = {
+    sessions: sessions.sort(byDate),
     excluded: new Set(context.excludedDates),
+    origin,
   };
   try {
     for (const change of changes) applyOne(week, state, change, context);
@@ -160,14 +172,25 @@ export function applyChanges(
     const after: WeekPlan = { ...week, sessions: state.sessions.sort(byDate) };
     const days = changedDays(week, after);
     if (days.length === 0) throw new RuleBreak(CHANGE_REASONS.nothing);
-    return { ok: true, week: after, days, excludedDates: [...state.excluded].sort() };
+    return {
+      ok: true,
+      week: after,
+      days,
+      excludedDates: [...state.excluded].sort(),
+      origins: after.sessions.map((session) => state.origin.get(session) ?? -1),
+    };
   } catch (error) {
     if (error instanceof RuleBreak) return { ok: false, reason: error.message };
     throw error;
   }
 }
 
-type State = { sessions: PlannedSession[]; excluded: Set<CalendarDate> };
+type State = {
+  sessions: PlannedSession[];
+  excluded: Set<CalendarDate>;
+  /** Where each working session came from in the input week. */
+  origin: Map<PlannedSession, number>;
+};
 
 function applyOne(week: WeekPlan, state: State, change: PlanChange, context: ChangeContext) {
   const editable = (s: PlannedSession) =>
@@ -309,6 +332,7 @@ function moveToFreeDay(
     if (state.sessions.some((s) => s.date === date)) continue;
     const moved = { ...structuredClone(session), date, weekday: isoWeekday(date) as Weekday };
     if (scheduleProblem([...state.sessions, moved]) === null) {
+      state.origin.set(moved, state.origin.get(session) ?? -1);
       state.sessions.push(moved);
       return true;
     }

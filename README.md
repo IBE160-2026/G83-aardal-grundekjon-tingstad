@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat med coachen og forslag til planendringer er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1–4.2). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat med coachen og forslag til planendringer som du godkjenner eller avviser er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1–4.3). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -210,9 +210,11 @@ Coachen har to moduser, styrt av miljøvariabelen `COACH_MODE`:
 
 Demobrukere («Prøv demo») bruker alltid demo-modus, uansett `COACH_MODE`.
 
-**Chatten** (Story 4.1) ligger på Coach-fanen: du skriver fritt, svaret kommer i en boble til venstre, og samtalen (de siste 50 meldingene) står der når du kommer tilbake. Teksten i feltet beholdes når du bytter fane. Går noe galt, vises «Noe gikk galt. Planen er uendret.» med «Prøv igjen». Til modellen sendes bare meldingen, ukeplanen og treningsfeltene i profilen (fokus, mål, økter per uke, utstyr, erfaring), aldri navn, e-post, notater eller tidligere meldinger. Coachen endrer ikke planen ennå: godkjenning kommer i Story 4.3.
+**Chatten** (Story 4.1) ligger på Coach-fanen: du skriver fritt, svaret kommer i en boble til venstre, og samtalen (de siste 50 meldingene) står der når du kommer tilbake. Teksten i feltet beholdes når du bytter fane. Går noe galt, vises «Noe gikk galt. Planen er uendret.» med «Prøv igjen». Til modellen sendes bare meldingen, ukeplanen og treningsfeltene i profilen (fokus, mål, økter per uke, utstyr, erfaring), aldri navn, e-post, notater eller tidligere meldinger.
 
 **Forslag** (Story 4.2): når du forteller coachen om en endring, foreslår den en av seks endringer (ekskluder dager, flytt, dropp, gjør økta kortere etter R8, bytt øvelse eller bytt til kroppsvekt). Modellen oppgir aldri tall eller dager som datoer; appens planmotor regner ut endringen, sjekker reglene (R2, R3, R8, R9, R10 og at loggede eller passerte økter aldri endres) og viser et kort «Forslag: endringer» med bare det som endres, «før → etter». Bryter forslaget en regel, forklarer coachen hvorfor og planen er som den var. I demo-modus er «Må bli ferdig på 40 min i dag» (scenario C9) spilt inn; andre meldinger får et fast demosvar. Migrering `0009_coach_proposals` lager tabellene `change_proposal` og `plan_day_exclusion`.
+
+**Godkjenn eller avvis** (Story 4.3): «Godkjenn» lagrer neste versjon av uka i samme transaksjon som forslaget blir godkjent, og kortet viser «Godkjent ✓» og «Se dagens økt». «Avvis» endrer ingenting. Dobbeltklikk, to faner eller et nytt trykk gir ingen ekstra endring, og et forslag laget på en eldre versjon av planen brukes ikke («Planen er endret siden forslaget ble laget …»). Dager du har sagt at du ikke kan trene, huskes resten av uka.
 
 Verken brukere eller sensor logger inn hos Anthropic. Det er serveren som kaller Claude med nøkkelen; brukeren logger bare inn i appen.
 
