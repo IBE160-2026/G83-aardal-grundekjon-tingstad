@@ -174,6 +174,31 @@ test("chest pain gets the fixed medical reply and no swap question", async ({ pa
   expect(scan.violations).toEqual([]);
 });
 
+test("knee pain gets the fixed reply, the swap question, and «Ja, bytt» gives a proposal", async ({
+  page,
+}) => {
+  // Story 4.4, from the Epic 4 code review. Profile B trains full body Monday to Saturday, so a
+  // leg exercise is always still to come, except on Sunday, when the week has no session left.
+  const osloDay = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Oslo",
+    weekday: "short",
+  }).format(new Date());
+  test.skip(osloDay === "Sun", "Profile B has no session left on Sunday");
+
+  await startDemo(page, "B");
+  await openCoach(page);
+  await page.getByLabel("Melding til coachen").fill("Det gjør vondt i kneet");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(chatLog(page).getByText("Vil du bytte øvelse?")).toBeVisible();
+  await page.getByRole("button", { name: "Ja, bytt" }).click();
+
+  await expect(chatLog(page).getByText("Du svarte: Ja, bytt")).toBeVisible();
+  const card = page.getByRole("region", { name: "Forslag: endringer" });
+  await expect(card.getByRole("listitem").first()).toContainText("→");
+  await expect(card.getByRole("button", { name: "Godkjenn" })).toBeVisible();
+});
+
 test("the out-of-energy scenario (Appendix C, profile D) shows a proposal card", async ({
   page,
 }) => {
