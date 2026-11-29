@@ -17,3 +17,17 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-5-delete-my-account.md`
   summary: Add a test that a failed account deletion shows its error message (`role="alert"`) inside the dialog and keeps the dialog open.
   evidence: `tests/integration/account-deletion.test.ts` checks only the action's `{ ok: false }` result; no e2e or component test renders `DeleteAccountButton` on the failure path, because the repo has no component-test harness and a DB failure cannot be injected into the production build. Removing the `{error ? ...}` block would ship green.
+
+## Deferred from: code review of Epic 4 / spec-4-1 to spec-4-5 (2026-11-29)
+
+- source_spec: `.docs/implementation-artifacts/spec-4-1-talk-to-the-coach.md`
+  summary: A coach message left `pending` by a server crash can never be retried; treat `pending` older than about 2 minutes as `failed` in `claim`.
+  evidence: `claim` in `src/features/coach/chat.ts` only takes over `failed` rows, so the request id returns `busy` for good. Rejected once in the spec's own triage; exceptions without a crash are fixed in the Epic 4 review patch. See [code-review-epic-4.md](code-review-epic-4.md).
+
+- source_spec: `.docs/implementation-artifacts/spec-4-3-approve-or-reject-a-proposal.md`
+  summary: Approval and the swap offer read logged sessions with `getDb()` outside the approval transaction, so a session logged in between may be missed (AD-8). Unverified, medium if real.
+  evidence: `compute` in `src/features/plan/changes.ts` calls `getLoggedSlotIds` and `getExcludedDays` without `tx`. Settle with a test that logs a session during an approval, or let logging lock `plan_week`.
+
+- source_spec: `.docs/implementation-artifacts/spec-4-1-talk-to-the-coach.md`
+  summary: Messages over the daily limit are still stored (user message plus limit reply), so the limit stops provider calls but not database writes.
+  evidence: `claim` inserts before `countCoachMessage` in `src/features/coach/chat.ts`. Same root cause as the deferred Epic 1 rate limiting.
