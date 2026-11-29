@@ -193,6 +193,7 @@ Alt planleggingsarbeid ligger i [`.docs/`](.docs/):
 - [UX: DESIGN.md og EXPERIENCE.md](.docs/planning-artifacts/ux-designs/ux-G83-aardal-grundekjon-tingstad-2026-11-09/)
 - [Arkitektur](.docs/planning-artifacts/architecture/architecture-G83-aardal-grundekjon-tingstad-2026-11-16/ARCHITECTURE-SPINE.md)
 - [Epics og stories](.docs/planning-artifacts/epics.md) og [sprintstatus](.docs/implementation-artifacts/sprint-status.yaml)
+- [Manuell testplan](.docs/implementation-artifacts/manuell-testplan.md) for det automatiske tester ikke dekker
 - [Sporbarhet mot sensorveiledningen](.docs/sensorveiledning-sporbarhet.md)
 - Sesjonslogger fra arbeidet med KI ligger i [`.logs/`](.logs/)
 
