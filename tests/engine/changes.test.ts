@@ -368,6 +368,24 @@ describe("applyChanges", () => {
     expect(apply(A, []).result).toEqual({ ok: false, reason: CHANGE_REASONS.nothing });
   });
 
+  it("tells where each session came from, so moved and changed sessions keep their slot", () => {
+    // D: Mon easy (0), Wed fast (1), Fri easy (2), Sun long (3). Monday is reduced, Friday dropped,
+    // and the long run moves from Sunday to Saturday.
+    const after = ok(
+      apply(D, [
+        { type: "reduce_session", reason: "time" },
+        { type: "drop_session", day: "friday" },
+        { type: "move_session", from: "sunday", to: "saturday" },
+      ]).result,
+    );
+    expect(dates(after.week)).toEqual([MON, WED, SAT]);
+    expect(after.origins).toEqual([0, 1, 3]);
+
+    // A session moved off an excluded day keeps where it came from as well.
+    const away = ok(apply(D, [{ type: "exclude_days", days: ["sunday"] }]).result);
+    expect(away.origins).toEqual([0, 1, 2, 3]);
+  });
+
   it("never modifies the week it is given", () => {
     const week = weekOf(D);
     const copy = structuredClone(week);
