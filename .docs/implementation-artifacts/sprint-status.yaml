@@ -68,7 +68,7 @@ development_status:
   epic-4: in-progress
   4-1-talk-to-the-coach: review
   4-2-the-coach-proposes-a-valid-change: review
-  4-3-approve-or-reject-a-proposal: backlog
+  4-3-approve-or-reject-a-proposal: review
   4-4-pain-and-injury-get-a-safe-reply: backlog
   4-5-coach-scenarios-work-in-demo-mode: backlog
   epic-4-retrospective: optional
