@@ -47,7 +47,14 @@ function message(overrides: Partial<Anthropic.Message>): Anthropic.Message {
     role: "assistant",
     model: DEFAULT_COACH_MODEL,
     content: [
-      { type: "text", text: JSON.stringify({ reply: "Ta det rolig i dag.", changes: [] }) },
+      {
+        type: "text",
+        text: JSON.stringify({
+          reply: "Ta det rolig i dag.",
+          changes: [],
+          medicalCondition: false,
+        }),
+      },
     ],
     stop_reason: "end_turn",
     stop_sequence: null,
@@ -91,7 +98,7 @@ describe("the Live request (AD-12)", () => {
       required: string[];
       properties: { changes: { items: { anyOf: { properties: { type: { const: string } } }[] } } };
     };
-    expect(schema.required.sort()).toEqual(["changes", "reply"]);
+    expect(schema.required.sort()).toEqual(["changes", "medicalCondition", "reply"]);
     expect(schema.properties.changes.items.anyOf.map((s) => s.properties.type.const)).toEqual([
       "exclude_days",
       "move_session",
@@ -133,6 +140,7 @@ describe("the Live reply", () => {
       ok: true,
       reply: "Ta det rolig i dag.",
       changes: [],
+      medicalCondition: false,
     });
   });
 
@@ -141,7 +149,10 @@ describe("the Live reply", () => {
     const { client } = clientReturning(async () =>
       message({
         content: [
-          { type: "text", text: JSON.stringify({ reply: "Greit!", changes }) },
+          {
+            type: "text",
+            text: JSON.stringify({ reply: "Greit!", changes, medicalCondition: false }),
+          },
         ] as Anthropic.ContentBlock[],
       }),
     );
@@ -149,6 +160,24 @@ describe("the Live reply", () => {
       ok: true,
       reply: "Greit!",
       changes,
+      medicalCondition: false,
+    });
+  });
+
+  it("passes the medical flag on, so the caller can drop the result (AD-11)", async () => {
+    const { client } = clientReturning(async () =>
+      message({
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({ reply: "Hvil kneet.", changes: [], medicalCondition: true }),
+          },
+        ] as Anthropic.ContentBlock[],
+      }),
+    );
+    expect(await createLiveProvider({ client }).reply(REQUEST)).toMatchObject({
+      ok: true,
+      medicalCondition: true,
     });
   });
 
@@ -157,7 +186,10 @@ describe("the Live reply", () => {
     const { client } = clientReturning(async () =>
       message({
         content: [
-          { type: "text", text: JSON.stringify({ reply: "Greit!", changes }) },
+          {
+            type: "text",
+            text: JSON.stringify({ reply: "Greit!", changes, medicalCondition: false }),
+          },
         ] as Anthropic.ContentBlock[],
       }),
     );

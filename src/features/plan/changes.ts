@@ -143,3 +143,29 @@ export async function applyChanges(
   const todayIndex = result.week.sessions.findIndex((session) => session.date === today);
   return { status: "applied", version, todaySlotId: todayIndex >= 0 ? slotIds[todayIndex] : null };
 }
+
+/** An exercise in a coming session, with the muscles it trains (Story 4.4). */
+export type UpcomingExercise = { name: string; primaryMuscles: string[] };
+
+/**
+ * The exercises of the unlogged strength sessions from today in the current week, in date order,
+ * for the swap offer after pain in a body part (Story 4.4, AD-11).
+ */
+export async function upcomingExercises(userId: string, now: Date): Promise<UpcomingExercise[]> {
+  if (!(await ensureCurrentWeek(userId, now))) return [];
+  const today = toOsloDate(now);
+  const current = await readCurrent(getDb(), userId, today, false);
+  if (!current) return [];
+  const logged = new Set(await getLoggedSlotIds(userId, current.slotIds));
+  const library = getExercises();
+  return current.week.sessions
+    .flatMap((session, index) =>
+      session.kind === "strength" && session.date >= today && !logged.has(current.slotIds[index])
+        ? session.exercises
+        : [],
+    )
+    .flatMap((planned) => {
+      const exercise = library.find((e) => e.id === planned.exerciseId);
+      return exercise ? [{ name: exercise.nameNo, primaryMuscles: exercise.primaryMuscles }] : [];
+    });
+}
