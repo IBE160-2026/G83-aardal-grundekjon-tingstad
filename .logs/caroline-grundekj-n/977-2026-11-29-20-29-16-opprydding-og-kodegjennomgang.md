@@ -67,3 +67,4 @@ Før dette løste vi også merge-konflikten i `issues.md` på PR #65.
 - Kjør migrering `0011_reduced_run_full_distance` mot Supabase før deploy av PR #69.
 - Kjør den manuelle testplanen (M1–M10) før innlevering, og fyll inn resultattabellen.
 - Epic 1–3 er ikke kodegjennomgått samlet. Kjør `bmad-code-review` på dem for full dekning av kriterium 5.
+- Playwright-testen «a failed save puts the theme back and says so» (`tests/e2e/theme.spec.ts:132`) feilet i Docker-jobben på PR #68, som bare endrer dokumenter: radioknappen «Mørk» endret ikke tilstand. Testen er ustabil og bør gjøres robust.
