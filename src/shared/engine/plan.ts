@@ -59,6 +59,8 @@ export type PlannedExercise = {
    * carries a logged load over for an exercise it keeps (R13).
    */
   load: number | null;
+  /** Set while the session is reduced by R8 (Story 4.2): the full set count, copied to the next week. */
+  fullSets?: number;
 };
 
 export type StrengthSession = {
@@ -75,6 +77,8 @@ export type RunSession = {
   weekday: Weekday;
   runType: RunType;
   distanceKm: number;
+  /** Set while the run is reduced by R8 (Story 4.2): the full distance, copied to the next week. */
+  fullDistanceKm?: number;
 };
 
 export type PlannedSession = StrengthSession | RunSession;
@@ -176,7 +180,8 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
           (e) => e.id === planned.exerciseId,
         ),
       );
-      const base = match && allowed ? match.exercises : session.exercises;
+      // An R8 reduction is not carried forward: the next week copies the full set count.
+      const base = match && allowed ? match.exercises.map(fullExercise) : session.exercises;
       // R6 and R12 from the logs; without logs the values are the previous week's (Story 3.4).
       const progressed = base.map((e) => {
         const next = progressExercise(
@@ -196,7 +201,7 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
   const copied = runSessions(profile, dates).map((run) => {
     if (run.runType === "fast_short") return { ...run, distanceKm: fixedFastKm };
     const match = earlierRuns.find((r) => r.runType === run.runType);
-    return match ? { ...run, distanceKm: match.distanceKm } : run;
+    return match ? { ...run, distanceKm: match.fullDistanceKm ?? match.distanceKm } : run;
   });
   // R7 and R12 from the logs, per run type (Story 3.4).
   const progressed = progressRuns(
@@ -424,7 +429,7 @@ function slotsFor(
 }
 
 /** Exercises for one pattern where the user trains: `gym` ones first for the gym, then `both`. */
-function candidates(
+export function candidates(
   library: readonly Exercise[],
   pattern: MovementPattern,
   equipment: Equipment,
@@ -472,4 +477,10 @@ function fillSlots(
     });
   }
   return chosen;
+}
+
+/** A planned exercise at its full set count, without the R8 marker (Story 4.2). */
+function fullExercise(exercise: PlannedExercise): PlannedExercise {
+  const { fullSets, ...rest } = exercise;
+  return { ...rest, sets: fullSets ?? rest.sets };
 }
