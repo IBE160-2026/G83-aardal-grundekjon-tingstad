@@ -36,8 +36,7 @@ export type CoachFailure = "refusal" | "timeout" | "invalid" | "api_error";
 
 /** A reply, and the plan changes it proposes as words (AD-10); an empty list proposes nothing. */
 export type CoachReply =
-  | { ok: true; reply: string; changes: PlanChange[] }
-  | { ok: false; reason: CoachFailure };
+  { ok: true; reply: string; changes: PlanChange[] } | { ok: false; reason: CoachFailure };
 
 export interface CoachProvider {
   readonly kind: "live" | "demo";
