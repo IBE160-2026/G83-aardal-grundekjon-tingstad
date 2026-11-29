@@ -61,13 +61,18 @@ export async function previewChanges(
   const result = await compute(userId, current, profile, changes, today);
   if (!result.ok) return result;
 
-  const exercises = getExercises();
-  const name = (id: string) => exercises.find((e) => e.id === id)?.nameNo ?? id;
   return {
     ok: true,
     base: { weekId: current.weekId, version: current.version },
-    lines: result.days.flatMap((day) => changeLines(day, name)),
+    lines: linesOf(result.days),
   };
+}
+
+/** The before → after lines for the changed days, as the proposal card shows them. */
+function linesOf(days: Parameters<typeof changeLines>[0][]): string[] {
+  const exercises = getExercises();
+  const name = (id: string) => exercises.find((e) => e.id === id)?.nameNo ?? id;
+  return days.flatMap((day) => changeLines(day, name));
 }
 
 type Profile = NonNullable<Awaited<ReturnType<typeof getProfile>>>;
@@ -99,8 +104,9 @@ export type ApplyResult =
 /**
  * Stores an approved proposal as the next version of the current week, inside the caller's
  * transaction (Story 4.3, AD-7, AD-10). The week is locked; if its id or version is not the
- * proposal's base, or the engine now finds a rule break (a day has passed, a session was logged),
- * nothing is written and the result is `stale` (NFR9). Each session keeps its slot (AD-8); a
+ * proposal's base, the engine now finds a rule break (a day has passed, a session was logged), or
+ * the result is no longer what the card showed (`lines`, e.g. «today's session» is another day
+ * now), nothing is written and the result is `stale` (NFR9). Each session keeps its slot (AD-8); a
  * dropped session gets no row in the new version. Excluded days are stored for later changes.
  */
 export async function applyChanges(
@@ -109,6 +115,8 @@ export async function applyChanges(
   input: {
     changes: readonly PlanChange[];
     base: { weekId: string; version: number };
+    /** The lines the user saw on the card; approval applies only that result. */
+    lines: readonly string[];
     now: Date;
   },
 ): Promise<ApplyResult> {
@@ -121,6 +129,10 @@ export async function applyChanges(
   if (!profile) return { status: "stale" };
   const result = await compute(userId, current, profile, input.changes, today);
   if (!result.ok) return { status: "stale" };
+  const lines = linesOf(result.days);
+  if (lines.length !== input.lines.length || lines.some((line, i) => line !== input.lines[i])) {
+    return { status: "stale" };
+  }
 
   const version = current.version + 1;
   const [created] = await tx

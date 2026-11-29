@@ -1,0 +1,1 @@
+ALTER TABLE "version_session" ADD COLUMN "full_distance_km" double precision;

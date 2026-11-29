@@ -122,6 +122,8 @@ export const versionSession = pgTable(
     nameKey: text("name_key").notNull(),
     exercises: jsonb("exercises").$type<PlannedExercise[]>(),
     distanceKm: doublePrecision("distance_km"),
+    /** A reduced run's full distance (R8, Story 4.2), so next week builds on it; else null. */
+    fullDistanceKm: doublePrecision("full_distance_km"),
   },
   (table) => [primaryKey({ columns: [table.planVersionId, table.sessionSlotId] })],
 );

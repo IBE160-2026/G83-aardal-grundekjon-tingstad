@@ -116,6 +116,7 @@ export function toPlannedSession(row: typeof versionSession.$inferSelect): Plann
       weekday,
       runType: row.nameKey as RunType,
       distanceKm: row.distanceKm ?? 0,
+      ...(row.fullDistanceKm === null ? {} : { fullDistanceKm: row.fullDistanceKm }),
     };
   }
   return {
@@ -238,6 +239,7 @@ export async function storeSessions(
       nameKey: session.kind === "strength" ? session.template : session.runType,
       exercises: session.kind === "strength" ? session.exercises : null,
       distanceKm: session.kind === "run" ? session.distanceKm : null,
+      fullDistanceKm: session.kind === "run" ? (session.fullDistanceKm ?? null) : null,
     });
   }
 }
