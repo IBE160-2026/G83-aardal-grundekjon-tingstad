@@ -4,7 +4,7 @@
 - [x] 2026-11-28 [story-2-5-ny-uke](995-2026-11-28-17-06-11-story-2-5-ny-uke.md) — Integrasjonstester og Playwright for story 2.5 må gå grønt i CI før merge (løst 2026-11-28)
 - [x] 2026-11-28 [story-2-5-ny-uke](995-2026-11-28-17-06-11-story-2-5-ny-uke.md) — Epic 4: neste uke må lese uredusert innhold når R8-reduksjoner finnes (løst 2026-11-29)
 - [x] 2026-11-28 [story-2-6-rediger-profil](994-2026-11-28-17-37-06-story-2-6-rediger-profil.md) — Database- og E2E-testene for story 2.6 må gå grønt i CI før merge (løst 2026-11-28)
-- [ ] 2026-11-28 [story-2-6-rediger-profil](994-2026-11-28-17-37-06-story-2-6-rediger-profil.md) — Epic 3: replanFromToday må la loggede økter fra i dag stå urørt (AD-8)
+- [x] 2026-11-28 [story-2-6-rediger-profil](994-2026-11-28-17-37-06-story-2-6-rediger-profil.md) — Epic 3: replanFromToday må la loggede økter fra i dag stå urørt (AD-8) (løst 2026-11-29)
 - [ ] 2026-11-28 [story-2-7-8-ukers-program](993-2026-11-28-17-54-14-story-2-7-8-ukers-program.md) — Kjør migrering 0004_program_renewal_answer mot Supabase før deploy av story 2.7
 - [x] 2026-11-28 [story-2-7-8-ukers-program](993-2026-11-28-17-54-14-story-2-7-8-ukers-program.md) — Database- og E2E-testene for story 2.7 må gå grønt i CI før merge (løst 2026-11-28)
 - [ ] 2026-11-28 [story-2-7-8-ukers-program](993-2026-11-28-17-54-14-story-2-7-8-ukers-program.md) — Epic 3: send logget belastning til chooseRenewal (R13)
@@ -37,3 +37,4 @@
 - [x] 2026-11-29 [story-4-4-smerte](980-2026-11-29-12-55-58-story-4-4-smerte.md) — Integrasjonstestene og E2E for story 4.4 må gå grønt i CI før merge (løst 2026-11-29)
 - [ ] 2026-11-29 [story-4-5-demo-scenarier](979-2026-11-29-13-02-11-story-4-5-demo-scenarier.md) — Kjør live-scenarioene med en teamnøkkel og commit coach-live-scenarios.md
 - [x] 2026-11-29 [story-4-5-demo-scenarier](979-2026-11-29-13-02-11-story-4-5-demo-scenarier.md) — Playwright for story 4.5 må gå grønt i CI før merge (løst 2026-11-29)
+- [x] 2026-11-29 [ad-8-profilendring](978-2026-11-29-18-07-51-ad-8-profilendring.md) — Integrasjonstesten for AD-8-rettelsen må gå grønt i CI før merge (løst 2026-11-29)

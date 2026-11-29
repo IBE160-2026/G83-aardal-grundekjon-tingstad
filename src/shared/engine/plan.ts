@@ -272,6 +272,11 @@ export type ReplanInput = {
   today: CalendarDate;
   /** Running only: the fast short run's fixed distance stored on the program (R7). */
   fastShortRunKm: number | null;
+  /**
+   * Dates from today on whose session has a log, in progress or finished. Those sessions are kept
+   * as they are (AD-8), and the new content gets no session on those days.
+   */
+  loggedDates?: readonly CalendarDate[];
 };
 
 /**
@@ -307,9 +312,10 @@ export function inferSessionsPerWeek(
 
 /**
  * Plans the rest of the current week again after a profile change that keeps the program (FR3,
- * AD-7). Sessions before today are kept as they are. From today on the sessions get the starting
- * content of the new profile, on the days of the session count the week already has: a new count
- * applies from next Monday, so past and new days never break R2 or R3 (decision 2026-11-28).
+ * AD-7). Sessions before today, and logged sessions from today (AD-8), are kept as they are. The
+ * other sessions from today get the starting content of the new profile, on the days of the session
+ * count the week already has: a new count applies from next Monday, so past and new days never
+ * break R2 or R3 (decision 2026-11-28).
  */
 export function replanWeek(input: ReplanInput): WeekPlan {
   const { current, profile, exercises, programStart, today, fastShortRunKm } = input;
@@ -334,10 +340,16 @@ export function replanWeek(input: ReplanInput): WeekPlan {
       ? { ...session, distanceKm: fixedFastKm }
       : session,
   );
-  const kept = current.sessions.filter((session) => session.date < today);
+  const logged = new Set(input.loggedDates ?? []);
+  const kept = current.sessions.filter(
+    (session) => session.date < today || logged.has(session.date),
+  );
+  const keptDates = new Set(kept.map((session) => session.date));
   return {
     weekStart: start,
-    sessions: [...kept, ...later].sort((a, b) => a.date.localeCompare(b.date)),
+    sessions: [...kept, ...later.filter((session) => !keptDates.has(session.date))].sort((a, b) =>
+      a.date.localeCompare(b.date),
+    ),
     fastShortRunKm: fixedFastKm,
   };
 }

@@ -479,6 +479,27 @@ describe("replanning the rest of the week (Story 2.6)", () => {
     }
   });
 
+  it("keeps a logged session from today as it is, and replans only the others (AD-8)", () => {
+    const current = week(strengthThree);
+    const atHome: StrengthProfile = { ...strengthThree, equipment: "home" };
+
+    const next = replanWeek({
+      current,
+      profile: atHome,
+      previousSessionsPerWeek: 3,
+      exercises,
+      programStart: MONDAY,
+      today: WEDNESDAY,
+      fastShortRunKm: null,
+      loggedDates: [WEDNESDAY],
+    });
+
+    // Monday (past) and Wednesday (logged today) are kept; only Saturday gets the new content.
+    expect(next.sessions.map((s) => s.date)).toEqual(current.sessions.map((s) => s.date));
+    expect(next.sessions.slice(0, 2)).toEqual(current.sessions.slice(0, 2));
+    expect(next.sessions[2]).toEqual(week(atHome, MONDAY, WEDNESDAY).sessions.at(-1));
+  });
+
   it("replans from Monday: every session of the week is new, and the validator passes", () => {
     const current = week(profileB);
     const upperFocus: StrengthProfile = { ...profileB, mainFocus: "upper_body" };
