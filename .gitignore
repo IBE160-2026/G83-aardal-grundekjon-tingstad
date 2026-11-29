@@ -48,6 +48,10 @@ playwright-report/
 # BMAD: local tooling, not tracked in this repo
 _bmad/
 .claude/
+# Copies the BMAD installer writes for other agents (Codex and others)
+.agents/
+AGENTS.md
+_bmad-output/
 
 # Operating system / editors
 .DS_Store
