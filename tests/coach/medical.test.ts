@@ -61,6 +61,42 @@ describe("classifyMedical", () => {
     expect(offeredExercise(result, [SQUAT])).toBeNull();
   });
 
+  it.each([
+    "Jeg vil gjøre strekkøvelser etter løpeturen",
+    "Jeg har vært skadefri hele høsten",
+    "Kan jeg ta knebøy i dag?",
+    "Jeg har ikke vondt lenger",
+    "Ingen smerter etter forrige økt",
+    "Jeg føler meg trygg på planen",
+    "Jeg spiste lam i middag",
+  ])("ordinary training talk is not caught (Epic 4 review): %s", (message) => {
+    expect(classifyMedical(message)).toEqual({ kind: "none" });
+  });
+
+  it("a vague negation is still pain, so the safe reply wins", () => {
+    expect(classifyMedical("Det er ikke så vondt i kneet")).toEqual({
+      kind: "pain",
+      bodyPart: "knee",
+    });
+  });
+
+  it.each([
+    ["Jeg har vondt i knærne", "knee"],
+    ["Vondt i ryggen etter knebøy", "back"],
+    ["Kneet er fint, men skulderen verker", "shoulder"],
+    ["Jeg har vondt i nakken", "neck"],
+    ["Albuen er hoven", "elbow"],
+    ["Jeg har forstuet håndleddet", "wrist"],
+    ["Vondt under foten", "calf"],
+  ])("finds the body part nearest the pain word: %s", (message, bodyPart) => {
+    expect(classifyMedical(message)).toEqual({ kind: "pain", bodyPart });
+  });
+
+  it("an elbow pain offers a biceps or triceps exercise", () => {
+    const curl: UpcomingExercise = { name: "Bicepscurl", primaryMuscles: ["biceps"] };
+    expect(offeredExercise(classifyMedical("Vondt i albuen"), [SQUAT, curl])).toBe("Bicepscurl");
+  });
+
   it("is case-insensitive", () => {
     expect(classifyMedical("DET GJØR VONDT I KNEET")).toEqual({ kind: "pain", bodyPart: "knee" });
   });
