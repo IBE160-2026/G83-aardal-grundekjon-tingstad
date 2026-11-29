@@ -58,6 +58,7 @@ export async function approveProposal(
         ? await applyChanges(tx, userId, {
             changes: row.changes,
             base: { weekId: row.baseWeekId, version: row.baseVersion },
+            lines: row.lines,
             now,
           })
         : ({ status: "stale" } as const);

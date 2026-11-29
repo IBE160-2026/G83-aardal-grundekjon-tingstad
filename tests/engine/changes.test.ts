@@ -207,10 +207,10 @@ describe("exclude_days (R9, R2, R3, Appendix C)", () => {
     expect(long?.date).toBe(SAT);
   });
 
-  it("days before today are ignored, and only past days change nothing", () => {
+  it("days before today are ignored, and only past days are a rule break (AD-8)", () => {
     expect(apply(D, [{ type: "exclude_days", days: ["monday"] }], { today: WED }).result).toEqual({
       ok: false,
-      reason: CHANGE_REASONS.nothing,
+      reason: CHANGE_REASONS.past,
     });
   });
 
@@ -226,6 +226,13 @@ describe("move_session (R2, R3, R10)", () => {
   it("moves a session to a free day from today", () => {
     const after = ok(apply(A, [{ type: "move_session", from: "tuesday", to: "monday" }]).result);
     expect(dates(after.week)).toEqual([MON, THU]);
+  });
+
+  it("moving a session to its own day changes nothing", () => {
+    expect(apply(A, [{ type: "move_session", from: "tuesday", to: "tuesday" }]).result).toEqual({
+      ok: false,
+      reason: CHANGE_REASONS.nothing,
+    });
   });
 
   it("is a rule break when the same muscles are trained on consecutive days (R3)", () => {

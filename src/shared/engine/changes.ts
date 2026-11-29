@@ -199,7 +199,10 @@ function applyOne(week: WeekPlan, state: State, change: PlanChange, context: Cha
 
   switch (change.type) {
     case "exclude_days": {
-      const dates = change.days.map((name) => dateOf(week, name)).filter((d) => d >= context.today);
+      const named = change.days.map((name) => dateOf(week, name));
+      const dates = named.filter((d) => d >= context.today);
+      // Only days that have passed: nothing to exclude, and the plan for them is fixed (AD-8).
+      if (named.length > 0 && dates.length === 0) throw new RuleBreak(CHANGE_REASONS.past);
       const hit = state.sessions.filter((s) => dates.includes(s.date));
       if (hit.some((s) => !editable(s))) throw new RuleBreak(CHANGE_REASONS.past);
       dates.forEach((date) => state.excluded.add(date));
@@ -216,6 +219,7 @@ function applyOne(week: WeekPlan, state: State, change: PlanChange, context: Cha
       const session = sessionOn(change.from);
       if (!session) throw new RuleBreak(CHANGE_REASONS.noSession(change.from));
       if (!editable(session)) throw new RuleBreak(CHANGE_REASONS.past);
+      if (change.from === change.to) throw new RuleBreak(CHANGE_REASONS.nothing);
       const target = dateOf(week, change.to);
       if (target < context.today) throw new RuleBreak(CHANGE_REASONS.past);
       if (state.excluded.has(target)) throw new RuleBreak(CHANGE_REASONS.excluded(change.to));
@@ -354,7 +358,7 @@ function reduce(session: PlannedSession) {
   session.fullDistanceKm = full;
 }
 
-/** Another exercise of the same (or fallback) pattern, where the user trains, not in the session. */
+/** Another exercise of the same pattern, where the user trains, not in the session (Story 4.2). */
 function alternative(
   pattern: MovementPattern,
   inSession: readonly PlannedExercise[],
@@ -363,14 +367,9 @@ function alternative(
 ): Exercise | undefined {
   if (context.profile.focus !== "strength") return undefined;
   const used = new Set(inSession.map((e) => e.exerciseId));
-  const patterns = [pattern, PATTERN_FALLBACK[pattern]].filter((p): p is MovementPattern => !!p);
-  for (const p of patterns) {
-    const found = candidates(context.exercises, p, context.profile.equipment).find(
-      (e) => e.id !== replacing && !used.has(e.id),
-    );
-    if (found) return found;
-  }
-  return undefined;
+  return candidates(context.exercises, pattern, context.profile.equipment).find(
+    (e) => e.id !== replacing && !used.has(e.id),
+  );
 }
 
 /** A home exercise of the same (or fallback) pattern that is not already in the session. */

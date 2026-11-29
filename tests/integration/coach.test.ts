@@ -16,6 +16,7 @@ import {
   ruleBreakReply,
   sendMessage,
 } from "@/features/coach/api";
+import { logSet } from "@/features/logging/api";
 import { getCurrentWeek, getSession } from "@/features/plan/api";
 import { saveProfile } from "@/features/profile/api";
 import type { CoachProvider, CoachReply, CoachRequest } from "@/shared/coach-provider";
@@ -171,6 +172,41 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
       ["user", "answered"],
       ["coach", null],
     ]);
+  });
+
+  it("«Prøv igjen» on a failed message does not use another place in the daily limit", async () => {
+    const id = await newUser();
+    const { provider } = fakeProvider(
+      { ok: false, reason: "timeout" },
+      { ok: true, reply: "Nå gikk det.", changes: [] },
+    );
+    const requestId = randomUUID();
+
+    await send(id, "Hei", provider, requestId);
+    await send(id, "Hei", provider, requestId);
+
+    const [usage] = await getDb().select().from(coachUsage).where(eq(coachUsage.userId, id));
+    expect(usage).toMatchObject({ day: "2026-11-25", count: 1 });
+  });
+
+  it("an error after the message is stored leaves it failed, so «Prøv igjen» works", async () => {
+    const id = await newUser();
+    const provider: CoachProvider = {
+      kind: "live",
+      reply: vi
+        .fn<CoachProvider["reply"]>()
+        .mockRejectedValueOnce(new Error("connection reset"))
+        .mockResolvedValueOnce({ ok: true, reply: "Nå gikk det.", changes: [] }),
+    };
+    const requestId = randomUUID();
+
+    await expect(send(id, "Hei", provider, requestId)).rejects.toThrow("connection reset");
+    expect((await listMessages(id)).map((m) => [m.role, m.status])).toEqual([["user", "failed"]]);
+
+    expect(await send(id, "Hei", provider, requestId)).toMatchObject({
+      ok: true,
+      data: { content: "Nå gikk det." },
+    });
   });
 
   it("over the daily limit gives the fixed reply and calls no provider", async () => {
@@ -460,9 +496,10 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
     const before = await thursday(id);
     const proposalId = await propose(id, [{ type: "exclude_days", days: ["thursday"] }]);
 
-    expect(await approveProposal(id, proposalId, NOW)).toMatchObject({
+    // Thursday's session lands on today, so «Se dagens økt» opens it.
+    expect(await approveProposal(id, proposalId, NOW)).toEqual({
       ok: true,
-      data: { status: "approved" },
+      data: { status: "approved", todaySlotId: before.slotId },
     });
     const exclusions = await getDb()
       .select()
@@ -481,6 +518,91 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
     expect(await send(id, "Flytt til torsdag", provider)).toMatchObject({
       ok: true,
       data: { content: ruleBreakReply(CHANGE_REASONS.excluded("thursday")), proposal: null },
+    });
+  });
+
+  it("a proposal whose result is no longer what the card showed becomes stale", async () => {
+    const id = await newUser();
+    const proposalId = await propose(id, [{ type: "reduce_session", reason: "time" }]);
+    // The engine now gives other lines than the stored ones (e.g. «today's session» moved on).
+    await getDb()
+      .update(changeProposal)
+      .set({ lines: ["Torsdag: noe annet"] })
+      .where(eq(changeProposal.id, proposalId));
+
+    expect(await approveProposal(id, proposalId, NOW)).toEqual({
+      ok: true,
+      data: { status: "stale", todaySlotId: null },
+    });
+    expect(await versions(id)).toEqual([1]);
+  });
+
+  describe("a logged session is never changed (AD-8)", () => {
+    // Thursday 26 November: the day of the only session, so it can be logged.
+    const THURSDAY = new Date("2026-11-26T10:00:00Z");
+    const sendAt = (userId: string, text: string, provider: CoachProvider, now: Date) =>
+      sendMessage(
+        userId,
+        { requestId: randomUUID(), text },
+        { provider, isDemo: false, now, limit: 20 },
+      );
+
+    async function logThursday(userId: string) {
+      const { slotId, detail } = await thursday(userId);
+      const logged = await logSet(
+        userId,
+        {
+          slotId,
+          exerciseId: detail!.exercises[0].exerciseId,
+          setNumber: 1,
+          load: "20",
+          reps: "10",
+        },
+        THURSDAY,
+      );
+      expect(logged.ok).toBe(true);
+    }
+
+    it("a proposal that changes a logged session is discarded with the explanation", async () => {
+      const id = await newUser();
+      await logThursday(id);
+      const { provider } = fakeProvider({
+        ok: true,
+        reply: "Greit!",
+        changes: [{ type: "drop_session", day: "thursday" }],
+      });
+
+      expect(await sendAt(id, "Dropp dagens økt", provider, THURSDAY)).toMatchObject({
+        ok: true,
+        data: { content: ruleBreakReply(CHANGE_REASONS.past), proposal: null },
+      });
+      expect(await versions(id)).toEqual([1]);
+    });
+
+    it("an approval after the session was logged is stale and writes nothing", async () => {
+      const id = await newUser();
+      const proposalId = await propose(id, [{ type: "exclude_days", days: ["thursday"] }]);
+      await logThursday(id);
+
+      expect(await approveProposal(id, proposalId, THURSDAY)).toEqual({
+        ok: true,
+        data: { status: "stale", todaySlotId: null },
+      });
+      expect(await versions(id)).toEqual([1]);
+    });
+
+    it("the swap offer after pain skips a logged session", async () => {
+      const id = await newUser();
+      const { provider } = fakeProvider();
+      const before = await sendAt(id, "Det gjør vondt i kneet", provider, THURSDAY);
+      expect(before.ok && before.data.medical?.swapExercise).toBeTruthy();
+
+      await logThursday(id);
+      const after = await sendAt(id, "Det gjør fortsatt vondt i kneet", provider, THURSDAY);
+      expect(after).toMatchObject({
+        ok: true,
+        data: { content: R11_REPLY, medical: { swapExercise: null } },
+      });
     });
   });
 

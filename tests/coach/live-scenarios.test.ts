@@ -68,7 +68,6 @@ function requestFor(profile: EngineProfile, message: string): CoachRequest {
             name: name(e.exerciseId),
             sets: e.sets,
             reps: e.reps,
-            loadKg: e.load,
           }))
         : [],
   }));

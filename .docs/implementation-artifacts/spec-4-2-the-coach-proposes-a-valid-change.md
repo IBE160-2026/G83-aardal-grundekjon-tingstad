@@ -102,6 +102,8 @@ context:
 
 ## Spec Change Log
 
+- 2026-11-29 (kodegjennomgang av Epic 4, [code-review-epic-4.md](code-review-epic-4.md)): «høyst én flyttes» presisert. Får ikke langturen plass, prøves neste økt i prioritert rekkefølge, og den første som får plass flyttes. Teamet valgte å beholde koden, fordi brukeren da beholder én økt i stedet for null. `swap_exercise` bruker nå bare samme mønster, og `exclude_days` med bare passerte dager gir forklaringen om passerte dager.
+
 ## Review Triage Log
 
 Gjennomgang gjort av hovedagenten selv (ingen underagenter startet uten ønske fra brukeren).
