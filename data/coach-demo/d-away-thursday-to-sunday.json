@@ -1,0 +1,7 @@
+{
+  "scenario": "D-away",
+  "description": "Profil D er borte torsdag til søndag: ingen økter torsdag–søndag, høyst én flyttet tidligere (vedlegg C).",
+  "keywords": [["borte torsdag"], ["borte fra torsdag"], ["bortreist torsdag"]],
+  "reply": "Så fint at du sier fra! Her er et forslag:",
+  "changes": [{ "type": "exclude_days", "days": ["thursday", "friday", "saturday", "sunday"] }]
+}

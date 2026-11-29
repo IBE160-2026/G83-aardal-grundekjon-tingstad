@@ -2,14 +2,19 @@ import { z } from "zod";
 
 import { planChangesSchema } from "../engine/changes";
 
+import bGymClosed from "../../../data/coach-demo/b-gym-closed.json";
 import c9 from "../../../data/coach-demo/c9-time-limited.json";
+import dAway from "../../../data/coach-demo/d-away-thursday-to-sunday.json";
+import dOutOfEnergy from "../../../data/coach-demo/d-out-of-energy.json";
+import dTwoSessions from "../../../data/coach-demo/d-two-sessions.json";
 
 import type { CoachProvider, CoachReply } from "./types";
 
 // The Demo provider (AD-9): recorded replies, no key, no network. Each recording in
 // `data/coach-demo/` has keyword rules, a reply and plan changes as intents (AD-10), never slot or
-// exercise ids, so the engine applies them to whatever the demo user's current week is. A message
-// that matches no recording gets the fixed demo reply. More recordings arrive in Story 4.5.
+// exercise ids, so the engine applies them to whatever the demo user's current week is. Story 4.5
+// records every Appendix C scenario that reaches a provider, plus C9. A message that matches no
+// recording gets the fixed demo reply.
 
 export const DEMO_REPLY =
   "I demomodus svarer coachen med innspilte svar, og denne meldingen har ikke noe innspilt svar. Planen din er uendret.";
@@ -25,7 +30,13 @@ const recordingSchema = z.object({
 export type DemoRecording = z.infer<typeof recordingSchema>;
 
 /** The recordings, validated when the module loads, so a broken file fails at once. */
-export const DEMO_RECORDINGS: readonly DemoRecording[] = [c9].map((r) => recordingSchema.parse(r));
+export const DEMO_RECORDINGS: readonly DemoRecording[] = [
+  dAway,
+  dTwoSessions,
+  bGymClosed,
+  dOutOfEnergy,
+  c9,
+].map((r) => recordingSchema.parse(r));
 
 /** Lower case with single spaces, so «Må bli FERDIG på  40 min» matches «40 min». */
 export function normalise(message: string): string {
