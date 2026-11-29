@@ -96,7 +96,10 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
       experience: "beginner",
     });
     expect(request.plan.weekStart).toBe("2026-11-23");
-    expect(request.plan.sessions).toHaveLength(2);
+    // The program starts on Wednesday 25 November, so the first week holds only Thursday.
+    expect(request.plan.sessions).toEqual([
+      expect.objectContaining({ date: "2026-11-26", kind: "strength", distanceKm: null }),
+    ]);
     expect(request.plan.sessions[0].exercises.length).toBeGreaterThan(0);
     // No name, email or ids leave the app.
     const sent = JSON.stringify(request);
