@@ -27,7 +27,8 @@
 - [ ] 2026-11-28 [story-3-8-konfetti](984-2026-11-28-23-59-14-story-3-8-konfetti.md) — Sjekk med skjermbilde at konfettien ligger synlig bak innholdet i pop-upen
 - [x] 2026-11-29 [story-3-7-historikk](985-2026-11-28-23-53-22-story-3-7-historikk.md) — PR #57 (rød E2E på main) må merges (løst 2026-11-29)
 - [ ] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — Kjør migrering 0008_coach_chat mot Supabase før deploy av story 4.1
-- [ ] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — Integrasjonstestene og E2E for story 4.1 må gå grønt i CI før merge
+- [x] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — Integrasjonstestene og E2E for story 4.1 må gå grønt i CI før merge (løst 2026-11-29)
 - [ ] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — Sjekk Coach-skjermen visuelt i lys og mørk
+- [x] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — PR #59 (rød CI på main etter 4.1) må merges (løst 2026-11-29)
 - [ ] 2026-11-29 [story-4-2-coach-forslag](982-2026-11-29-12-30-59-story-4-2-coach-forslag.md) — Kjør migrering 0009_coach_proposals mot Supabase før deploy av story 4.2
 - [ ] 2026-11-29 [story-4-2-coach-forslag](982-2026-11-29-12-30-59-story-4-2-coach-forslag.md) — Integrasjonstestene og E2E for story 4.2 må gå grønt i CI før merge
