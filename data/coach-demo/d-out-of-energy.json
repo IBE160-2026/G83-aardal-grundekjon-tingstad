@@ -1,0 +1,7 @@
+{
+  "scenario": "D-energy",
+  "description": "Profil D er helt tom for energi i dag: dagens økt 25 % kortere (vedlegg C, R8).",
+  "keywords": [["tom for energi"], ["ingen energi"], ["lite energi"]],
+  "reply": "Takk for at du sier fra. Her er et forslag:",
+  "changes": [{ "type": "reduce_session", "reason": "energy" }]
+}

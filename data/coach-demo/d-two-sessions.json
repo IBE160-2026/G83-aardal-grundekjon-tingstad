@@ -1,0 +1,10 @@
+{
+  "scenario": "D-two-sessions",
+  "description": "Profil D har bare tid til to økter denne uka: langturen beholdes som nøkkeløkt (vedlegg C, R10).",
+  "keywords": [["to økter"], ["2 økter"]],
+  "reply": "Greit! Da beholder vi langturen og én økt til. Her er et forslag:",
+  "changes": [
+    { "type": "drop_session", "day": "monday" },
+    { "type": "drop_session", "day": "friday" }
+  ]
+}

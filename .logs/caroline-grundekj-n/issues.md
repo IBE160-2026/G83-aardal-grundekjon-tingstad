@@ -34,4 +34,6 @@
 - [x] 2026-11-29 [story-4-2-coach-forslag](982-2026-11-29-12-30-59-story-4-2-coach-forslag.md) — Integrasjonstestene og E2E for story 4.2 må gå grønt i CI før merge (løst 2026-11-29)
 - [x] 2026-11-29 [story-4-3-godkjenn-avvis](981-2026-11-29-12-43-45-story-4-3-godkjenn-avvis.md) — Integrasjonstestene og E2E for story 4.3 må gå grønt i CI før merge (løst 2026-11-29)
 - [ ] 2026-11-29 [story-4-4-smerte](980-2026-11-29-12-55-58-story-4-4-smerte.md) — Kjør migrering 0010_medical_reply mot Supabase før deploy av story 4.4
-- [ ] 2026-11-29 [story-4-4-smerte](980-2026-11-29-12-55-58-story-4-4-smerte.md) — Integrasjonstestene og E2E for story 4.4 må gå grønt i CI før merge
+- [x] 2026-11-29 [story-4-4-smerte](980-2026-11-29-12-55-58-story-4-4-smerte.md) — Integrasjonstestene og E2E for story 4.4 må gå grønt i CI før merge (løst 2026-11-29)
+- [ ] 2026-11-29 [story-4-5-demo-scenarier](979-2026-11-29-13-02-11-story-4-5-demo-scenarier.md) — Kjør live-scenarioene med en teamnøkkel og commit coach-live-scenarios.md
+- [ ] 2026-11-29 [story-4-5-demo-scenarier](979-2026-11-29-13-02-11-story-4-5-demo-scenarier.md) — Playwright for story 4.5 må gå grønt i CI før merge

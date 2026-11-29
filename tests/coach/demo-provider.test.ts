@@ -59,6 +59,17 @@ describe("the Demo provider", () => {
     expect(matchRecording("Jeg er borte", recordings)).toBeNull();
   });
 
+  it.each([
+    "Jeg er sliten i dag",
+    "Hei",
+    "Hvordan går det?",
+    "Kan ikke onsdag",
+    "Jeg kan ikke onsdag",
+    "Dropp mandag",
+  ])("messages the other tests send get the fixed demo reply: %s", (message) => {
+    expect(matchRecording(message)).toBeNull();
+  });
+
   it("normalises case and spaces", () => {
     expect(normalise("  Må   bli FERDIG ")).toBe("må bli ferdig");
   });
