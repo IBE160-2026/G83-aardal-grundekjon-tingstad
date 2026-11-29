@@ -173,3 +173,20 @@ test("chest pain gets the fixed medical reply and no swap question", async ({ pa
     .analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test("the out-of-energy scenario (Appendix C, profile D) shows a proposal card", async ({
+  page,
+}) => {
+  // Story 4.5: a second recorded scenario end to end. D always has a run today or later.
+  await startDemo(page, "D");
+  await openCoach(page);
+  await page.getByLabel("Melding til coachen").fill("Jeg er helt tom for energi i dag");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(
+    chatLog(page).getByText("Takk for at du sier fra. Her er et forslag:"),
+  ).toBeVisible();
+  const card = page.getByRole("region", { name: "Forslag: endringer" });
+  await expect(card.getByRole("listitem").first()).toContainText(/km → .* km$/);
+  await expect(card.getByRole("button", { name: "Godkjenn" })).toBeVisible();
+});
