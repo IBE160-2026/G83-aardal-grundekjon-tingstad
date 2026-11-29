@@ -21,18 +21,19 @@ Fire uavhengige gjennomganger kjørte parallelt. Hver hadde sin egen kontekst og
 
 Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low` eller `false`. Funn med dommen `false` er avvist med begrunnelse. Det samme gjelder `low`-funn som brukere sjelden vil møte, og som det ville kostet mer kompleksitet å rette.
 
-**Resultat:** 2 til beslutning, 14 å rette, 3 utsatt, 14 avvist.
+**Resultat:** 2 til beslutning, 14 å rette, 3 utsatt, 14 avvist. Begge beslutningene er tatt, og alle 14 er rettet på branchen `chore/code-review-epic-4` (se «Rettet» nederst).
 
 ## Funn
 
 ### Til beslutning
 
-- [ ] [Review][Decision] **`exclude_days` flytter en økt med lavere prioritet når langturen ikke får plass.**
+- [x] [Review][Decision] **`exclude_days` flytter en økt med lavere prioritet når langturen ikke får plass.**
   - Spec 4.2 sier: «den høyest prioriterte økten (langturen, ellers den tidligste) flyttes hvis R2, R3 og ekskluderingene holder. Høyst én flyttes; resten droppes.»
   - Koden (`src/shared/engine/changes.ts`, `ordered.some(moveToFreeDay)`) prøver i stedet hver økt i prioritert rekkefølge til én får plass.
   - Eksempel: profil D borte torsdag–søndag. Den rolige turen flyttes og langturen droppes. Etter spec-teksten skulle ingen vært flyttet.
   - Spørsmålet er om spec skal følges bokstavelig, eller om tolkningen skal godtas og føres i spec-en.
-- [ ] [Review][Decision] **Ordlistene for smerte gir falske treff og bommer på vanlige former.**
+  - **Besluttet:** behold koden. Brukeren beholder én økt i stedet for null. Presisert i Spec Change Log i spec 4.2.
+- [x] [Review][Decision] **Ordlistene for smerte gir falske treff og bommer på vanlige former.**
   - `classifyMedical` i `src/features/coach/medical.ts` matcher delstrenger.
   - **Falske treff:**
     - «Jeg vil gjøre strekkøvelser» og «Jeg har vært skadefri lenge» gir den faste R11-replikken, og coachen svarer aldri.
@@ -42,51 +43,52 @@ Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low`
     - «vondt i knærne» kjenner ikke igjen kneet, fordi «kne» ikke står i «knær».
     - Nakke, albue, håndledd og fot mangler som kroppsdeler.
   - Spørsmålet er hvor mye som skal strammes inn. Spec sier at lista heller skal fange for mye enn for lite (AD-11).
+  - **Besluttet:** den bredere varianten. Treningsord og enkle negasjoner fjernes før smerte matches. Kroppsdeler matches fra starten av et ord, og den nærmeste vinner. Knær, nakke, albue, håndledd og fot er lagt til. Akutte symptomer matches fortsatt før noe fjernes.
 
 ### Å rette
 
-- [ ] [Review][Patch] **high: En melding kan bli stående som `pending` for alltid.** [`src/features/coach/chat.ts`, `sendMessage`]
+- [x] [Review][Patch] **high: En melding kan bli stående som `pending` for alltid.** [`src/features/coach/chat.ts`, `sendMessage`]
   - Et unntak etter `claim()` blir aldri merket `failed`. Det kan komme fra databasefeil i `buildCoachContext`, `previewChanges`, `upcomingExercises` eller `answer`.
   - Hvert «Prøv igjen» gir da `busy`, og klienten viser «Noe gikk galt» igjen og igjen.
   - Etter en ny innlasting finnes ingen «Prøv igjen», fordi `lastFailed` bare ser `failed`.
-- [ ] [Review][Patch] **medium: «Prøv igjen» trekker fra dagsgrensen én gang til.** [`src/features/coach/chat.ts`, `countCoachMessage` etter `claim`]
+- [x] [Review][Patch] **medium: «Prøv igjen» trekker fra dagsgrensen én gang til.** [`src/features/coach/chat.ts`, `countCoachMessage` etter `claim`]
   - Én request-id telles én gang per forsøk, ikke én gang totalt.
   - Et brudd hos leverandøren kan dermed bruke opp de 20 meldingene uten at brukeren får svar.
-- [ ] [Review][Patch] **medium: Full løpedistanse (R8) lagres ikke.** [`src/features/plan/week.ts`, `storeSessions`/`toPlannedSession`; `src/shared/engine/plan.ts:204`]
+- [x] [Review][Patch] **medium: Full løpedistanse (R8) lagres ikke.** [`src/features/plan/week.ts`, `storeSessions`/`toPlannedSession`; `src/shared/engine/plan.ts:204`]
   - `fullDistanceKm` har ingen kolonne i `version_session`.
   - Etter en godkjent «reduser løpeturen» bygger neste uke på den reduserte distansen.
   - En ny reduksjon trekker 25 % fra den allerede reduserte distansen.
   - `fullSets` overlever fordi øvelsene lagres som JSON.
   - Commit-påstanden «neste uke kopierer fulle R8-verdier» stemmer bare for sett.
-- [ ] [Review][Patch] **medium: Godkjenning kan gjøre en annen endring enn kortet viste.** [`src/features/plan/changes.ts`, `applyChanges`; `src/features/coach/proposals.ts`]
+- [x] [Review][Patch] **medium: Godkjenning kan gjøre en annen endring enn kortet viste.** [`src/features/plan/changes.ts`, `applyChanges`; `src/features/coach/proposals.ts`]
   - Ved godkjenning kjøres motoren på nytt med dagens dato. Det eneste som sjekkes, er at uke og versjon er de samme.
   - `reduce_session` velger «dagens eller neste økt». Et forslag fra i går som godkjennes i dag, kan derfor redusere en annen økt enn kortet viste.
   - Rettelse: forslaget blir `stale` når de nye linjene ikke er like de lagrede.
-- [ ] [Review][Patch] **medium: Treningsvekt (`loadKg`) sendes til modellen.** [`src/features/coach/context.ts:30`, `src/shared/coach-provider/types.ts:14`]
+- [x] [Review][Patch] **medium: Treningsvekt (`loadKg`) sendes til modellen.** [`src/features/coach/context.ts:30`, `src/shared/coach-provider/types.ts:14`]
   - Spec 4.1 sier at øvelser sendes med navn, sett og reps, og «ingenting annet» (AD-12).
-- [ ] [Review][Patch] **medium: Coachens regler er ikke testet med en logget økt (AD-8).** [`tests/integration/coach.test.ts`]
+- [x] [Review][Patch] **medium: Coachens regler er ikke testet med en logget økt (AD-8).** [`tests/integration/coach.test.ts`]
   - Ingen integrasjonstest logger en økt i dag eller senere.
   - Følgende er derfor aldri prøvd mot databasen:
     - at et forslag mot en logget dag forkastes
     - at en godkjenning etter logging blir `stale`
     - at bytteforslaget hopper over den loggede økta
-- [ ] [Review][Patch] **medium: Bytteforslaget etter smerte er ikke testet i grensesnittet.** [`tests/e2e/coach.spec.ts`]
+- [x] [Review][Patch] **medium: Bytteforslaget etter smerte er ikke testet i grensesnittet.** [`tests/e2e/coach.spec.ts`]
   - Bare tilfellet uten forslag (brystsmerter) er testet.
   - Ingen test viser «Vil du bytte øvelse?», trykker «Ja, bytt» og ser forslagskortet komme.
-- [ ] [Review][Patch] **low: `swap_exercise` bruker reservemønsteret.** [`src/shared/engine/changes.ts`, `alternative`]
+- [x] [Review][Patch] **low: `swap_exercise` bruker reservemønsteret.** [`src/shared/engine/changes.ts`, `alternative`]
   - Spec 4.2 sier «samme mønster». Reservemønsteret gjelder bare `swap_to_bodyweight`.
-- [ ] [Review][Patch] **low: `exclude_days` med bare tidligere dager gir feil forklaring.** [`src/shared/engine/changes.ts:202`]
+- [x] [Review][Patch] **low: `exclude_days` med bare tidligere dager gir feil forklaring.** [`src/shared/engine/changes.ts:202`]
   - Brukeren får «ville ikke gjort noen forskjell» i stedet for forklaringen om at dagen er passert (`CHANGE_REASONS.past`, AD-8).
-- [ ] [Review][Patch] **low: `move_session` til samme dag gir en misvisende forklaring.** [`src/shared/engine/changes.ts`]
+- [x] [Review][Patch] **low: `move_session` til samme dag gir en misvisende forklaring.** [`src/shared/engine/changes.ts`]
   - Brukeren får «Du har allerede en økt på …» i stedet for `CHANGE_REASONS.nothing`.
-- [ ] [Review][Patch] **low: `key={line}` på forslagskortet.** [`src/features/coach/components/proposal-card.tsx:77`]
+- [x] [Review][Patch] **low: `key={line}` på forslagskortet.** [`src/features/coach/components/proposal-card.tsx:77`]
   - To like linjer gir dupliserte React-nøkler. Indeksen er stabil, fordi lista aldri endres.
-- [ ] [Review][Patch] **low: «Se dagens økt» er ikke testet mot riktig økt.** [`tests/integration/coach.test.ts`, `tests/e2e/coach.spec.ts`]
+- [x] [Review][Patch] **low: «Se dagens økt» er ikke testet mot riktig økt.** [`tests/integration/coach.test.ts`, `tests/e2e/coach.spec.ts`]
   - Ingen test sjekker `todaySlotId` når en økt havner i dag, eller lenkens `href`.
-- [ ] [Review][Patch] **low: `coachDailyLimit()` er ikke testet.** [`src/features/account/usage.ts`]
+- [x] [Review][Patch] **low: `coachDailyLimit()` er ikke testet.** [`src/features/account/usage.ts`]
   - Alle tester sender `limit` selv.
   - Om `COACH_DAILY_LIMIT` leses, og om ugyldige verdier faller tilbake til 20, er aldri prøvd.
-- [ ] [Review][Patch] **low: Tekst og grenser er duplisert mellom klient og server.** [`coach-chat.tsx`, `proposal-card.tsx`, `swap-offer.tsx`]
+- [x] [Review][Patch] **low: Tekst og grenser er duplisert mellom klient og server.** [`coach-chat.tsx`, `proposal-card.tsx`, `swap-offer.tsx`]
   - Disse finnes som kopier:
     - `maxLength={1000}`
     - «Skriv en melding til coachen.»
@@ -122,3 +124,18 @@ Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low`
 - `low` **C9-testen i Playwright sjekker km, ikke sett.** Spec 4.5 dokumenterer byttet til profil D. Sett er dekket i integrasjonstesten.
 - `low` **Tenkeindikatoren og den deaktiverte send-knappen er ikke testet.** Koden er enkel, og indikatoren er en ren visning.
 - `low` **`swap_to_bodyweight` bytter øvelser med `location` ulik `both`.** Biblioteket i `data/exercises` har bare `gym` (24) og `both` (26), så ingen hjemmeøvelse byttes ut.
+
+## Rettet
+
+Rettelsene ligger på branchen `chore/code-review-epic-4`, i fire commits:
+
+| Commit | Hva |
+| --- | --- |
+| Story 4.1 | En melding som feiler etter at den er lagret, merkes `failed`. «Prøv igjen» teller ikke mot dagsgrensen. `loadKg` er fjernet fra det som sendes til modellen. Tekster og grenser er samlet i `src/features/coach/text.ts`. Forslagskortet bruker indeks som nøkkel. Enhetstest for `coachDailyLimit()`. |
+| Story 4.2/4.3 | Godkjenning blir `stale` når linjene er endret. Full løpedistanse lagres (migrering `0011_reduced_run_full_distance`). `swap_exercise` bruker samme mønster. Passerte dager og flytting til samme dag gir riktig forklaring. |
+| Story 4.4 | De bredere ordlistene, med ti nye tester for falske treff, negasjon og kroppsdeler. |
+| Tester | Integrasjonstester for AD-8 med logget økt, «Prøv igjen» etter unntak, telling ved nytt forsøk, endrede linjer og `todaySlotId`. E2E for kne-smerte, «Ja, bytt» og forslagskortet. |
+
+Migrering 0011 må kjøres mot Supabase før deploy.
+
+Den eneste testen som endret forventning, er «only past days»: den forventet tidligere `CHANGE_REASONS.nothing` og forventer nå `CHANGE_REASONS.past`.
