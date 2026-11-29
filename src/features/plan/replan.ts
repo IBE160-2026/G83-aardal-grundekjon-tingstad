@@ -45,7 +45,7 @@ export function startsNewProgram(before: ProfileInput, after: ProfileInput): boo
   return before.focus === "running" && after.focus === "running" && before.goal !== after.goal;
 }
 
-type CurrentPlan = {
+export type CurrentPlan = {
   programId: string;
   programStart: CalendarDate;
   fastShortRunKm: number | null;
@@ -56,7 +56,7 @@ type CurrentPlan = {
 };
 
 /** The current program's week that contains today, at its current version. */
-async function readCurrent(
+export async function readCurrent(
   db: Tx | ReturnType<typeof getDb>,
   userId: string,
   today: CalendarDate,

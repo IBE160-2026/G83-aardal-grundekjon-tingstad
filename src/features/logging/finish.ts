@@ -194,3 +194,19 @@ export async function getFinishedSlotIds(
     )
     .map((row) => row.slotId);
 }
+
+/**
+ * The slots that have a log at all, in progress or finished (Story 4.2): a coach change never
+ * touches them (AD-8).
+ */
+export async function getLoggedSlotIds(
+  userId: string,
+  slotIds: readonly string[],
+): Promise<string[]> {
+  if (slotIds.length === 0) return [];
+  const rows = await getDb()
+    .select({ slotId: sessionLog.sessionSlotId })
+    .from(sessionLog)
+    .where(and(eq(sessionLog.userId, userId), inArray(sessionLog.sessionSlotId, [...slotIds])));
+  return rows.map((row) => row.slotId);
+}

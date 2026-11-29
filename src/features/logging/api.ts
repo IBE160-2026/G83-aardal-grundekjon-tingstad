@@ -10,7 +10,7 @@ export { FinishedPopup } from "./components/finished-popup";
 export { HistoryDetailView, HistoryList } from "./components/history-view";
 export { RunLogger } from "./components/run-logger";
 export { SessionOverview } from "./components/session-overview";
-export { finishSession, getFinishContext, getFinishedSlotIds } from "./finish";
+export { finishSession, getFinishContext, getFinishedSlotIds, getLoggedSlotIds } from "./finish";
 export { getFinishedLogs } from "./history";
 export { getHistory, getHistoryDetail } from "./journal";
 export type { HistoryDetail, HistoryEntry } from "./journal";
