@@ -136,3 +136,17 @@ export const userHint = pgTable(
   },
   (table) => [primaryKey({ columns: [table.userId, table.hintKey] })],
 );
+
+/**
+ * A day the user has told the coach they cannot train (Story 4.2, R9), owned by `plan` (AD-3).
+ * Written when an exclude-days proposal is approved (Story 4.3); a move never lands on one.
+ */
+export const planDayExclusion = pgTable(
+  "plan_day_exclusion",
+  {
+    userId: userId(),
+    date: date("date", { mode: "string" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.date] })],
+);

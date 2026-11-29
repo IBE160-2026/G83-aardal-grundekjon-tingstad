@@ -7,10 +7,10 @@ import { expect, type Page, test } from "@playwright/test";
 const DEMO_REPLY =
   "I demomodus svarer coachen med innspilte svar, og denne meldingen har ikke noe innspilt svar. Planen din er uendret.";
 
-async function startDemo(page: Page) {
+async function startDemo(page: Page, key: "B" | "D" = "B") {
   await page.goto("/logg-inn");
   await page.getByRole("link", { name: "Prøv demo" }).click();
-  await page.getByRole("button", { name: /^Profil B\b/ }).click();
+  await page.getByRole("button", { name: new RegExp(`^Profil ${key}\\b`) }).click();
   await expect(page).toHaveURL(/\/uke$/);
 }
 
@@ -90,3 +90,29 @@ for (const theme of ["light", "dark"] as const) {
     expect(scan.violations, theme).toEqual([]);
   });
 }
+
+test("the time-limited session scenario shows a proposal card with only the changes", async ({
+  page,
+}) => {
+  // Profile D runs Mon, Wed, Fri and Sun, so there is always a run today or later this week to
+  // reduce (R8); the seeded runs before today are logged and stay as they are.
+  await startDemo(page, "D");
+  await openCoach(page);
+  await page.getByLabel("Melding til coachen").fill("Må bli ferdig på 40 min i dag");
+  await page.getByRole("button", { name: "Send" }).click();
+
+  await expect(chatLog(page).getByText("Greit! Her er et forslag:")).toBeVisible();
+  const card = page.getByRole("region", { name: "Forslag: endringer" });
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("listitem")).toHaveCount(1);
+  await expect(card.getByRole("listitem").first()).toContainText(/km → .* km$/);
+
+  const scan = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+
+  // The card is stored with the chat.
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Forslag: endringer" })).toBeVisible();
+});

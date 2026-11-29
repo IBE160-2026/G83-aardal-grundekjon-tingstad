@@ -5,9 +5,11 @@ import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import { coachDailyLimit, countCoachMessage } from "@/features/account/api";
+import { previewChanges } from "@/features/plan/api";
 import type { CoachProvider } from "@/shared/coach-provider";
 import { getDb } from "@/shared/db/client";
-import { coachMessage } from "@/shared/db/schema";
+import { changeProposal, coachMessage } from "@/shared/db/schema";
+import type { PlanChange } from "@/shared/engine/changes";
 import { toOsloDate } from "@/shared/lib/dates";
 import { type ActionResult, fail, ok } from "@/shared/lib/result";
 
@@ -15,7 +17,9 @@ import { buildCoachContext } from "./context";
 
 // Sending one chat message (Story 4.1, FR9). The user message is stored first and claimed by
 // exactly one request: a repeat of an answered request returns the stored reply, and only a
-// failed message may be sent again («Prøv igjen», NFR9). The plan is never changed here.
+// failed message may be sent again («Prøv igjen», NFR9). A reply with plan changes becomes a
+// proposal (Story 4.2): `pending` with a card when the engine accepts it, `discarded` with the
+// explanation from code when it breaks a rule. The plan is never changed here (Story 4.3 approves).
 
 export const MAX_MESSAGE_LENGTH = 1000;
 
@@ -25,6 +29,11 @@ export const CHAT_MESSAGES = {
   failed: "Noe gikk galt. Planen er uendret.",
   busy: "Coachen svarer allerede på denne meldingen.",
 } as const;
+
+/** The coach bubble for a proposal that breaks a rule (FR12, UX-DR24), with the reason from code. */
+export function ruleBreakReply(reason: string): string {
+  return `Det får jeg dessverre ikke til å passe. ${reason}. Vil du prøve noe annet? Planen din er som den var.`;
+}
 
 /** The fixed reply over the daily limit (AD-9): no provider is called. */
 export function limitReply(limit: number): string {
@@ -40,7 +49,28 @@ export const sendSchema = z.object({
     .max(MAX_MESSAGE_LENGTH, CHAT_MESSAGES.tooLong),
 });
 
-export type ChatReply = { id: string; content: string; createdAt: string };
+/** A proposal as the chat shows it; a discarded one has no card. */
+export type ChatProposal = {
+  id: string;
+  status: "pending" | "approved" | "rejected" | "stale";
+  lines: string[];
+};
+
+export type ChatReply = {
+  id: string;
+  content: string;
+  createdAt: string;
+  proposal: ChatProposal | null;
+};
+
+type NewProposal =
+  | {
+      status: "pending";
+      changes: PlanChange[];
+      lines: string[];
+      base: { weekId: string; version: number };
+    }
+  | { status: "discarded"; changes: PlanChange[]; reason: string };
 
 export type SendDeps = { provider: CoachProvider; isDemo: boolean; now: Date; limit?: number };
 
@@ -77,13 +107,36 @@ export async function sendMessage(
     ? await provider.reply({ message: text, ...context })
     : ({ ok: false, reason: "invalid" } as const);
   if (!result.ok) {
-    await getDb()
-      .update(coachMessage)
-      .set({ status: "failed" })
-      .where(and(eq(coachMessage.id, messageId), eq(coachMessage.userId, userId)));
+    await markFailed(userId, messageId);
     return fail("coach_failed", CHAT_MESSAGES.failed);
   }
-  return answer(userId, messageId, result.reply);
+  if (result.changes.length === 0) return answer(userId, messageId, result.reply);
+
+  // The engine checks the proposal against the rules on the current version (AD-10).
+  const preview = await previewChanges(userId, result.changes, now);
+  if (!preview) {
+    await markFailed(userId, messageId);
+    return fail("coach_failed", CHAT_MESSAGES.failed);
+  }
+  return preview.ok
+    ? answer(userId, messageId, result.reply, {
+        status: "pending",
+        changes: result.changes,
+        lines: preview.lines,
+        base: preview.base,
+      })
+    : answer(userId, messageId, ruleBreakReply(preview.reason), {
+        status: "discarded",
+        changes: result.changes,
+        reason: preview.reason,
+      });
+}
+
+async function markFailed(userId: string, messageId: string) {
+  await getDb()
+    .update(coachMessage)
+    .set({ status: "failed" })
+    .where(and(eq(coachMessage.id, messageId), eq(coachMessage.userId, userId)));
 }
 
 type Claim =
@@ -121,29 +174,82 @@ async function claim(userId: string, requestId: string, text: string): Promise<C
     .innerJoin(reply, eq(reply.replyToId, coachMessage.id))
     .where(and(eq(coachMessage.userId, userId), eq(coachMessage.requestId, requestId)))
     .limit(1);
-  return stored ? { kind: "answered", reply: toReply(stored) } : { kind: "busy" };
+  if (!stored) return { kind: "busy" };
+  return { kind: "answered", reply: toReply(stored, await proposalOf(userId, stored.id)) };
 }
 
-function toReply(row: { id: string; content: string; createdAt: Date }): ChatReply {
-  return { id: row.id, content: row.content, createdAt: row.createdAt.toISOString() };
+function toReply(
+  row: { id: string; content: string; createdAt: Date },
+  proposal: ChatProposal | null,
+): ChatReply {
+  return { id: row.id, content: row.content, createdAt: row.createdAt.toISOString(), proposal };
 }
 
-/** Stores the coach's reply and marks the user message answered, in one transaction. */
+/** The card for a coach message's proposal, or null (no proposal, or a discarded one). */
+async function proposalOf(userId: string, messageId: string): Promise<ChatProposal | null> {
+  const [row] = await getDb()
+    .select()
+    .from(changeProposal)
+    .where(and(eq(changeProposal.userId, userId), eq(changeProposal.messageId, messageId)))
+    .limit(1);
+  return toProposal(row ?? null);
+}
+
+/** A stored proposal as a card; a discarded one, or none, shows no card. */
+export function toProposal(
+  row: { id: string; status: string; lines: string[] } | null,
+): ChatProposal | null {
+  if (!row || row.status === "discarded") return null;
+  return { id: row.id, status: row.status as ChatProposal["status"], lines: row.lines };
+}
+
+/**
+ * Stores the coach's reply, with its proposal if any, and marks the user message answered, in one
+ * transaction.
+ */
 async function answer(
   userId: string,
   messageId: string,
   content: string,
+  proposal?: NewProposal,
 ): Promise<ActionResult<ChatReply>> {
-  const row = await getDb().transaction(async (tx) => {
+  const { row, card } = await getDb().transaction(async (tx) => {
     const [created] = await tx
       .insert(coachMessage)
       .values({ userId, role: "coach", content, replyToId: messageId })
       .returning();
+    let stored: ChatProposal | null = null;
+    if (proposal) {
+      const [saved] = await tx
+        .insert(changeProposal)
+        .values(
+          proposal.status === "pending"
+            ? {
+                userId,
+                messageId: created.id,
+                status: "pending",
+                changes: proposal.changes,
+                lines: proposal.lines,
+                baseWeekId: proposal.base.weekId,
+                baseVersion: proposal.base.version,
+              }
+            : {
+                userId,
+                messageId: created.id,
+                status: "discarded",
+                changes: proposal.changes,
+                lines: [],
+                reason: proposal.reason,
+              },
+        )
+        .returning();
+      stored = toProposal(saved);
+    }
     await tx
       .update(coachMessage)
       .set({ status: "answered" })
       .where(and(eq(coachMessage.id, messageId), eq(coachMessage.userId, userId)));
-    return created;
+    return { row: created, card: stored };
   });
-  return ok(toReply(row));
+  return ok(toReply(row, card));
 }

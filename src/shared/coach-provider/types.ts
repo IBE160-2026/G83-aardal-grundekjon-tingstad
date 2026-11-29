@@ -1,3 +1,5 @@
+import type { PlanChange } from "../engine/changes";
+
 // The one coach interface (AD-9). `coach` builds a request and asks a provider; only the Live
 // provider talks to the language model. A request holds only what AD-12 allows to leave the app:
 // the current message, the current plan week and the training profile fields.
@@ -32,7 +34,9 @@ export type CoachRequest = {
 /** Why a reply could not be used. The plan is unchanged in every case (NFR7). */
 export type CoachFailure = "refusal" | "timeout" | "invalid" | "api_error";
 
-export type CoachReply = { ok: true; reply: string } | { ok: false; reason: CoachFailure };
+/** A reply, and the plan changes it proposes as words (AD-10); an empty list proposes nothing. */
+export type CoachReply =
+  { ok: true; reply: string; changes: PlanChange[] } | { ok: false; reason: CoachFailure };
 
 export interface CoachProvider {
   readonly kind: "live" | "demo";

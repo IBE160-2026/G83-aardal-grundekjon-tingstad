@@ -13,8 +13,10 @@ import * as dbClient from "@/shared/db/client";
 import { getDb } from "@/shared/db/client";
 import {
   account,
+  changeProposal,
   coachMessage,
   coachUsage,
+  planDayExclusion,
   planVersion,
   planWeek,
   profile,
@@ -106,6 +108,8 @@ const USER_OWNED_TABLES = {
   run_log: runLog.userId,
   coach_message: coachMessage.userId,
   coach_usage: coachUsage.userId,
+  change_proposal: changeProposal.userId,
+  plan_day_exclusion: planDayExclusion.userId,
 } as const;
 
 // A user with a profile and a plan for Monday 2026-11-23: profile A has two sessions (Tue, Thu).
@@ -126,6 +130,8 @@ const WITH_PLAN = {
   run_log: 1,
   coach_message: 2,
   coach_usage: 1,
+  change_proposal: 1,
+  plan_day_exclusion: 1,
 };
 // A demo user for profile C started on Wednesday 25 November 2026 (Story 3.5 del 2): the program
 // starts on Monday 16 November, last week's three runs and this Monday's run are logged and
@@ -144,6 +150,8 @@ const DEMO_SEEDED = {
   run_log: 4,
   coach_message: 0,
   coach_usage: 0,
+  change_proposal: 0,
+  plan_day_exclusion: 0,
 };
 const NOTHING = Object.fromEntries(Object.keys(WITH_PLAN).map((name) => [name, 0]));
 
@@ -221,10 +229,16 @@ describe.skipIf(!DATABASE_URL)("deleting the account (Story 1.5)", () => {
         status: "answered",
       })
       .returning({ id: coachMessage.id });
-    await getDb()
+    const [reply] = await getDb()
       .insert(coachMessage)
-      .values({ userId: id, role: "coach", content: "Hei!", replyToId: question.id });
+      .values({ userId: id, role: "coach", content: "Hei!", replyToId: question.id })
+      .returning({ id: coachMessage.id });
     await getDb().insert(coachUsage).values({ userId: id, day: "2026-11-23", count: 1 });
+    // A change proposal on the reply and an excluded day (Story 4.2).
+    await getDb()
+      .insert(changeProposal)
+      .values({ userId: id, messageId: reply.id, status: "pending", changes: [], lines: [] });
+    await getDb().insert(planDayExclusion).values({ userId: id, date: "2026-11-26" });
     return { id, email };
   }
 

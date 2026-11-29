@@ -4,13 +4,20 @@ import { and, eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { countCoachMessage } from "@/features/account/api";
-import { CHAT_MESSAGES, limitReply, listMessages, sendMessage } from "@/features/coach/api";
+import {
+  CHAT_MESSAGES,
+  limitReply,
+  listMessages,
+  ruleBreakReply,
+  sendMessage,
+} from "@/features/coach/api";
 import { getCurrentWeek } from "@/features/plan/api";
 import { saveProfile } from "@/features/profile/api";
 import type { CoachProvider, CoachReply, CoachRequest } from "@/shared/coach-provider";
 import { DEMO_REPLY, demoProvider } from "@/shared/coach-provider/demo";
 import { getDb } from "@/shared/db/client";
-import { coachMessage, coachUsage, user } from "@/shared/db/schema";
+import { changeProposal, coachMessage, coachUsage, planWeek, user } from "@/shared/db/schema";
+import { CHANGE_REASONS } from "@/shared/engine/changes";
 
 // Story 4.1: the coach chat (FR9, AD-9, AD-12, NFR7, NFR9). Runs against the compose Postgres;
 // skipped without DATABASE_URL, but never skipped in CI.
@@ -49,7 +56,7 @@ function fakeProvider(...replies: CoachReply[]) {
     kind: "live",
     reply: vi.fn(async (request: CoachRequest): Promise<CoachReply> => {
       requests.push(request);
-      return replies.shift() ?? { ok: true, reply: "Greit!" };
+      return replies.shift() ?? { ok: true, reply: "Greit!", changes: [] };
     }),
   };
   return { provider, requests };
@@ -67,7 +74,7 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
 
   it("stores the user's message and the coach's reply, and lists them oldest first", async () => {
     const id = await newUser();
-    const { provider } = fakeProvider({ ok: true, reply: "Ta det rolig i dag." });
+    const { provider } = fakeProvider({ ok: true, reply: "Ta det rolig i dag.", changes: [] });
 
     const result = await send(id, "  Jeg er sliten i dag  ", provider);
 
@@ -110,7 +117,7 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
 
   it("the same request twice stores one pair and calls the provider once (NFR9)", async () => {
     const id = await newUser();
-    const { provider } = fakeProvider({ ok: true, reply: "Første svar" });
+    const { provider } = fakeProvider({ ok: true, reply: "Første svar", changes: [] });
     const requestId = randomUUID();
 
     const first = await send(id, "Hei", provider, requestId);
@@ -125,7 +132,7 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
     const id = await newUser();
     const { provider } = fakeProvider(
       { ok: false, reason: "timeout" },
-      { ok: true, reply: "Nå gikk det." },
+      { ok: true, reply: "Nå gikk det.", changes: [] },
     );
     const requestId = randomUUID();
 
@@ -227,5 +234,101 @@ describe.skipIf(!DATABASE_URL)("the coach chat (Story 4.1)", () => {
       .from(coachMessage)
       .where(and(eq(coachMessage.userId, other), eq(coachMessage.role, "user")));
     expect(otherRows.map((m) => m.content)).toEqual(["Mitt"]);
+  });
+
+  /** The current version of the user's plan weeks, to show a proposal changes nothing. */
+  const versions = async (userId: string) =>
+    (await getDb().select().from(planWeek).where(eq(planWeek.userId, userId))).map(
+      (week) => week.currentVersion,
+    );
+
+  it("a valid proposal is stored as pending with its lines and base, and the plan is unchanged", async () => {
+    const id = await newUser();
+    const before = await versions(id);
+    const { provider } = fakeProvider({
+      ok: true,
+      reply: "Greit! Her er et forslag:",
+      changes: [{ type: "reduce_session", reason: "time" }],
+    });
+
+    const result = await send(id, "Må bli ferdig på 40 min i dag", provider);
+
+    // The program starts on Wednesday, so Thursday's full-body session is the next one (R8).
+    expect(result.ok && result.data.content).toBe("Greit! Her er et forslag:");
+    const proposal = result.ok ? result.data.proposal : null;
+    expect(proposal?.status).toBe("pending");
+    expect(proposal?.lines.length).toBeGreaterThan(0);
+    expect(proposal?.lines.every((line) => line.startsWith("Torsdag") && line.includes("→"))).toBe(
+      true,
+    );
+
+    const [row] = await getDb().select().from(changeProposal).where(eq(changeProposal.userId, id));
+    expect(row).toMatchObject({
+      status: "pending",
+      changes: [{ type: "reduce_session", reason: "time" }],
+      lines: proposal?.lines,
+      baseVersion: 1,
+      reason: null,
+    });
+    expect(row.baseWeekId).toBeTruthy();
+    expect(await versions(id)).toEqual(before);
+
+    // The stored chat shows the card again.
+    const messages = await listMessages(id);
+    expect(messages.at(-1)?.proposal).toEqual(proposal);
+  });
+
+  it("a rule break is stored as discarded, shows the explanation and no card", async () => {
+    const id = await newUser();
+    const before = await versions(id);
+    const { provider } = fakeProvider({
+      ok: true,
+      reply: "Greit!",
+      changes: [{ type: "drop_session", day: "monday" }],
+    });
+
+    const result = await send(id, "Dropp mandag", provider);
+
+    const reason = CHANGE_REASONS.noSession("monday");
+    expect(result).toMatchObject({
+      ok: true,
+      data: { content: ruleBreakReply(reason), proposal: null },
+    });
+    const [row] = await getDb().select().from(changeProposal).where(eq(changeProposal.userId, id));
+    expect(row).toMatchObject({ status: "discarded", reason, lines: [] });
+    expect(await versions(id)).toEqual(before);
+    expect((await listMessages(id)).at(-1)?.proposal).toBeNull();
+  });
+
+  it("a repeated request returns the same proposal and stores one (NFR9)", async () => {
+    const id = await newUser();
+    const { provider } = fakeProvider({
+      ok: true,
+      reply: "Greit!",
+      changes: [{ type: "reduce_session", reason: "energy" }],
+    });
+    const requestId = randomUUID();
+
+    const first = await send(id, "Sliten", provider, requestId);
+    const second = await send(id, "Sliten", provider, requestId);
+
+    expect(second).toEqual(first);
+    expect(
+      await getDb().select().from(changeProposal).where(eq(changeProposal.userId, id)),
+    ).toHaveLength(1);
+  });
+
+  it("the demo C9 recording proposes fewer sets for the demo user's week", async () => {
+    const id = await newUser();
+    const result = await sendMessage(
+      id,
+      { requestId: randomUUID(), text: "Må bli ferdig på 40 min i dag" },
+      { provider: demoProvider, isDemo: true, now: NOW },
+    );
+    expect(result).toMatchObject({ ok: true, data: { content: "Greit! Her er et forslag:" } });
+    const lines = result.ok ? (result.data.proposal?.lines ?? []) : [];
+    // Profile A: 3 sets × 10 reps become 2 sets.
+    expect(lines.length).toBeGreaterThan(0);
+    expect(lines.every((line) => / 3 × 10 → .* 2 × 10$/.test(line))).toBe(true);
   });
 });

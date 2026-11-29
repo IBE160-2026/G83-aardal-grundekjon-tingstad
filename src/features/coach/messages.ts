@@ -1,12 +1,15 @@
 import "server-only";
 
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 
 import { getDb } from "@/shared/db/client";
-import { coachMessage } from "@/shared/db/schema";
+import { changeProposal, coachMessage } from "@/shared/db/schema";
 
-// The user's own chat (Story 4.1): the last 50 stored messages, oldest first. Shown on the Coach
-// tab only; the history is never sent to the model (AD-12).
+import { type ChatProposal, toProposal } from "./chat";
+
+// The user's own chat (Story 4.1): the last 50 stored messages, oldest first, each coach reply
+// with its proposal card when it has one (Story 4.2). Shown on the Coach tab only; the history is
+// never sent to the model (AD-12).
 
 export const CHAT_HISTORY_SIZE = 50;
 
@@ -18,21 +21,28 @@ export type ChatMessage = {
   requestId: string | null;
   /** For a user message: `pending`, `answered` or `failed`. */
   status: "pending" | "answered" | "failed" | null;
+  /** For a coach reply: its proposal card, or null. */
+  proposal: ChatProposal | null;
 };
 
 export async function listMessages(userId: string): Promise<ChatMessage[]> {
   const rows = await getDb()
-    .select()
+    .select({ message: coachMessage, proposal: changeProposal })
     .from(coachMessage)
+    .leftJoin(
+      changeProposal,
+      and(eq(changeProposal.messageId, coachMessage.id), eq(changeProposal.userId, userId)),
+    )
     .where(eq(coachMessage.userId, userId))
     // Newest first for the limit; on a tie the coach reply ("coach" < "user") counts as newer.
     .orderBy(desc(coachMessage.createdAt), asc(coachMessage.role))
     .limit(CHAT_HISTORY_SIZE);
-  return rows.reverse().map((row) => ({
-    id: row.id,
-    role: row.role as ChatMessage["role"],
-    content: row.content,
-    requestId: row.requestId,
-    status: row.status as ChatMessage["status"],
+  return rows.reverse().map(({ message, proposal }) => ({
+    id: message.id,
+    role: message.role as ChatMessage["role"],
+    content: message.content,
+    requestId: message.requestId,
+    status: message.status as ChatMessage["status"],
+    proposal: toProposal(proposal),
   }));
 }
