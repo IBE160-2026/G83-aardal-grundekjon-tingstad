@@ -50,7 +50,14 @@ function writeDraft(text: string) {
   }
 }
 
-export function CoachChat({ initialMessages }: { initialMessages: ChatMessage[] }) {
+export function CoachChat({
+  initialMessages,
+  todaySlotId,
+}: {
+  initialMessages: ChatMessage[];
+  /** Today's session slot, for «Se dagens økt» on an approved card (Story 4.3). */
+  todaySlotId: string | null;
+}) {
   const [bubbles, setBubbles] = useState<Bubble[]>(() =>
     initialMessages.map(({ id, role, content, proposal }) => ({ id, role, content, proposal })),
   );
@@ -148,7 +155,9 @@ export function CoachChat({ initialMessages }: { initialMessages: ChatMessage[] 
                 <span className="sr-only">Coachen: </span>
                 {bubble.content}
               </p>
-              {bubble.proposal ? <ProposalCard proposal={bubble.proposal} /> : null}
+              {bubble.proposal ? (
+                <ProposalCard proposal={bubble.proposal} todaySlotId={todaySlotId} />
+              ) : null}
             </Fragment>
           ),
         )}
