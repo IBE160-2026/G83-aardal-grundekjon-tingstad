@@ -27,7 +27,7 @@ const REQUEST: CoachRequest = {
         kind: "strength",
         name: "Helkropp A",
         distanceKm: null,
-        exercises: [{ name: "Knebøy", sets: 3, reps: 10, loadKg: 40 }],
+        exercises: [{ name: "Knebøy", sets: 3, reps: 10 }],
       },
     ],
   },

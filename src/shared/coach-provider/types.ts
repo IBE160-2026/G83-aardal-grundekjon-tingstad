@@ -11,7 +11,7 @@ export type CoachPlanSession = {
   name: string;
   /** Run distance in km; null for strength. */
   distanceKm: number | null;
-  exercises: { name: string; sets: number; reps: number; loadKg: number | null }[];
+  exercises: { name: string; sets: number; reps: number }[];
 };
 
 /** The training profile fields (AD-12): never name, email or notes. */

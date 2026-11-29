@@ -27,7 +27,6 @@ export async function buildCoachContext(
         name: exercise.name,
         sets: exercise.sets,
         reps: exercise.reps,
-        loadKg: exercise.load,
       })),
     });
   }

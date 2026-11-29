@@ -7,13 +7,14 @@ import { ErrorIcon } from "@/shared/ui/input-field";
 
 import { answerSwapOfferAction } from "../actions";
 import type { ChatReply } from "../chat";
+import { SWAP_QUESTION } from "../medical";
+import { CHAT_MESSAGES } from "../text";
 
 // The swap offer after the fixed medical reply (Story 4.4, AD-11, UX-DR24): «Vil du bytte øvelse?»
 // in the same muted style, with «Nei» and «Ja, bytt» as secondary buttons. «Ja, bytt» adds the
 // coach's reply with an ordinary swap proposal card. Both buttons are disabled at once (NFR9).
 
-const QUESTION = "Vil du bytte øvelse?";
-const FAILED = "Noe gikk galt. Planen er uendret.";
+const FAILED = CHAT_MESSAGES.failed;
 
 type Props = {
   messageId: string;
@@ -52,7 +53,7 @@ export function SwapOffer({ messageId, answer: initial, onReply }: Props) {
 
   return (
     <div className="flex max-w-[85%] flex-col gap-2 self-start rounded-lg border border-text-muted bg-background px-4 py-3 text-text">
-      <p className="text-body">{QUESTION}</p>
+      <p className="text-body">{SWAP_QUESTION}</p>
       {answer === null ? (
         <>
           {error ? (

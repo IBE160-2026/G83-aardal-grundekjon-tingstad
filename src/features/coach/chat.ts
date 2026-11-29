@@ -15,6 +15,7 @@ import { type ActionResult, fail, ok } from "@/shared/lib/result";
 
 import { buildCoachContext } from "./context";
 import { classifyMedical, offeredExercise, R11_REPLY } from "./medical";
+import { CHAT_MESSAGES, MAX_MESSAGE_LENGTH } from "./text";
 
 // Sending one chat message (Story 4.1, FR9). The user message is stored first and claimed by
 // exactly one request: a repeat of an answered request returns the stored reply, and only a
@@ -22,14 +23,7 @@ import { classifyMedical, offeredExercise, R11_REPLY } from "./medical";
 // proposal (Story 4.2): `pending` with a card when the engine accepts it, `discarded` with the
 // explanation from code when it breaks a rule. The plan is never changed here (Story 4.3 approves).
 
-export const MAX_MESSAGE_LENGTH = 1000;
-
-export const CHAT_MESSAGES = {
-  empty: "Skriv en melding til coachen.",
-  tooLong: `Meldingen kan ha maks ${MAX_MESSAGE_LENGTH} tegn.`,
-  failed: "Noe gikk galt. Planen er uendret.",
-  busy: "Coachen svarer allerede på denne meldingen.",
-} as const;
+export { CHAT_MESSAGES, MAX_MESSAGE_LENGTH };
 
 /** The coach bubble for a proposal that breaks a rule (FR12, UX-DR24), with the reason from code. */
 export function ruleBreakReply(reason: string): string {
@@ -109,6 +103,22 @@ export async function sendMessage(
   const claimed = await claim(userId, requestId, text);
   if (claimed.kind === "answered") return ok(claimed.reply);
   if (claimed.kind === "busy") return fail("busy", CHAT_MESSAGES.busy);
+  try {
+    return await respond(userId, claimed, text, { provider, isDemo, now, limit });
+  } catch (error) {
+    // Any error after the claim leaves the message failed, so «Prøv igjen» can send it again.
+    await markFailed(userId, claimed.id).catch(() => undefined);
+    throw error;
+  }
+}
+
+/** Answers a claimed message: the medical check, the limit, the provider and the engine. */
+async function respond(
+  userId: string,
+  claimed: { id: string; retry: boolean },
+  text: string,
+  { provider, isDemo, now, limit }: Required<SendDeps>,
+): Promise<ActionResult<ChatReply>> {
   const messageId = claimed.id;
 
   // Medical statements are caught in code before the limit and any provider (AD-11, R11): the
@@ -119,8 +129,9 @@ export async function sendMessage(
     return answer(userId, messageId, R11_REPLY, undefined, swap);
   }
 
-  // Demo users are never counted: they always get the Demo provider (AD-9).
-  if (!isDemo && !(await countCoachMessage(userId, toOsloDate(now), limit))) {
+  // Demo users are never counted: they always get the Demo provider (AD-9). A request id is
+  // counted once: «Prøv igjen» on a failed message does not use another place.
+  if (!isDemo && !claimed.retry && !(await countCoachMessage(userId, toOsloDate(now), limit))) {
     return answer(userId, messageId, limitReply(limit));
   }
 
@@ -164,7 +175,9 @@ async function markFailed(userId: string, messageId: string) {
 }
 
 type Claim =
-  { kind: "new"; id: string } | { kind: "answered"; reply: ChatReply } | { kind: "busy" };
+  | { kind: "new"; id: string; retry: boolean }
+  | { kind: "answered"; reply: ChatReply }
+  | { kind: "busy" };
 
 /**
  * Stores a new user message as `pending`, or takes over a `failed` one with the same request id.
@@ -177,7 +190,7 @@ async function claim(userId: string, requestId: string, text: string): Promise<C
     .values({ userId, role: "user", content: text, requestId, status: "pending" })
     .onConflictDoNothing({ target: [coachMessage.userId, coachMessage.requestId] })
     .returning({ id: coachMessage.id });
-  if (created) return { kind: "new", id: created.id };
+  if (created) return { kind: "new", id: created.id, retry: false };
 
   const [retry] = await db
     .update(coachMessage)
@@ -190,7 +203,7 @@ async function claim(userId: string, requestId: string, text: string): Promise<C
       ),
     )
     .returning({ id: coachMessage.id });
-  if (retry) return { kind: "new", id: retry.id };
+  if (retry) return { kind: "new", id: retry.id, retry: true };
 
   const [stored] = await db
     .select({

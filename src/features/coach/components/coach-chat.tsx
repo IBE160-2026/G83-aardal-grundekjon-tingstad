@@ -9,6 +9,7 @@ import { sendCoachMessageAction } from "../actions";
 import type { ChatMedical, ChatProposal, ChatReply } from "../chat";
 import type { ChatMessage } from "../messages";
 import { ProposalCard } from "./proposal-card";
+import { CHAT_MESSAGES, MAX_MESSAGE_LENGTH } from "../text";
 import { SwapOffer } from "./swap-offer";
 
 // The coach chat (Story 4.1, FR9, UX-DR22, UX-DR24): free text only, the user's bubbles right in
@@ -133,7 +134,7 @@ export function CoachChat({
     event.preventDefault();
     const text = fieldRef.current?.value.trim() ?? "";
     if (!text) {
-      setFieldError("Skriv en melding til coachen.");
+      setFieldError(CHAT_MESSAGES.empty);
       fieldRef.current?.focus();
       return;
     }
@@ -227,7 +228,7 @@ export function CoachChat({
             id={FIELD_ID}
             name="text"
             rows={3}
-            maxLength={1000}
+            maxLength={MAX_MESSAGE_LENGTH}
             onInput={(event) => writeDraft(event.currentTarget.value)}
             aria-invalid={fieldError ? true : undefined}
             aria-describedby={fieldError ? errorId : undefined}

@@ -8,13 +8,14 @@ import { ErrorIcon } from "@/shared/ui/input-field";
 
 import { approveProposalAction, rejectProposalAction } from "../actions";
 import type { ChatProposal } from "../chat";
+import { CHAT_MESSAGES } from "../text";
 
 // proposal-card (Story 4.2 and 4.3, FR11, FR15, UX-DR23): «Forslag: endringer» with only the
 // changed lines, each «før → etter» in text, and «Avvis» / «Godkjenn». Both buttons are disabled
 // at once when either is pressed (NFR9). Approved: «Godkjent ✓» (announced), the lines kept and
 // «Se dagens økt» as the only primary button. Rejected: a muted line. Stale: a clear message.
 
-const FAILED = "Noe gikk galt. Planen er uendret.";
+const FAILED = CHAT_MESSAGES.failed;
 export const REJECTED_TEXT = "Avvist. Planen er uendret.";
 export const STALE_TEXT =
   "Planen er endret siden forslaget ble laget, så det er ikke brukt. Send meldingen på nytt.";
@@ -73,8 +74,8 @@ export function ProposalCard({ proposal, todaySlotId }: Props) {
         Forslag: endringer
       </h2>
       <ul className="flex flex-col gap-1">
-        {proposal.lines.map((line) => (
-          <li key={line} className="text-body [overflow-wrap:anywhere]">
+        {proposal.lines.map((line, index) => (
+          <li key={index} className="text-body [overflow-wrap:anywhere]">
             {line}
           </li>
         ))}
