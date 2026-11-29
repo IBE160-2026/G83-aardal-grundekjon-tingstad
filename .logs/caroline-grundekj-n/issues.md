@@ -38,3 +38,6 @@
 - [ ] 2026-11-29 [story-4-5-demo-scenarier](979-2026-11-29-13-02-11-story-4-5-demo-scenarier.md) — Kjør live-scenarioene med en teamnøkkel og commit coach-live-scenarios.md
 - [x] 2026-11-29 [story-4-5-demo-scenarier](979-2026-11-29-13-02-11-story-4-5-demo-scenarier.md) — Playwright for story 4.5 må gå grønt i CI før merge (løst 2026-11-29)
 - [x] 2026-11-29 [ad-8-profilendring](978-2026-11-29-18-07-51-ad-8-profilendring.md) — Integrasjonstesten for AD-8-rettelsen må gå grønt i CI før merge (løst 2026-11-29)
+- [ ] 2026-11-29 [opprydding-og-kodegjennomgang](977-2026-11-29-20-29-16-opprydding-og-kodegjennomgang.md) — Kjør migrering 0011_reduced_run_full_distance mot Supabase før deploy av PR #69
+- [ ] 2026-11-29 [opprydding-og-kodegjennomgang](977-2026-11-29-20-29-16-opprydding-og-kodegjennomgang.md) — Kjør den manuelle testplanen (M1–M10) før innlevering og fyll inn resultattabellen
+- [ ] 2026-11-29 [opprydding-og-kodegjennomgang](977-2026-11-29-20-29-16-opprydding-og-kodegjennomgang.md) — Kodegjennomgå Epic 1–3 med bmad-code-review for full dekning av kriterium 5
