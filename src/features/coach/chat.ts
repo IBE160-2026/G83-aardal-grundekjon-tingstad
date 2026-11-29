@@ -5,7 +5,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
 import { coachDailyLimit, countCoachMessage } from "@/features/account/api";
-import { previewChanges } from "@/features/plan/api";
+import { previewChanges, type Tx, upcomingExercises } from "@/features/plan/api";
 import type { CoachProvider } from "@/shared/coach-provider";
 import { getDb } from "@/shared/db/client";
 import { changeProposal, coachMessage } from "@/shared/db/schema";
@@ -14,6 +14,7 @@ import { toOsloDate } from "@/shared/lib/dates";
 import { type ActionResult, fail, ok } from "@/shared/lib/result";
 
 import { buildCoachContext } from "./context";
+import { classifyMedical, offeredExercise, R11_REPLY } from "./medical";
 
 // Sending one chat message (Story 4.1, FR9). The user message is stored first and claimed by
 // exactly one request: a repeat of an answered request returns the stored reply, and only a
@@ -56,14 +57,27 @@ export type ChatProposal = {
   lines: string[];
 };
 
+/** A medical reply (Story 4.4): the swap offer, if any, and its answer. */
+export type ChatMedical = { swapExercise: string | null; answer: "yes" | "no" | null };
+
 export type ChatReply = {
   id: string;
   content: string;
   createdAt: string;
   proposal: ChatProposal | null;
+  medical: ChatMedical | null;
 };
 
-type NewProposal =
+type ReplyRow = {
+  id: string;
+  content: string;
+  createdAt: Date;
+  kind: string;
+  swapExercise: string | null;
+  swapAnswer: string | null;
+};
+
+export type NewProposal =
   | {
       status: "pending";
       changes: PlanChange[];
@@ -97,6 +111,14 @@ export async function sendMessage(
   if (claimed.kind === "busy") return fail("busy", CHAT_MESSAGES.busy);
   const messageId = claimed.id;
 
+  // Medical statements are caught in code before the limit and any provider (AD-11, R11): the
+  // message is not counted, never sent anywhere, and the plan is unchanged.
+  const medical = classifyMedical(text);
+  if (medical.kind !== "none") {
+    const swap = offeredExercise(medical, await upcomingExercises(userId, now));
+    return answer(userId, messageId, R11_REPLY, undefined, swap);
+  }
+
   // Demo users are never counted: they always get the Demo provider (AD-9).
   if (!isDemo && !(await countCoachMessage(userId, toOsloDate(now), limit))) {
     return answer(userId, messageId, limitReply(limit));
@@ -110,6 +132,8 @@ export async function sendMessage(
     await markFailed(userId, messageId);
     return fail("coach_failed", CHAT_MESSAGES.failed);
   }
+  // The model saw a medical condition: the whole result is dropped, with no swap offer (AD-11).
+  if (result.medicalCondition) return answer(userId, messageId, R11_REPLY, undefined, null);
   if (result.changes.length === 0) return answer(userId, messageId, result.reply);
 
   // The engine checks the proposal against the rules on the current version (AD-10).
@@ -169,7 +193,14 @@ async function claim(userId: string, requestId: string, text: string): Promise<C
   if (retry) return { kind: "new", id: retry.id };
 
   const [stored] = await db
-    .select({ id: reply.id, content: reply.content, createdAt: reply.createdAt })
+    .select({
+      id: reply.id,
+      content: reply.content,
+      createdAt: reply.createdAt,
+      kind: reply.kind,
+      swapExercise: reply.swapExercise,
+      swapAnswer: reply.swapAnswer,
+    })
     .from(coachMessage)
     .innerJoin(reply, eq(reply.replyToId, coachMessage.id))
     .where(and(eq(coachMessage.userId, userId), eq(coachMessage.requestId, requestId)))
@@ -178,11 +209,24 @@ async function claim(userId: string, requestId: string, text: string): Promise<C
   return { kind: "answered", reply: toReply(stored, await proposalOf(userId, stored.id)) };
 }
 
-function toReply(
-  row: { id: string; content: string; createdAt: Date },
-  proposal: ChatProposal | null,
-): ChatReply {
-  return { id: row.id, content: row.content, createdAt: row.createdAt.toISOString(), proposal };
+function toReply(row: ReplyRow, proposal: ChatProposal | null): ChatReply {
+  return {
+    id: row.id,
+    content: row.content,
+    createdAt: row.createdAt.toISOString(),
+    proposal,
+    medical: toMedical(row),
+  };
+}
+
+/** A stored coach message's medical part, or null for an ordinary reply. */
+export function toMedical(row: {
+  kind: string;
+  swapExercise: string | null;
+  swapAnswer: string | null;
+}): ChatMedical | null {
+  if (row.kind !== "medical") return null;
+  return { swapExercise: row.swapExercise, answer: row.swapAnswer as ChatMedical["answer"] };
 }
 
 /** The card for a coach message's proposal, or null (no proposal, or a discarded one). */
@@ -205,51 +249,74 @@ export function toProposal(
 
 /**
  * Stores the coach's reply, with its proposal if any, and marks the user message answered, in one
- * transaction.
+ * transaction. `swapExercise` makes it a medical reply (Story 4.4): null is the fixed reply with
+ * no offer, a name adds «Vil du bytte øvelse?» for that exercise.
  */
 async function answer(
   userId: string,
   messageId: string,
   content: string,
   proposal?: NewProposal,
+  swapExercise?: string | null,
 ): Promise<ActionResult<ChatReply>> {
-  const { row, card } = await getDb().transaction(async (tx) => {
-    const [created] = await tx
-      .insert(coachMessage)
-      .values({ userId, role: "coach", content, replyToId: messageId })
-      .returning();
-    let stored: ChatProposal | null = null;
-    if (proposal) {
-      const [saved] = await tx
-        .insert(changeProposal)
-        .values(
-          proposal.status === "pending"
-            ? {
-                userId,
-                messageId: created.id,
-                status: "pending",
-                changes: proposal.changes,
-                lines: proposal.lines,
-                baseWeekId: proposal.base.weekId,
-                baseVersion: proposal.base.version,
-              }
-            : {
-                userId,
-                messageId: created.id,
-                status: "discarded",
-                changes: proposal.changes,
-                lines: [],
-                reason: proposal.reason,
-              },
-        )
-        .returning();
-      stored = toProposal(saved);
-    }
+  const reply = await getDb().transaction(async (tx) => {
+    const stored = await storeReply(tx, userId, messageId, content, proposal, swapExercise);
     await tx
       .update(coachMessage)
       .set({ status: "answered" })
       .where(and(eq(coachMessage.id, messageId), eq(coachMessage.userId, userId)));
-    return { row: created, card: stored };
+    return stored;
   });
-  return ok(toReply(row, card));
+  return ok(reply);
+}
+
+/** Inserts a coach reply to `replyToId`, with its proposal or medical part, in the transaction. */
+export async function storeReply(
+  tx: Tx,
+  userId: string,
+  replyToId: string,
+  content: string,
+  proposal?: NewProposal,
+  swapExercise?: string | null,
+): Promise<ChatReply> {
+  const medical = swapExercise !== undefined;
+  const [created] = await tx
+    .insert(coachMessage)
+    .values({
+      userId,
+      role: "coach",
+      content,
+      replyToId,
+      kind: medical ? "medical" : "text",
+      swapExercise: medical ? swapExercise : null,
+    })
+    .returning();
+  let stored: ChatProposal | null = null;
+  if (proposal) {
+    const [saved] = await tx
+      .insert(changeProposal)
+      .values(
+        proposal.status === "pending"
+          ? {
+              userId,
+              messageId: created.id,
+              status: "pending",
+              changes: proposal.changes,
+              lines: proposal.lines,
+              baseWeekId: proposal.base.weekId,
+              baseVersion: proposal.base.version,
+            }
+          : {
+              userId,
+              messageId: created.id,
+              status: "discarded",
+              changes: proposal.changes,
+              lines: [],
+              reason: proposal.reason,
+            },
+      )
+      .returning();
+    stored = toProposal(saved);
+  }
+  return toReply(created, stored);
 }

@@ -71,6 +71,13 @@
       "when": 1795951433832,
       "tag": "0009_coach_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795953019602,
+      "tag": "0010_medical_reply",
+      "breakpoints": true
     }
   ]
 }

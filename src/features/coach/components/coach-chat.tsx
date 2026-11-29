@@ -6,9 +6,10 @@ import { Button } from "@/shared/ui/button";
 import { ErrorIcon } from "@/shared/ui/input-field";
 
 import { sendCoachMessageAction } from "../actions";
-import type { ChatProposal } from "../chat";
+import type { ChatMedical, ChatProposal, ChatReply } from "../chat";
 import type { ChatMessage } from "../messages";
 import { ProposalCard } from "./proposal-card";
+import { SwapOffer } from "./swap-offer";
 
 // The coach chat (Story 4.1, FR9, UX-DR22, UX-DR24): free text only, the user's bubbles right in
 // primary, the coach's left (max 85 %), a calm thinking indicator while the reply is on its way,
@@ -23,6 +24,7 @@ type Bubble = {
   role: "user" | "coach";
   content: string;
   proposal?: ChatProposal | null;
+  medical?: ChatMedical | null;
 };
 type Failed = { requestId: string; text: string };
 
@@ -59,7 +61,13 @@ export function CoachChat({
   todaySlotId: string | null;
 }) {
   const [bubbles, setBubbles] = useState<Bubble[]>(() =>
-    initialMessages.map(({ id, role, content, proposal }) => ({ id, role, content, proposal })),
+    initialMessages.map(({ id, role, content, proposal, medical }) => ({
+      id,
+      role,
+      content,
+      proposal,
+      medical,
+    })),
   );
   const [failed, setFailed] = useState<Failed | null>(() => lastFailed(initialMessages));
   const [pending, setPending] = useState(false);
@@ -77,6 +85,14 @@ export function CoachChat({
     endRef.current?.scrollIntoView({ block: "end" });
   }, [bubbles, pending, failed]);
 
+  function addReply({ id, content, proposal, medical }: ChatReply) {
+    setBubbles((current) =>
+      current.some((bubble) => bubble.id === id)
+        ? current
+        : [...current, { id, role: "coach", content, proposal, medical }],
+    );
+  }
+
   function send(requestId: string, text: string, isNew: boolean) {
     // A second press while one message is on its way does nothing (NFR9).
     if (pendingRef.current) return;
@@ -93,8 +109,7 @@ export function CoachChat({
       try {
         const result = await sendCoachMessageAction({ requestId, text });
         if (result.ok) {
-          const { id, content, proposal } = result.data;
-          setBubbles((current) => [...current, { id, role: "coach", content, proposal }]);
+          addReply(result.data);
         } else if (result.fieldErrors?.text) {
           // Nothing was stored: the text goes back into the field with the message under it.
           setBubbles((current) => current.filter((bubble) => bubble.id !== requestId));
@@ -151,10 +166,25 @@ export function CoachChat({
             </p>
           ) : (
             <Fragment key={bubble.id}>
-              <p className="max-w-[85%] self-start rounded-lg border border-border bg-surface px-4 py-3 text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
-                <span className="sr-only">Coachen: </span>
-                {bubble.content}
-              </p>
+              {bubble.medical ? (
+                // chat-bubble-pain (UX-DR24): muted, no accent, no exclamation marks, not red.
+                <p className="max-w-[85%] self-start rounded-lg border border-text-muted bg-background px-4 py-3 text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+                  <span className="sr-only">Coachen: </span>
+                  {bubble.content}
+                </p>
+              ) : (
+                <p className="max-w-[85%] self-start rounded-lg border border-border bg-surface px-4 py-3 text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+                  <span className="sr-only">Coachen: </span>
+                  {bubble.content}
+                </p>
+              )}
+              {bubble.medical?.swapExercise ? (
+                <SwapOffer
+                  messageId={bubble.id}
+                  answer={bubble.medical.answer}
+                  onReply={addReply}
+                />
+              ) : null}
               {bubble.proposal ? (
                 <ProposalCard proposal={bubble.proposal} todaySlotId={todaySlotId} />
               ) : null}

@@ -22,13 +22,15 @@ const SYSTEM_PROMPT = [
   "Mulige endringer: exclude_days (dager brukeren ikke kan trene), move_session (flytt en økt fra en dag til en annen), drop_session (dropp økta på en dag), reduce_session (lite energi eller dårlig tid i dag: reason energy eller time), swap_exercise (bytt en øvelse, med navnet slik det står i planen) og swap_to_bodyweight (trening hjemme uten utstyr).",
   "Du oppgir aldri tall, datoer eller id-er: appen regner ut sett, distanser og dager og sjekker reglene.",
   "Trengs ingen endring, er changes en tom liste. Du lover ikke endringer: brukeren må godkjenne forslaget i appen.",
-  "Du gir aldri medisinske råd. Ved smerte, skade eller symptomer ber du brukeren kontakte lege.",
+  "Du gir aldri medisinske råd. Nevner brukeren smerte, skade, sykdom eller symptomer, setter du medicalCondition til true og foreslår ingen endringer; ellers er den false.",
 ].join(" ");
 
 /** The structured result: a reply of at most 2000 characters and the proposed plan changes. */
 const resultSchema = z.strictObject({
   reply: z.string().trim().min(1).max(2000),
   changes: planChangesSchema,
+  /** True when the message mentions a medical condition: the whole result is dropped (AD-11). */
+  medicalCondition: z.boolean(),
 });
 
 /** Keywords the structured-output schema does not take; Zod still checks these bounds. */
@@ -88,7 +90,12 @@ export function readReply(response: Anthropic.Message): CoachReply {
   }
   const parsed = resultSchema.safeParse(json);
   return parsed.success
-    ? { ok: true, reply: parsed.data.reply, changes: parsed.data.changes }
+    ? {
+        ok: true,
+        reply: parsed.data.reply,
+        changes: parsed.data.changes,
+        medicalCondition: parsed.data.medicalCondition,
+      }
     : { ok: false, reason: "invalid" };
 }
 

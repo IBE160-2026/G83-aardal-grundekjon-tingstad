@@ -44,6 +44,12 @@ export const coachMessage = pgTable(
     replyToId: uuid("reply_to_id")
       .unique("coach_message_one_reply")
       .references((): AnyPgColumn => coachMessage.id, { onDelete: "cascade" }),
+    /** `text`, or `medical` for the fixed R11 reply (Story 4.4). */
+    kind: text("kind").notNull().default("text"),
+    /** A medical reply's swap offer: the Norwegian name of the exercise (Story 4.4). */
+    swapExercise: text("swap_exercise"),
+    /** The answer to the swap offer: `yes` or `no`, set once. */
+    swapAnswer: text("swap_answer"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
@@ -52,6 +58,11 @@ export const coachMessage = pgTable(
     check(
       "coach_message_status_valid",
       sql`${table.status} IS NULL OR ${table.status} IN ('pending', 'answered', 'failed')`,
+    ),
+    check("coach_message_kind_valid", sql`${table.kind} IN ('text', 'medical')`),
+    check(
+      "coach_message_swap_answer_valid",
+      sql`${table.swapAnswer} IS NULL OR ${table.swapAnswer} IN ('yes', 'no')`,
     ),
     index("coach_message_user_created_idx").on(table.userId, table.createdAt),
   ],
