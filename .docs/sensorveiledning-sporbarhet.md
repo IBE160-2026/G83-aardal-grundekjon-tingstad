@@ -54,9 +54,9 @@ Dette er krav til hvordan dere jobber, og de bygges ikke inn i appen. De ivareta
 | 6 | Miljøvariabler med `.env.example` | `.env.example` i rot | ✅ Story 1.1: [.env.example](../.env.example) lister alle variabler uten ekte verdier |
 | 6 | Testdata/testbrukere og hvordan testene kjøres | README.md | 🟨 Story 1.1: testkommandoene (Vitest, Playwright, også mot Docker-imaget) står i [README](../README.md); testbrukere kommer med demoen (Story 1.4). Story 1.4: testbrukerne er «Prøv demo» med profil A–D, beskrevet i [README](../README.md) under «Testbrukere»; status ✅ når planer og logger for profilene kommer i Epic 2–3 Story 4.5: README har en tabell med demomeldingene per profil og forventet forslag. |
 | 6 | Mappeoversikt og lenker til planleggings-/prosessdokumenter | README.md | ✅ Story 1.1: mappeoversikt og lenker til brief, PRD, UX, arkitektur, epics, sporbarhet og sesjonslogger i [README](../README.md) |
-| 7 | `.gitignore` for avhengigheter, bygg og lokale filer | `.gitignore` | 🟨 finnes |
-| 7 | Ingen hemmeligheter i repo **eller historikk** | `.env` i `.gitignore`; sjekk før hver PR | ⬜ |
-| 7 | Ingen løse filer i rot, fornuftige navn | Gjennomgang før innlevering | ⬜ |
+| 7 | `.gitignore` for avhengigheter, bygg og lokale filer | `.gitignore` | ✅ Dekker avhengigheter, bygg, `.env*` og lokal BMAD/Claude-installasjon (også `.agents/`, `AGENTS.md`, `_bmad-output/` fra 2026-11-29); se [repo-hygiene-2026-11-29.md](implementation-artifacts/repo-hygiene-2026-11-29.md) |
+| 7 | Ingen hemmeligheter i repo **eller historikk** | `.env` i `.gitignore`; sjekk før hver PR | ✅ 2026-11-29: hele historikken (464 commits) søkt etter nøkler, tokens og databasepassord; bare lokale testverdier funnet. Kommandoer og funn i [repo-hygiene-2026-11-29.md](implementation-artifacts/repo-hygiene-2026-11-29.md) |
+| 7 | Ingen løse filer i rot, fornuftige navn | Gjennomgang før innlevering | ✅ 2026-11-29: rotmappen gjennomgått, hver fil vurdert i [repo-hygiene-2026-11-29.md](implementation-artifacts/repo-hygiene-2026-11-29.md); gjenta rett før innlevering |
 
 ## C. Varseltegn vi aktivt skal unngå
 
