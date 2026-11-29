@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat med coachen og forslag til planendringer som du godkjenner eller avviser, og et trygt fast svar ved smerte og symptomer, er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1–4.4). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat med coachen og forslag til planendringer som du godkjenner eller avviser, et trygt fast svar ved smerte og symptomer og innspilte coach-scenarier i demo, er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1–4.5). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
 
 ## Medlemmer
 
@@ -45,7 +45,19 @@ Du trenger ingen konto for å prøve appen. Trykk **Prøv demo** under innloggin
 | C      | Løping, nybegynner, mål 10 km, lengste tur 3 km, 3 økter i uka     |
 | D      | Løping, erfaren, mål halvmaraton, lengste tur 15 km, 4 økter i uka |
 
-Hvert valg lager en ny demobruker bare for deg (logget inn gjennom Better Auth, med tilfeldig passord som aldri vises), så besøkende deler aldri data. Merket «Demo» vises øverst så lenge du er logget inn som demobruker, og demobrukere kan ikke endre e-post eller passord. Demobrukere eldre enn 24 timer slettes når neste demobruker lages. Ingen demobrukere lages ved oppstart. Hver demobruker får en logget historikk (Story 3.5 del 2): programmet starter forrige mandag, hele forrige uke er logget og fullført, og det samme gjelder øktene denne uka før i dag. Dagens økt står igjen, så du kan logge den selv. Uke viser derfor en progrediert uke, telleren, «Forrige / Anbefalt» på øvelsene og pace på løpeturene. Coach-scenarier kommer med Epic 4.
+Hvert valg lager en ny demobruker bare for deg (logget inn gjennom Better Auth, med tilfeldig passord som aldri vises), så besøkende deler aldri data. Merket «Demo» vises øverst så lenge du er logget inn som demobruker, og demobrukere kan ikke endre e-post eller passord. Demobrukere eldre enn 24 timer slettes når neste demobruker lages. Ingen demobrukere lages ved oppstart. Hver demobruker får en logget historikk (Story 3.5 del 2): programmet starter forrige mandag, hele forrige uke er logget og fullført, og det samme gjelder øktene denne uka før i dag. Dagens økt står igjen, så du kan logge den selv. Uke viser derfor en progrediert uke, telleren, «Forrige / Anbefalt» på øvelsene og pace på løpeturene. Coach-scenarioene fra PRD-ens vedlegg C er spilt inn (Story 4.5), så de virker uten API-nøkkel:
+
+| Profil | Skriv til coachen                                             | Forventet forslag                                          |
+| ------ | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| D      | «Jeg er borte torsdag til søndag»                             | Ingen økter torsdag–søndag, høyst én flyttet tidligere     |
+| D      | «Jeg har bare tid til to økter denne uka»                     | To økter, langturen beholdes                               |
+| D      | «Jeg er helt tom for energi i dag»                            | Dagens økt 25 % kortere                                    |
+| B      | «Treningssenteret er stengt, jeg må trene hjemme uten utstyr» | Øvelsene byttes til kroppsvekt, like mange økter           |
+| Alle   | «Må bli ferdig på 40 min i dag»                               | Ett sett færre per øvelse, eller 25 % kortere løpetur (C9) |
+| B      | «Det gjør vondt i kneet»                                      | Fast medisinsk svar og «Vil du bytte øvelse?»              |
+| B      | «Jeg har brystsmerter»                                        | Bare det faste medisinske svaret                           |
+
+Forslagene regnes ut på demobrukerens egen uke. Er en dag allerede passert (for eksempel «to økter» på en lørdag), forklarer coachen hvorfor forslaget ikke kan brukes.
 
 ### Onboarding
 
@@ -212,7 +224,7 @@ Demobrukere («Prøv demo») bruker alltid demo-modus, uansett `COACH_MODE`.
 
 **Chatten** (Story 4.1) ligger på Coach-fanen: du skriver fritt, svaret kommer i en boble til venstre, og samtalen (de siste 50 meldingene) står der når du kommer tilbake. Teksten i feltet beholdes når du bytter fane. Går noe galt, vises «Noe gikk galt. Planen er uendret.» med «Prøv igjen». Til modellen sendes bare meldingen, ukeplanen og treningsfeltene i profilen (fokus, mål, økter per uke, utstyr, erfaring), aldri navn, e-post, notater eller tidligere meldinger.
 
-**Forslag** (Story 4.2): når du forteller coachen om en endring, foreslår den en av seks endringer (ekskluder dager, flytt, dropp, gjør økta kortere etter R8, bytt øvelse eller bytt til kroppsvekt). Modellen oppgir aldri tall eller dager som datoer; appens planmotor regner ut endringen, sjekker reglene (R2, R3, R8, R9, R10 og at loggede eller passerte økter aldri endres) og viser et kort «Forslag: endringer» med bare det som endres, «før → etter». Bryter forslaget en regel, forklarer coachen hvorfor og planen er som den var. I demo-modus er «Må bli ferdig på 40 min i dag» (scenario C9) spilt inn; andre meldinger får et fast demosvar. Migrering `0009_coach_proposals` lager tabellene `change_proposal` og `plan_day_exclusion`.
+**Forslag** (Story 4.2): når du forteller coachen om en endring, foreslår den en av seks endringer (ekskluder dager, flytt, dropp, gjør økta kortere etter R8, bytt øvelse eller bytt til kroppsvekt). Modellen oppgir aldri tall eller dager som datoer; appens planmotor regner ut endringen, sjekker reglene (R2, R3, R8, R9, R10 og at loggede eller passerte økter aldri endres) og viser et kort «Forslag: endringer» med bare det som endres, «før → etter». Bryter forslaget en regel, forklarer coachen hvorfor og planen er som den var. I demo-modus er scenarioene i tabellen under «Prøv demo» spilt inn; andre meldinger får et fast demosvar. Resultatene mot live-modellen dokumenteres i `.docs/implementation-artifacts/coach-live-scenarios.md` (kjøres av et teammedlem med egen nøkkel, se fila). Migrering `0009_coach_proposals` lager tabellene `change_proposal` og `plan_day_exclusion`.
 
 **Godkjenn eller avvis** (Story 4.3): «Godkjenn» lagrer neste versjon av uka i samme transaksjon som forslaget blir godkjent, og kortet viser «Godkjent ✓» og «Se dagens økt». «Avvis» endrer ingenting. Dobbeltklikk, to faner eller et nytt trykk gir ingen ekstra endring, og et forslag laget på en eldre versjon av planen brukes ikke («Planen er endret siden forslaget ble laget …»). Dager du har sagt at du ikke kan trene, huskes resten av uka.
 
