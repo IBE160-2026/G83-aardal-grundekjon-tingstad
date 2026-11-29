@@ -32,4 +32,6 @@
 - [x] 2026-11-29 [story-4-1-coach-chat](983-2026-11-29-11-57-18-story-4-1-coach-chat.md) — PR #59 (rød CI på main etter 4.1) må merges (løst 2026-11-29)
 - [ ] 2026-11-29 [story-4-2-coach-forslag](982-2026-11-29-12-30-59-story-4-2-coach-forslag.md) — Kjør migrering 0009_coach_proposals mot Supabase før deploy av story 4.2
 - [x] 2026-11-29 [story-4-2-coach-forslag](982-2026-11-29-12-30-59-story-4-2-coach-forslag.md) — Integrasjonstestene og E2E for story 4.2 må gå grønt i CI før merge (løst 2026-11-29)
-- [ ] 2026-11-29 [story-4-3-godkjenn-avvis](981-2026-11-29-12-43-45-story-4-3-godkjenn-avvis.md) — Integrasjonstestene og E2E for story 4.3 må gå grønt i CI før merge
+- [x] 2026-11-29 [story-4-3-godkjenn-avvis](981-2026-11-29-12-43-45-story-4-3-godkjenn-avvis.md) — Integrasjonstestene og E2E for story 4.3 må gå grønt i CI før merge (løst 2026-11-29)
+- [ ] 2026-11-29 [story-4-4-smerte](980-2026-11-29-12-55-58-story-4-4-smerte.md) — Kjør migrering 0010_medical_reply mot Supabase før deploy av story 4.4
+- [ ] 2026-11-29 [story-4-4-smerte](980-2026-11-29-12-55-58-story-4-4-smerte.md) — Integrasjonstestene og E2E for story 4.4 må gå grønt i CI før merge
