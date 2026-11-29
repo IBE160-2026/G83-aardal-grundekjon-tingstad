@@ -10,15 +10,19 @@ import {
   date,
   index,
   integer,
+  jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
 
+import type { PlanChange } from "../../engine/changes";
 import { user } from "./auth";
+import { planWeek } from "./plan";
 
 /**
  * One chat message. A user message carries the client's request id (unique per user, so a
@@ -66,5 +70,39 @@ export const coachUsage = pgTable(
   (table) => [
     primaryKey({ columns: [table.userId, table.day] }),
     check("coach_usage_count_valid", sql`${table.count} >= 0`),
+  ],
+);
+
+/**
+ * A change proposal (Story 4.2, AD-10), owned by `coach`: one per coach reply that carried plan
+ * changes. `pending` shows a card; `discarded` broke a rule and shows the explanation instead.
+ * `approved`, `rejected` and `stale` are set in Story 4.3. The base week and version are the plan
+ * the proposal was computed on.
+ */
+export const changeProposal = pgTable(
+  "change_proposal",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    messageId: uuid("message_id")
+      .notNull()
+      .unique("change_proposal_one_per_message")
+      .references(() => coachMessage.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    changes: jsonb("changes").$type<PlanChange[]>().notNull(),
+    lines: jsonb("lines").$type<string[]>().notNull(),
+    baseWeekId: uuid("base_week_id").references(() => planWeek.id, { onDelete: "cascade" }),
+    baseVersion: smallint("base_version"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      "change_proposal_status_valid",
+      sql`${table.status} IN ('pending', 'approved', 'rejected', 'stale', 'discarded')`,
+    ),
+    index("change_proposal_user_idx").on(table.userId),
   ],
 );

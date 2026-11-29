@@ -64,6 +64,13 @@
       "when": 1795949225263,
       "tag": "0008_coach_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795951433832,
+      "tag": "0009_coach_proposals",
+      "breakpoints": true
     }
   ]
 }
