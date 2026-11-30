@@ -1,6 +1,6 @@
 ---
 name: sesjonslogg
-description: Dokumenterer arbeidssesjonen i `.logs/` i prosjektroten (Oppgave + Plan + Resultat + åpne punkter) og vedlikeholder åpne punkter i `issues.md`, slik at sluttoppsummeringer og «husk at»-punkter ikke forsvinner i chat-scrollback. Bruk denne ved slutten av ENHVER arbeidsøkt eller fullført oppgave som endret tilstand — også små mekaniske økter som en commit, push, publisering eller konfig-endring — alltid før du skriver sluttoppsummeringen til brukeren, og særlig når oppsummeringen inneholder «åpne punkter», «gjenstår», «husk at», «legg merke til», «neste steg», «ikke gjort» eller lignende. Bruk den også når brukeren sier «logg sesjonen», «logg dette», «oppdater loggen», «skriv sesjonslogg», og når du trenger å vite hva som ble gjort i en tidligere sesjon (les da `.logs/` og `issues.md` i stedet for å gjette).
+description: Dokumenterer arbeidssesjonen i `.logs/` i prosjektroten (Oppgave + Prompts + Plan + Resultat + åpne punkter) og vedlikeholder åpne punkter i `issues.md`, slik at sluttoppsummeringer og «husk at»-punkter ikke forsvinner i chat-scrollback. Bruk denne ved slutten av ENHVER arbeidsøkt eller fullført oppgave som endret tilstand — også små mekaniske økter som en commit, push, publisering eller konfig-endring — alltid før du skriver sluttoppsummeringen til brukeren, og særlig når oppsummeringen inneholder «åpne punkter», «gjenstår», «husk at», «legg merke til», «neste steg», «ikke gjort» eller lignende. Bruk den også når brukeren sier «logg sesjonen», «logg dette», «oppdater loggen», «skriv sesjonslogg», og når du trenger å vite hva som ble gjort i en tidligere sesjon (les da `.logs/` og `issues.md` i stedet for å gjette).
 ---
 
 # Sesjonslogg
@@ -36,6 +36,11 @@ Skriv på samme språk som brukeren. Mal — `# Tittel` kun øverst i en ny fil;
 ### Oppgave
 Hva brukeren ba om, med intensjonen bak — 1–3 setninger.
 
+### Prompts
+> sjekk om loggene i .logs inneholder prompt-teksten
+
+> ja, oppdater skillen
+
 ### Plan
 - Punktliste over den faktiske fremgangsmåten (kort — dette er ikke plandokumentet).
 - Finnes det et lagret plandokument (PLAN.md, .docs/plans/…, godkjent plan fra plan-modus
@@ -51,7 +56,19 @@ bygge videre uten å gjette.
 - Skriv «Ingen.» hvis det ikke er noen.
 ```
 
-Dato-overskriften bærer klokkeslettet for når loggen skrives **og hvem som kjørte oppgaven**: `## yyyy-mm-dd kl. hh:mm — <utfører>` (24-timers; `date "+%F kl. %H:%M"` / `Get-Date -Format "yyyy-MM-dd 'kl.' HH:mm"`). Utføreren er git-brukeren: `git config user.name` (fall tilbake på `user.email`, eller utelat hvis begge mangler). Fortsettelser: legg `## <ny dato> kl. <tid> — <utfører>` **nederst** i den eksisterende fila, med de samme fire underseksjonene — slik ser man også hvem som kjørte hver økt.
+Dato-overskriften bærer klokkeslettet for når loggen skrives **og hvem som kjørte oppgaven**: `## yyyy-mm-dd kl. hh:mm — <utfører>` (24-timers; `date "+%F kl. %H:%M"` / `Get-Date -Format "yyyy-MM-dd 'kl.' HH:mm"`). Utføreren er git-brukeren: `git config user.name` (fall tilbake på `user.email`, eller utelat hvis begge mangler). Fortsettelser: legg `## <ny dato> kl. <tid> — <utfører>` **nederst** i den eksisterende fila, med de samme fem underseksjonene — slik ser man også hvem som kjørte hver økt.
+
+### Prompts — ordrett, ikke referert
+
+«Oppgave» er ditt referat; «Prompts» er brukerens egne ord. Lagrede prompts er etterspurt bevis i sensorveiledningen (kriterium 1), og et referat kan ikke erstatte dem.
+
+- Siter brukerens meldinger i økten **ordrett**, som blokksitat (`> …`), én melding per blokk, i rekkefølge. Ikke oversett, rett skrivefeil eller omformuler.
+- Ta med alle meldinger som styrte arbeidet: oppstartsmeldingen, presiseringer, korrigeringer, valg mellom alternativer og avvisninger av KI-forslag. Korte svar som «ja» eller «fortsett» tas med når de var en beslutning; legg da til kontekst i klammer, f.eks. `> ja [på spørsmålet om å oppdatere skillen]`.
+- Svar brukeren ga i et spørsmålsdialog (AskUserQuestion) siteres som valgt alternativ: `> [valgte: «Behold koden»]`.
+- Lange innlimte blokker (logger, stacktraces, dokumenter) forkortes med `[…]` og en kort beskrivelse av hva som ble limt inn.
+- Fjern hemmeligheter (nøkler, passord, tokens) og andres personopplysninger; erstatt med `[fjernet]`.
+- Fortsettelsesseksjoner tar bare med promptene fra sin egen økt.
+- Har brukeren ikke skrevet noe selv (f.eks. en planlagt/automatisk kjøring), skriv «Ingen — automatisk kjøring.»
 
 ## Commit loggfila (alltid)
 
@@ -102,7 +119,7 @@ Sjekk ved hver bruk om prosjektets rot-`CLAUDE.md` eller `AGENTS.md` refererer t
 
 - Legg regelen der prosjektets agent-instruksjoner faktisk bor: i `AGENTS.md` hvis den finnes (eller hvis `CLAUDE.md` bare er en `@AGENTS.md`-import), ellers i `CLAUDE.md`; finnes ingen av dem, opprett `CLAUDE.md` med regelen.
 - Hold den kort og tilpass filens eksisterende struktur og språk, f.eks.:
-  > **Logg sesjonen.** Når en oppgave/økt avsluttes — før sluttoppsummeringen — bruk `sesjonslogg`-skillen: den logger Oppgave + Plan + Resultat + åpne punkter per bruker i `.logs/<bruker>/`, fører åpne punkter i `issues.md` og committer loggfilene.
+  > **Logg sesjonen.** Når en oppgave/økt avsluttes — før sluttoppsummeringen — bruk `sesjonslogg`-skillen: den logger Oppgave + Prompts + Plan + Resultat + åpne punkter per bruker i `.logs/<bruker>/`, fører åpne punkter i `issues.md` og committer loggfilene.
 - Ikke dupliser: står referansen alt et sted i en av filene, er alt i orden.
 
 ## Ved oppstart av en fortsettelse
