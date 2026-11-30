@@ -20,6 +20,8 @@ Finne ut hva sensorveiledningen sier om å ta vare på prompts, sjekke om `.logs
 
 > ja, oppdater raden og lag PR
 
+> git pull
+
 ### Plan
 - Søke i `.docs/sensorveiledning-del1.md` etter prompt-krav.
 - Gå gjennom alle loggfilene i `.logs/` og se etter prompt-tekst og eksporterte KI-økter.
@@ -32,7 +34,7 @@ Finne ut hva sensorveiledningen sier om å ta vare på prompts, sjekke om `.logs
 - `CLAUDE.md`: Sesjonslogg-regelen nevner nå «Oppgave + Prompts + Plan + Resultat + åpne punkter».
 - Committet på grenen `chore/sesjonslogg-prompts` (`5afec22`), pushet. PR #72: https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/72. Merk: `.claude/` står i `.gitignore`, men SKILL.md er sporet, så endringen må committes path-begrenset (`git commit -- <fil>`), ikke via `git add`.
 - PR #72 er merget (`153648c`). `git pull` på `main` gikk som fast-forward, og `main` er à jour med `origin/main`.
-- `.docs/sensorveiledning-sporbarhet.md`, rad «Lagrede prompts og KI-økter»: status endret fra «påbegynt» til en konkret beskrivelse. Loggene har referat fram til PR #72 og ordrette prompts etter den, og eksport av eldre økter gjenstår. Statusen er fortsatt 🟨. Grenen er `chore/sporbarhet-prompts`.
+- `.docs/sensorveiledning-sporbarhet.md`, rad «Lagrede prompts og KI-økter»: status endret fra «påbegynt» til en konkret beskrivelse. Loggene har referat fram til PR #72 og ordrette prompts etter den, og eksport av eldre økter gjenstår. Statusen er fortsatt 🟨. Grenen er `chore/sporbarhet-prompts`. PR #73 er merget (`3ed7778`), og `git pull` på `main` gikk som fast-forward.
 
 ### Åpne punkter
 - Eldre logger har ingen ordrette prompts. Vurder å eksportere et utvalg KI-økter (PRD, arkitektur og et par stories) til `.docs/` som bevis for kriterium 1, uten hemmeligheter.
