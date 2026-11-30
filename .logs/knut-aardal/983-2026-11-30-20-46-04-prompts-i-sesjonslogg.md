@@ -1,0 +1,28 @@
+# Prompts i sesjonslogg
+
+## 2026-11-30 kl. 20:46 — Knut Aardal
+
+### Oppgave
+Finne ut hva sensorveiledningen sier om å ta vare på prompts, sjekke om `.logs/` faktisk inneholder prompt-teksten, og oppdatere `sesjonslogg`-skillen slik at promptene lagres ordrett framover.
+
+### Prompts
+> sier sensorveiledningen noe om å ta vare på promptene?
+
+> sjekk om loggene i .logs inneholder prompt-teksten
+
+> ja, oppdater skillen
+
+### Plan
+- Søke i `.docs/sensorveiledning-del1.md` etter prompt-krav.
+- Gå gjennom alle loggfilene i `.logs/` og se etter prompt-tekst og eksporterte KI-økter.
+- Legge til en «Prompts»-seksjon i skillen og CLAUDE.md.
+
+### Resultat
+- Sensorveiledningen (kriterium 1, 30 %) ber om «lagrede prompts og KI-økter» (linje 17, 45 og 66). For karakteren A–B må prompts være «dokumentert og koblet til konkrete endringer» (linje 72).
+- 63 filer og 72 økter ble gjennomgått. «Oppgave» er bare et referat i tredjeperson, og ingen logger siterer prompts ordrett. Rundt 12 økter har en seksjon om KI-forslag som ble avvist eller rettet. Det eneste lagrede prompt-sporet er research-prompten i `.docs/planning-artifacts/research/domain-training-plan-rules-2026-10-31/`. Det ligger ingen eksporterte økter (`.jsonl`) i repoet.
+- `.claude/skills/sesjonslogg/SKILL.md`: ny underseksjon `### Prompts` i malen, mellom Oppgave og Plan, og en egen regelseksjon «Prompts — ordrett, ikke referert». Den dekker ordrett sitat, korte beslutningssvar med kontekst, AskUserQuestion-svar, forkorting av innlimte blokker, fjerning av hemmeligheter og automatiske kjøringer. Beskrivelsen er oppdatert, og fortsettelsesseksjoner har nå fem underseksjoner.
+- `CLAUDE.md`: Sesjonslogg-regelen nevner nå «Oppgave + Prompts + Plan + Resultat + åpne punkter».
+- Endringene i skillen og CLAUDE.md er ikke committet.
+
+### Åpne punkter
+- Eldre logger har ingen ordrette prompts. Vurder å eksportere et utvalg KI-økter (PRD, arkitektur og et par stories) til `.docs/` som bevis for kriterium 1, uten hemmeligheter.

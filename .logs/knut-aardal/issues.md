@@ -37,3 +37,4 @@
 - [x] 2026-11-26 [story-1-4-demo](986-2026-11-26-09-14-11-story-1-4-demo.md) — Story 1.5: kaskadeslette-testen må dekke `profile`-tabellen (løst 2026-11-26: Story 1.5, `tests/integration/account-deletion.test.ts`)
 - [ ] 2026-11-26 [story-1-4-demo](986-2026-11-26-09-14-11-story-1-4-demo.md) — `npm test` hopper stille over integrasjonstestene uten lokal `.env`; gi tydelig melding eller dokumenter bedre
 - [ ] 2026-11-26 [story-1-5-slett-konto](985-2026-11-26-09-47-02-story-1-5-slett-konto.md) — Test at feilmeldingen ved mislykket kontosletting vises i dialogen (se deferred-work.md)
+- [ ] 2026-11-30 [prompts-i-sesjonslogg](983-2026-11-30-20-46-04-prompts-i-sesjonslogg.md) — Eksporter et utvalg KI-økter (PRD, arkitektur, et par stories) til `.docs/` som bevis for kriterium 1; eldre logger mangler ordrette prompts
