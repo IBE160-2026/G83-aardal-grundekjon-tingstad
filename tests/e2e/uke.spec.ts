@@ -8,6 +8,7 @@ import { exerciseLibrarySchema } from "../../src/shared/engine/exercise";
 import { generateFirstWeek, type EngineProfile } from "../../src/shared/engine/plan";
 import { toOsloDate, weekStart } from "../../src/shared/lib/dates";
 
+import { scrollToEnd } from "./a11y-helper";
 import { completeOnboarding } from "./onboarding-helper";
 
 // Story 2.3: Uke shows the week's plan for demo users A and C. Since Story 3.5 (del 2) a demo
@@ -239,6 +240,7 @@ test.describe("axe finds no WCAG 2.2 AA violations on Uke and a session", () => 
         new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
 
       await startDemo(page, "A");
+      await scrollToEnd(page);
       expect((await scan()).violations, `/uke ${theme}`).toEqual([]);
 
       const session = page.getByRole("link", { name: /Fullkropp/ }).first();

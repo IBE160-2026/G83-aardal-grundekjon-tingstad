@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { scrollToEnd } from "./a11y-helper";
 import { completeOnboarding } from "./onboarding-helper";
 
 // Story 1.4: «Prøv demo» on the login screen, the profile picker A–D, and the «Demo» badge.
@@ -120,6 +121,7 @@ test.describe("axe finds no WCAG 2.2 AA violations", () => {
       await card(page, "B").click();
       await expect(page).toHaveURL(/\/uke$/);
       await expect(badge(page)).toBeVisible();
+      await scrollToEnd(page);
       expect((await scan()).violations, "/uke").toEqual([]);
     });
   }
