@@ -13,8 +13,7 @@ Sjekke om vi fortsatt får feilmelding fra Vercel på GitHub. Etterpå: fjerne d
 ### Resultat
 - To Vercel-prosjekter deployet fra repoet: `emilie18/g83-aardal-grundekjon-tingstad` var grønt hver gang, mens `flex-pt1/aardal-grundekjon-tingstad` feilet på alle commits fra `d131b18` til `4f75b4d`.
 - Git-tilkoblingen til `IBE160-2026/G83-aardal-grundekjon-tingstad` er fjernet fra `flex-pt1/aardal-grundekjon-tingstad` (Settings → Git → Disconnect → Remove Connection). Prosjektet og innstillingene finnes fortsatt i Vercel.
-- Ikke verifisert på GitHub ennå: de gamle commitene beholder det røde krysset, så det vises først ved neste push at bare én Vercel-status kommer.
+- Verifisert: loggcommiten `f58136e` ble pushet til `chore/code-review-epic-4` og fikk bare én Vercel-status («Deployment has completed»). Samlet status på commiten er grønn. De gamle commitene beholder det røde krysset.
 
 ### Åpne punkter
-- Bekreft ved neste push til `main` at bare én Vercel-status (emilie18) dukker opp.
 - Avgjør om det frakoblede prosjektet `flex-pt1/aardal-grundekjon-tingstad` skal slettes helt i Vercel.

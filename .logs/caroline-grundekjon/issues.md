@@ -8,5 +8,5 @@
 - [ ] 2026-11-22 [story-1-7-glemt-passord](992-2026-11-22-20-03-51-story-1-7-glemt-passord.md) — vurder feiltilstander fra foreleserens Story 3.4 som egen AC/story
 - [ ] 2026-11-22 [motivasjonssitater-engelsk](991-2026-11-22-20-43-33-motivasjonssitater-engelsk.md) — legg de 30 engelske sitatene inn i koden når popup-done-storyen bygges
 - [ ] 2026-11-22 [motivasjonssitater-engelsk](991-2026-11-22-20-43-33-motivasjonssitater-engelsk.md) — vurder å bytte sitat nr. 1 (fettfokus) og nr. 14 (løpespesifikk)
-- [ ] 2026-11-30 [vercel-dublett-frakoblet](990-2026-11-30-13-31-27-vercel-dublett-frakoblet.md) — bekreft ved neste push til main at bare én Vercel-status vises
+- [x] 2026-11-30 [vercel-dublett-frakoblet](990-2026-11-30-13-31-27-vercel-dublett-frakoblet.md) — bekreft ved neste push til main at bare én Vercel-status vises (løst 2026-11-30)
 - [ ] 2026-11-30 [vercel-dublett-frakoblet](990-2026-11-30-13-31-27-vercel-dublett-frakoblet.md) — avgjør om det frakoblede Vercel-prosjektet flex-pt1/aardal-grundekjon-tingstad skal slettes
