@@ -12,6 +12,8 @@ Finne ut hva sensorveiledningen sier om å ta vare på prompts, sjekke om `.logs
 
 > ja, oppdater skillen
 
+> ja, commit og push
+
 ### Plan
 - Søke i `.docs/sensorveiledning-del1.md` etter prompt-krav.
 - Gå gjennom alle loggfilene i `.logs/` og se etter prompt-tekst og eksporterte KI-økter.
@@ -22,7 +24,7 @@ Finne ut hva sensorveiledningen sier om å ta vare på prompts, sjekke om `.logs
 - 63 filer og 72 økter ble gjennomgått. «Oppgave» er bare et referat i tredjeperson, og ingen logger siterer prompts ordrett. Rundt 12 økter har en seksjon om KI-forslag som ble avvist eller rettet. Det eneste lagrede prompt-sporet er research-prompten i `.docs/planning-artifacts/research/domain-training-plan-rules-2026-10-31/`. Det ligger ingen eksporterte økter (`.jsonl`) i repoet.
 - `.claude/skills/sesjonslogg/SKILL.md`: ny underseksjon `### Prompts` i malen, mellom Oppgave og Plan, og en egen regelseksjon «Prompts — ordrett, ikke referert». Den dekker ordrett sitat, korte beslutningssvar med kontekst, AskUserQuestion-svar, forkorting av innlimte blokker, fjerning av hemmeligheter og automatiske kjøringer. Beskrivelsen er oppdatert, og fortsettelsesseksjoner har nå fem underseksjoner.
 - `CLAUDE.md`: Sesjonslogg-regelen nevner nå «Oppgave + Prompts + Plan + Resultat + åpne punkter».
-- Endringene i skillen og CLAUDE.md er ikke committet.
+- Committet på grenen `chore/sesjonslogg-prompts` (`5afec22`), pushet. PR #72: https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/72. Merk: `.claude/` står i `.gitignore`, men SKILL.md er sporet, så endringen må committes path-begrenset (`git commit -- <fil>`), ikke via `git add`.
 
 ### Åpne punkter
 - Eldre logger har ingen ordrette prompts. Vurder å eksportere et utvalg KI-økter (PRD, arkitektur og et par stories) til `.docs/` som bevis for kriterium 1, uten hemmeligheter.
