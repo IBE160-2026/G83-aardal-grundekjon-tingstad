@@ -34,7 +34,7 @@ Appen er publisert på <https://flexpt.vercel.app/>. Alle fire epics (konto og s
 
 **Møter og samarbeid.**
 - De første møtene var fysiske og brukt til idémyldring for å finne appideen. Vi tok opp møtet, lastet opptaket opp i etterkant og lot KI oppsummere diskusjonen til en konkret idé. Deretter gikk vi gjennom forslaget og justerte det til det vi hadde sett for oss (resultatet ble product briefen).
-- Vi har hatt faste ukentlige møter for å følge opp arbeidet og sjekke om noe fra forelesningene burde gjøres annerledes. De siste ukene i november og i desember har vi møttes oftere fordi det var mer å gjøre.
+- Vi har hatt faste ukentlige møter på søndager for å følge opp arbeidet og sjekke om noe fra forelesningene burde gjøres annerledes. De siste ukene i november og i desember har vi møttes oftere fordi det var mer å gjøre.
 - I november begynte vi å fordele oppgavene mellom oss i stedet for å gjøre alt sammen i plenum. Bygging av appen innebærer mye ventetid på KI, og det ble ineffektivt når vi satt samlet på én PC. Med en story per person og branch kunne flere stories gå parallelt.
 - Møtene foregikk i hovedsak på Teams, med en gruppechat på Messenger for løpende kontakt mellom møtene.
 
@@ -92,10 +92,13 @@ Appen er publisert på <https://flexpt.vercel.app/>. Alle fire epics (konto og s
 
 ### 3.2 Samarbeidsutfordringer
 
-- Parallelle branches som bygde på hverandre. Noen PR-er måtte vente på at en annen ble flettet, og en PRD-rettelse fra én av oss kolliderte med en annen (dobbel statuslinje i PRD-en etter fletting, rettet i `3d51348`).
-- En duplisert Vercel-kobling måtte kobles fra ([logg](../.logs/caroline-grundekjon/990-2026-11-30-13-31-27-vercel-dublett-frakoblet.md)).
-- Å gjøre alt sammen på én PC var ineffektivt fordi bygging med KI innebærer mye ventetid. Løsningen var å fordele stories fra november (se 2.2). Prisen var at vi måtte holde PRD, epics og sporbarhetsmatrisen i synk mellom parallelle branches.
-- [SPØR: Andre samarbeidsutfordringer? For eksempel flere git-identiteter per person, tidspress mot andre fag, uenighet om designretning.]
+**Ingen av oss hadde brukt Git før.** I starten tok det tid å lære `pull` og `push`, branches, og når vi skulle bruke pull requests. Claude hjalp oss med å forstå det underveis. Vi brukte PR-er for PRD-endringene allerede i oktober, men den faste regelen om én branch og én PR per story kom først med byggingen. Noen PR-er måtte vente på at en annen ble flettet, og en PRD-rettelse fra én av oss kolliderte med en annen (dobbel statuslinje i PRD-en etter fletting, rettet i `3d51348`). En duplisert Vercel-kobling måtte også kobles fra ([logg](../.logs/caroline-grundekjon/990-2026-11-30-13-31-27-vercel-dublett-frakoblet.md)).
+
+**Vi ventet på forelesningene før vi tok i bruk BMAD.** Vi møttes jevnlig fra starten, men hadde i perioder lite konkret å jobbe videre med. Ingen av oss har teknisk bakgrunn, så vi valgte å vente til BMAD var gjennomgått i forelesning, framfor å prøve rammeverket på egen hånd. Det ga oss veiledningen vi trengte, men det gjorde at mye av arbeidet havnet i november. Den perioden ble mer stressende enn vi hadde sett for oss.
+
+**Tidspress endret hvor mye vi lot Claude gjøre.** Vi var redde for ikke å bli ferdige i tide, for ikke å rekke å rette feil og for ikke å få testet nok. Derfor delte vi byggingen mellom oss for å få det unnagjort raskt. Det ga mindre tid til hver story enn vi ønsket, og Claude gjorde mer av jobben enn planlagt. Vi ville egentlig vært mer delaktige for å lære mer (se 4.2).
+
+**Vi er alle i fulltidsjobb.** Bortsett fra de faste søndagsmøtene var det vanskelig å finne tid til å diskutere sammen. Dette var også en grunn til at vi fordelte oppgavene og jobbet hver for oss etter jobb. Å bygge sammen på én PC var dessuten lite effektivt, fordi bygging med KI innebærer mye ventetid (se 2.2). Prisen var at PRD, epics og sporbarhetsmatrisen måtte holdes i synk mellom parallelle branches.
 
 ### 3.3 KI-spesifikke utfordringer
 
@@ -119,40 +122,47 @@ Hvordan vi håndterte det: vi lot ikke KI godkjenne sitt eget arbeid. Vi brukte 
 ### 4.1 Fordeler med KI-assistanse
 
 **Effektivitet og produktivitet:**
-- 26 stories med tester, tilgjengelighetssjekk og dokumentasjon på rundt tre uker (Epic 2–4 ble bygget 26.–29. november). [SPØR: er dette en rimelig beskrivelse av tempoet?]
-- Raskest gikk det med repetitivt arbeid: oppsett (Docker, CI), Zod-skjemaer, integrasjonstester mot Postgres, tilgjengelighetstester og sporbarhetsmatrisen. [SPØR: andre oppgaver dere opplevde gikk mye raskere?]
+- KI gjorde at prosessen gikk mye raskere. Det meste av byggingen ble gjort på under en uke (Epic 2–4 ble bygget 26.–29. november). Vi har lite programmeringskompetanse, så vi hadde aldri klart å bygge dette selv på så kort tid.
+- Raskest gikk det med repetitivt arbeid: oppsett (Docker, CI), validering, integrasjonstester mot databasen, tilgjengelighetstester og sporbarhetsmatrisen.
 
 **Læring og forståelse:**
-- Vi lærte BMAD-metoden og at en spec per story gjør det mulig å styre KI i små steg.
-- Vi lærte treningsregler (progresjon, 10 %-regelen, hvile) fordi vi måtte lese forskningsrapporten for å kunne avvise Claudes kildebruk.
-- [SPØR: Hva lærte dere teknisk? For eksempel Next.js, Drizzle, Better Auth, Playwright, samtidighet i databaser.]
+- BMAD-metoden var interessant å lære. Prosessen deles opp i adskilte steg, og man kan justere én feature om gangen, så det blir enklere å endre én ting uten å rive opp resten.
+- Metoden er akademisk og enkel å følge. Den gjorde at vi forsto prosessen og hva vi holdt på med, selv om vi ikke forsto alt det tekniske bak. Derfor kunne vi ta stilling til avklaringsspørsmål og issues som dukket opp underveis. Den var en god støttepartner i hvert steg.
+- Teknisk har vi lært mer om API-nøkler og hvordan de kobles opp i systemer vi ikke har brukt før (Vercel, Supabase), og om å bruke GitHub, VS Code og Claude Code.
+- BMAD Party Mode var gøy å bruke. Claude skrev muntlig og menneskelig, og når agentene diskuterte med hverandre, fikk vi bedre forståelse for ulike perspektiver på appen, for eksempel fra UX-agenten og arkitekturagenten.
+- Vi lærte også om treningsregler (progresjon, 10 %-regelen, hvile), fordi vi måtte lese forskningsrapporten for å kunne avvise Claudes kildebruk (se 3.3).
 
 **Kvalitet på koden:**
-- Tester og tilgjengelighet kom inn fra første story, for eksempel axe i begge tema, 320 px, 200 % tekst og tastaturnavigasjon. Uten KI ville vi neppe ha skrevet like mange tester.
-- KI foreslo en ESLint-regel som håndhever modulgrensene mellom `features` og `shared`, og en vakt som leser `pg_constraint` og feiler hvis en ny tabell peker på `user` uten `ON DELETE CASCADE`.
+- KI viste oss hvor premissene våre gikk imot hverandre, og hvor det var hull i PRD-en og i reglene vi hadde laget. Den tok opp mange spørsmål og sammenhenger vi ikke hadde tenkt på selv. Et eksempel er hva som skjer med en økt som er startet, men aldri fullført, som ble til regelen om automatisk fullføring ved midnatt (AD-8).
+- Noen ganger gikk dette for langt, og KI problematiserte situasjoner som er svært usannsynlige og som vi ikke syntes trengte å løses. Det gjorde prosessen mer tidkrevende, men det økte presisjonen og gjorde både koden og brukeropplevelsen mer robust hvis noe uventet skulle skje.
+- Tester og tilgjengelighet kom med fra første story, for eksempel axe-sjekk i begge tema, 320 px bredde, 200 % tekst og tastaturnavigasjon. Uten KI hadde vi neppe skrevet like mange tester.
 
 ### 4.2 Begrensninger og ulemper
 
 **Kvalitet og pålitelighet:**
-- KI skrev feil som så riktige ut: meldinger som ble stående som `pending`, tapt løpedistanse, smerteord som ga falske treff (se 3.1). Feilene ble funnet gjennom kodegjennomgang, ikke fordi KI selv varslet om dem.
+- KI skrev feil som så riktige ut: meldinger som ble stående som `pending`, tapt løpedistanse og smerteord som ga falske treff (se 3.1). Feilene ble funnet gjennom kodegjennomgang, ikke fordi KI selv varslet om dem.
 - Kodegjennomgangen kunne også ta feil. I Story 1.1 var 3 av 20 funn feil.
+- Vi lærte også om svakhetene til KI: kontekstvinduet har en grense, tokenbruken må følges med på, og kvaliteten i en chat blir dårligere etter hvert. Da bør man tømme konteksten og starte en ny økt.
 
 **Avhengighet og forståelse:**
-- [SPØR: Opplevde dere at dere ikke forsto koden dere leverte? Var det deler dere ikke kunne forklare uten KI?]
+- Man lærer ikke å programmere selv. Hvis KI svikter, har vi ikke kompetanse til å fikse problemene selv, og det skaper en avhengighet som kan være problematisk.
+- Vi er svært avhengige av KI for å forstå all koden som er laget, og for å kunne videreutvikle appen. Samtidig mener vi at det er en del av poenget med faget. Faget har gitt oss nok teknisk kompetanse til å forstå hva som gjøres, selv om vi ikke kan skrive det selv. Vi har lært mye om prosessen rundt apputvikling: stegene man må gjennom, UX-arbeidet og hvordan alt henger sammen.
+- På grunn av tidspresset i november (se 3.2) lot vi Claude gjøre mer av byggingen enn vi hadde tenkt. Vi ville vært mer delaktige for å lære, men valgte framdrift.
 
 **Kreativitet og problemløsning:**
-- Claude la ofte fram anbefalinger med valg A/B. Vi måtte aktivt velge i stedet for å godta første forslag. [SPØR: begrenset KI kreativiteten deres, for eksempel i designet? Dere kjørte Impeccable for å få flere designforslag.]
+- Vi var bevisste på ikke å velge det KI foreslo hver gang. Vi leste alternativene og spørsmålene grundig og diskuterte ofte sammen hva som var best (se eksemplene i 3.3).
+- Ved mer tekniske valg endte vi ofte med KI sitt forslag, særlig når vi ikke visste nok om alternativene og forskjellene mellom dem. Det kan fort bli en fallgruve at Claude alltid har en anbefaling, for det er lett bare å velge den.
+- Vi opplever ikke at KI har begrenset kreativiteten vår, selv om den til tider prøvde å få oss til å velge noe annet enn vi ønsket, for eksempel rundt konfetti i appen. Der holdt vi fast på det vi ville ha.
 
 ### 4.3 Sammenligning: Med og uten KI
 
-- Uten KI ville omfanget blitt mye mindre: kanskje to eller tre epics i stedet for fire, og færre tester. [SPØR: er dere enige?]
-- Vanskeligst uten KI: samtidighetstester, tilgjengelighet og dokumentasjonsmengden.
-- Lettest uten KI: små justeringer vi måtte forklare KI i lengde.
-- Sluttresultatet: [SPØR: bedre, dårligere eller bare annerledes?]
+- Uten KI måtte vi ha lært både backend- og frontend-programmering og programmeringsspråkene, og gjort alle stegene i BMAD selv med verktøy vi mestret. Det er omtrent det man lærer gjennom en hel bachelor i programmering.
+- Vi hadde derfor ikke klart å lage en app i det hele tatt, og sluttresultatet hadde ikke blitt et fullstendig program.
+- Selv om vi hadde kunnet alt dette, ville det trolig vært mange flere feil og bugs vi ikke hadde forutsett. KI hjalp oss å tette hullene og fant regler som motsa hverandre.
 
 ### 4.4 Samlet vurdering
 
-[SPØR: Netto positiv eller negativ, og hva er viktigste lærdom? Utkast: KI var netto positiv fordi vi styrte den med spec, tester og uavhengig review. Uten dette hadde feilene i 3.1 havnet i den leverte appen.]
+For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner. Vi har lært BMAD-metoden og hvordan vi kan samarbeide med KI for å lage en app. Gjennom kurset føler vi at vi har kommet langt forbi «vibe-koding», og at vi har blitt kjent med hva som skjer under panseret når man lager en app. Det har gitt oss mye mer forståelse for programmering. KI ble likevel bare en netto fordel fordi vi styrte den: med planleggingsdokumenter, en spec per story, tester og uavhengig kodegjennomgang. Uten det hadde feilene i 3.1 havnet i appen vi leverte.
 
 ---
 
