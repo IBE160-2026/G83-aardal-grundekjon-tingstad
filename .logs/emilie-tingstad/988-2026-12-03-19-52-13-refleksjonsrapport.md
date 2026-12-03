@@ -25,6 +25,10 @@ Lage et førsteutkast til gruppens refleksjonsrapport fra malen i `.docs/reflect
 
 > Prøv på nytt å pushe endringene fra denne sesjonen og oppdater sesjonsloggen
 
+> er det mulig å legge promptsene per sesjon inn i sesjonsloggen?
+
+> vi lar de være i sin egen fil, så bare glem det. Vi vil ikke at sensor skal tro vi har endret noe på sesjonsloggene.
+
 ### Plan
 - Leste malen, sensorveiledningen, sporbarhetsmatrisen, brief, README, git-statistikk, kodegjennomgangen av Epic 4, endringsforslaget fra 16.11 og seksjonene «KI-forslag vi avviste» i alle sesjonslogger.
 - Skrev utkastet med det som kan belegges i repoet, og merket alt annet med **[SPØR]**.
@@ -34,6 +38,7 @@ Lage et førsteutkast til gruppens refleksjonsrapport fra malen i `.docs/reflect
 
 ### KI-forslag vi avviste, rettet eller presiserte
 - Claude antok i utkastet at oppgavefordelingen kunne leses ut fra loggene, og spurte om den. Emilie supplerte med møteform, ukentlige møter og grunnen til at oppgavene ble fordelt i november.
+- Claude foreslo å legge promptene inn i hver eldre sesjonslogg, i en egen seksjon merket «lagt til i etterkant». Emilie avviste det. Gamle sesjonslogger skal ikke endres, så sensor ikke tror at historikken er pyntet på. Promptene blir liggende i `.docs/prompts/emilie-tingstad.md`.
 - Første `git pull` med `stash -u` feilet fordi `issues.md`-filene hadde lokale endringer. Claude lot dem ligge og hentet med `--autostash` i stedet.
 
 ### Resultat
