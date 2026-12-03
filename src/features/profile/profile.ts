@@ -9,6 +9,10 @@ import { type ProfileInput, profileInputSchema } from "./schemas";
 
 type ProfileRow = typeof profile.$inferSelect;
 
+type Db = ReturnType<typeof getDb>;
+/** The database, or a transaction another slice runs the save inside (Story 2.6). */
+type DbOrTx = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
+
 /** The stored profile in the same shape as the input; null fields of the other focus are left out. */
 function toProfile(row: ProfileRow): ProfileInput {
   return profileInputSchema.parse(
@@ -32,9 +36,14 @@ function toProfile(row: ProfileRow): ProfileInput {
 
 /**
  * Creates or replaces the user's profile (one row per user). The input is validated here, so a
- * caller can never store an inconsistent profile; invalid input throws a ZodError.
+ * caller can never store an inconsistent profile; invalid input throws a ZodError. Pass `db` to
+ * save inside a caller's transaction.
  */
-export async function saveProfile(userId: string, input: unknown): Promise<ProfileInput> {
+export async function saveProfile(
+  userId: string,
+  input: unknown,
+  db: DbOrTx = getDb(),
+): Promise<ProfileInput> {
   const data = profileInputSchema.parse(input);
   const values = {
     focus: data.focus,
@@ -45,7 +54,7 @@ export async function saveProfile(userId: string, input: unknown): Promise<Profi
     goal: data.focus === "running" ? data.goal : null,
     longestRunKm: data.focus === "running" ? data.longestRunKm : null,
   };
-  const [row] = await getDb()
+  const [row] = await db
     .insert(profile)
     .values({ userId, ...values })
     .onConflictDoUpdate({ target: profile.userId, set: { ...values, updatedAt: new Date() } })

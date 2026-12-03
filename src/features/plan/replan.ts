@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq } from "drizzle-orm";
 
-import type { ProfileInput } from "@/features/profile/api";
+import { type ProfileInput, saveProfile } from "@/features/profile/api";
 import { getLoggedSlotIds } from "@/features/logging/api";
 import { getDb } from "@/shared/db/client";
 import { planVersion, planWeek, program, versionSession } from "@/shared/db/schema";
@@ -207,10 +207,10 @@ export async function previewReplan(
 }
 
 /**
- * Applies a confirmed profile change to the plan in one transaction. `base` is the version the
- * user saw in the dialog; if the week has changed since, nothing happens and the result is
- * `stale`, so a double submit or an old form makes at most one change (NFR9). The caller saves the
- * profile only when the result is not `stale`.
+ * Applies a confirmed profile change to the plan and saves the new profile, in one transaction, so
+ * the plan and the profile never disagree (code review Epic 2, decision 2026-12-03). `base` is the
+ * version the user saw in the dialog; if the week has changed since, nothing happens and the
+ * result is `stale`, so a double submit or an old form makes at most one change (NFR9).
  */
 export async function replanFromToday(
   userId: string,
@@ -223,66 +223,77 @@ export async function replanFromToday(
   return getDb().transaction(async (tx) => {
     const current = await readCurrent(tx, userId, today, true);
     if (!current || `${current.weekId}:${current.version}` !== base) return "stale";
-
-    const loggedDates = await loggedDatesFrom(userId, current, today);
-    const plan = planChange(current, before, after, today, loggedDates);
-    if (plan.kind === "program") {
-      await startProgram(tx, userId, current.programId, after, plan.after, today);
-      return "changed";
-    }
-    // The later weeks read the fast short run from the program, also when no day this week changes.
-    if (plan.after.fastShortRunKm !== current.fastShortRunKm) {
-      await tx
-        .update(program)
-        .set({ fastShortRunKm: plan.after.fastShortRunKm })
-        .where(and(eq(program.id, current.programId), eq(program.userId, userId)));
-    }
-    if (changedDays(plan.before, plan.after).length === 0) return "unchanged";
-
-    const version = current.version + 1;
-    const [created] = await tx
-      .insert(planVersion)
-      .values({ userId, planWeekId: current.weekId, version })
-      .returning({ id: planVersion.id });
-    await storeSessions(
-      tx,
-      userId,
-      current.weekId,
-      created.id,
-      plan.after.sessions,
-      slotOrder(current, plan.after.sessions, today, loggedDates),
-    );
-    await tx
-      .update(planWeek)
-      .set({ currentVersion: version })
-      .where(and(eq(planWeek.id, current.weekId), eq(planWeek.userId, userId)));
-    return "changed";
+    const result = await applyPlan(tx, userId, current, before, after, today);
+    // Last in the same transaction: if the profile cannot be saved, the plan change is undone too.
+    await saveProfile(userId, after, tx);
+    return result;
   });
+}
+
+async function applyPlan(
+  tx: Tx,
+  userId: string,
+  current: CurrentPlan,
+  before: ProfileInput,
+  after: ProfileInput,
+  today: CalendarDate,
+): Promise<"changed" | "unchanged"> {
+  const loggedDates = await loggedDatesFrom(userId, current, today);
+  const plan = planChange(current, before, after, today, loggedDates);
+  if (plan.kind === "program") {
+    await startProgram(tx, userId, current.programId, after, plan.after, today);
+    return "changed";
+  }
+  // The later weeks read the fast short run from the program, also when no day this week changes.
+  if (plan.after.fastShortRunKm !== current.fastShortRunKm) {
+    await tx
+      .update(program)
+      .set({ fastShortRunKm: plan.after.fastShortRunKm })
+      .where(and(eq(program.id, current.programId), eq(program.userId, userId)));
+  }
+  if (changedDays(plan.before, plan.after).length === 0) return "unchanged";
+
+  const version = current.version + 1;
+  const [created] = await tx
+    .insert(planVersion)
+    .values({ userId, planWeekId: current.weekId, version })
+    .returning({ id: planVersion.id });
+  await storeSessions(
+    tx,
+    userId,
+    current.weekId,
+    created.id,
+    plan.after.sessions,
+    slotOrder(current, plan.after.sessions, today, loggedDates),
+  );
+  await tx
+    .update(planWeek)
+    .set({ currentVersion: version })
+    .where(and(eq(planWeek.id, current.weekId), eq(planWeek.userId, userId)));
+  return "changed";
 }
 
 /**
  * The slot ids for the new version's sessions in date order (AD-8): a session before today, or a
  * logged one from today, keeps the slot of the session on its date; the other sessions from today
- * take the old unlogged slots from today in date order. When those run out a new slot is made, and
- * an unused slot gets no row.
+ * take the old unlogged slots from today in date order. `undefined` where no old slot is left, so
+ * `storeSessions` makes a new slot for that session only; an unused old slot gets no row.
  */
 function slotOrder(
   current: CurrentPlan,
   sessions: readonly PlannedSession[],
   today: CalendarDate,
   loggedDates: readonly CalendarDate[],
-): string[] {
+): (string | undefined)[] {
   const keepsSlot = (date: CalendarDate) => date < today || loggedDates.includes(date);
   const later = current.slotIds.filter((_, i) => !keepsSlot(current.week.sessions[i].date));
-  const ids: string[] = [];
+  const ids: (string | undefined)[] = [];
   for (const session of sessions) {
     if (keepsSlot(session.date)) {
       const index = current.week.sessions.findIndex((s) => s.date === session.date);
-      ids.push(current.slotIds[index]);
+      ids.push(index < 0 ? undefined : current.slotIds[index]);
     } else {
-      const next = later.shift();
-      if (!next) break;
-      ids.push(next);
+      ids.push(later.shift());
     }
   }
   return ids;
