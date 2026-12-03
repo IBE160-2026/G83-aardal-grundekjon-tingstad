@@ -52,7 +52,7 @@ function DayRow({
   if (day.type === "rest") {
     return (
       <li
-        className={`${base} border border-border p-4 text-text-muted ${day.today ? "border-2 border-primary p-5" : ""}`}
+        className={`${base} text-text-muted ${day.today ? "border-2 border-primary p-5" : "border border-border p-4"}`}
       >
         <span className="text-label">
           {name}
