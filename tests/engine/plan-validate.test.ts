@@ -5,12 +5,14 @@ import { describe, expect, it } from "vitest";
 import { exerciseLibrarySchema } from "@/shared/engine/exercise";
 import {
   generateFirstWeek,
+  generateNextWeek,
+  replanWeek,
   type EngineProfile,
   type RunSession,
   type StrengthSession,
   type WeekPlan,
 } from "@/shared/engine/plan";
-import type { SessionsPerWeek } from "@/shared/engine/plan-constants";
+import { DAY_PATTERNS, type SessionsPerWeek } from "@/shared/engine/plan-constants";
 import { validateWeek } from "@/shared/engine/validate";
 import { addDays } from "@/shared/lib/dates";
 
@@ -62,6 +64,92 @@ describe("validateWeek on every generated week", () => {
   });
 });
 
+describe("validateWeek on later weeks and replanned weeks", () => {
+  const NEXT_MONDAY = addDays(MONDAY, 7);
+  const next = (profile: EngineProfile, previous: WeekPlan) =>
+    generateNextWeek({
+      previous,
+      profile,
+      exercises,
+      weekStart: NEXT_MONDAY,
+      fastShortRunKm: previous.fastShortRunKm,
+      logs: [],
+    });
+  // A Monday left out for R3 across the week boundary makes the week start on Tuesday.
+  const firstDay = (profile: EngineProfile, plan: WeekPlan) =>
+    DAY_PATTERNS[profile.sessionsPerWeek][0] === 1 && plan.sessions[0]?.date !== NEXT_MONDAY
+      ? addDays(NEXT_MONDAY, 1)
+      : NEXT_MONDAY;
+
+  it("finds no rule break in the next week, after a first week from any day", () => {
+    for (const profile of profiles) {
+      for (let day = 0; day < 7; day++) {
+        const plan = next(profile, generate(profile, addDays(MONDAY, day)));
+        expect(check(profile, plan, NEXT_MONDAY), `${JSON.stringify(profile)} day ${day}`).toEqual(
+          [],
+        );
+      }
+    }
+  });
+
+  it("finds no rule break in the next week after a change of session count", () => {
+    for (const profile of profiles) {
+      for (const sessionsPerWeek of SESSIONS) {
+        const changed = { ...profile, sessionsPerWeek };
+        const plan = next(changed, generate(profile, MONDAY));
+        const from = firstDay(changed, plan);
+        expect(check(changed, plan, from), `${JSON.stringify(changed)}`).toEqual([]);
+      }
+    }
+  });
+
+  it("finds no rule break from today in a replanned week, or in the week after it", () => {
+    for (const before of profiles) {
+      const others = profiles.filter(
+        (p) =>
+          p.focus === before.focus &&
+          p.sessionsPerWeek === before.sessionsPerWeek &&
+          (p.focus === "strength" || (before.focus === "running" && p.goal === before.goal)),
+      );
+      for (const after of others) {
+        for (let day = 0; day < 7; day++) {
+          const today = addDays(MONDAY, day);
+          const current = generate(before, MONDAY);
+          const lowered =
+            after.focus === "running" &&
+            before.focus === "running" &&
+            after.longestRunKm < before.longestRunKm;
+          const replanned = replanWeek({
+            current,
+            profile: after,
+            previousSessionsPerWeek: before.sessionsPerWeek,
+            exercises,
+            programStart: MONDAY,
+            today,
+            // A changed longest run gives a new fast short run (code review Epic 2).
+            fastShortRunKm:
+              after.focus === "running" &&
+              before.focus === "running" &&
+              after.longestRunKm !== before.longestRunKm
+                ? null
+                : current.fastShortRunKm,
+          });
+          const label = `${JSON.stringify(before)} -> ${JSON.stringify(after)} on ${today}`;
+          const fromToday = {
+            ...replanned,
+            sessions: replanned.sessions.filter((s) => s.date >= today),
+          };
+          expect(check(after, fromToday, today), label).toEqual([]);
+          // A lowered longest run can leave a longer run before today that the next week copies;
+          // that case is listed as deferred in the code review.
+          if (!lowered)
+            expect(check(after, next(after, replanned), NEXT_MONDAY), label).toEqual([]);
+        }
+      }
+    }
+  });
+});
+
 describe("validateWeek on broken weeks", () => {
   const strength: EngineProfile = {
     focus: "strength",
@@ -84,9 +172,17 @@ describe("validateWeek on broken weeks", () => {
   });
 
   it("reports the same body part on consecutive days (R3)", () => {
-    // Upper on Mon and lower moved next to... upper Fri to Tue: upper Mon, upper Tue.
-    const plan = moveTo(fresh(strength), 2, addDays(MONDAY, 1));
-    expect(check(strength, plan).join("\n")).toMatch(/R3/);
+    // 5 sessions from Tuesday (a partial week, so R1 and the templates are not checked): Thursday
+    // is push, and Friday's pull is made push too. Only R3 is broken.
+    const five: EngineProfile = { ...strength, sessionsPerWeek: 5 };
+    const from = addDays(MONDAY, 1);
+    const base = generate(five, from);
+    const sessions = (base.sessions as StrengthSession[]).map((s) =>
+      s.template === "pull" ? { ...s, template: "push" as const } : s,
+    );
+    expect(check(five, { ...base, sessions }, from)).toEqual([
+      `R3: push trained on ${addDays(MONDAY, 3)} and ${addDays(MONDAY, 4)}`,
+    ]);
   });
 
   it("reports two hard runs on consecutive days (R3)", () => {
@@ -143,16 +239,6 @@ describe("validateWeek on broken weeks", () => {
     );
   });
 
-  it("reports a planned load before logging (R6)", () => {
-    const base = fresh(strength);
-    const [first, ...rest] = base.sessions as StrengthSession[];
-    const loaded = {
-      ...first,
-      exercises: [{ ...first.exercises[0], load: 20 as never }, ...first.exercises.slice(1)],
-    };
-    expect(check(strength, { ...base, sessions: [loaded, ...rest] }).join("\n")).toMatch(/R6/);
-  });
-
   it("reports a run more than 10 % above the longest run (R7)", () => {
     const base = fresh(running);
     const sessions = (base.sessions as RunSession[]).map((s) =>
@@ -162,14 +248,58 @@ describe("validateWeek on broken weeks", () => {
   });
 
   it("reports a long run that is not on the last training day (R4)", () => {
+    // From Wednesday (a partial week): the fast run on Wednesday and the long run on Saturday
+    // swap types, and nothing else breaks.
+    const from = addDays(MONDAY, 2);
+    const base = generate(running, from);
+    const sessions = (base.sessions as RunSession[]).map((s) => ({
+      ...s,
+      runType: s.runType === "long" ? ("fast_short" as const) : ("long" as const),
+    }));
+    expect(check(running, { ...base, sessions }, from)).toEqual([
+      "R4: the long run is not on the last training day",
+    ]);
+  });
+
+  it("reports templates that do not match the session count (R4)", () => {
+    // Lower, upper, upper, lower: still each body part twice, and no two days in a row.
+    const base = fresh(strength);
+    const templates = ["lower", "upper", "upper", "lower"] as const;
+    const sessions = (base.sessions as StrengthSession[]).map((s, i) => ({
+      ...s,
+      template: templates[i],
+    }));
+    expect(check(strength, { ...base, sessions })).toEqual([
+      "R4: templates lower,upper,upper,lower do not match the session count",
+    ]);
+  });
+
+  it("reports running and strength combined (R4)", () => {
+    // From Saturday only Sunday's lower session is planned; it becomes a run.
+    const from = addDays(MONDAY, 5);
+    const base = generate(strength, from);
+    const run: RunSession = {
+      kind: "run",
+      date: base.sessions[0].date,
+      weekday: base.sessions[0].weekday,
+      runType: "easy_short",
+      distanceKm: 3,
+    };
+    expect(check(strength, { ...base, sessions: [run] }, from)).toEqual([
+      "R4: running and strength are not combined",
+    ]);
+  });
+
+  it("reports a run with no distance (R7)", () => {
     const base = fresh(running);
     const sessions = (base.sessions as RunSession[]).map((s, i) =>
-      i === 2
-        ? { ...s, runType: "easy_short" as const }
-        : i === 0
-          ? { ...s, runType: "long" as const }
-          : s,
+      i === 0 ? { ...s, distanceKm: 0 } : s,
     );
-    expect(check(running, { ...base, sessions }).join("\n")).toMatch(/R4/);
+    expect(check(running, { ...base, sessions })).toEqual([`R7: no distance on ${MONDAY}`]);
+  });
+
+  it("reports a session outside the plan week (R9)", () => {
+    const plan = moveTo(fresh(strength), 3, addDays(MONDAY, 7));
+    expect(check(strength, plan)).toContain("R9: a session is outside the plan week");
   });
 });

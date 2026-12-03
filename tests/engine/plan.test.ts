@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { exerciseLibrarySchema } from "@/shared/engine/exercise";
 import {
+  candidates,
   floorToStep,
   generateFirstWeek,
   changedDays,
@@ -370,9 +371,13 @@ describe("the next week (Story 2.5)", () => {
   it("copies each strength template's content by occurrence, so a changed exercise stays", () => {
     const first = week(profileB);
     const [lower, upper, ...rest] = first.sessions as StrengthSession[];
+    // Another exercise of the same pattern, as a coach swap makes (Story 4.2).
+    const swap = candidates(exercises, upper.exercises[0].pattern, profileB.equipment).find(
+      (e) => !upper.exercises.some((p) => p.exerciseId === e.id),
+    )!;
     const changedUpper: StrengthSession = {
       ...upper,
-      exercises: upper.exercises.map((e, i) => (i === 0 ? { ...e, sets: 2 } : e)),
+      exercises: upper.exercises.map((e, i) => (i === 0 ? { ...e, exerciseId: swap.id } : e)),
     };
     const second = next(profileB, { ...first, sessions: [lower, changedUpper, ...rest] });
     const secondUpper = (second.sessions as StrengthSession[]).find((s) => s.template === "upper");
@@ -421,6 +426,82 @@ describe("the next week (Story 2.5)", () => {
   it("follows the current profile when the session count changed", () => {
     const second = next({ ...profileA, sessionsPerWeek: 3 }, week(profileA));
     expect(second.sessions.map((s) => s.weekday)).toEqual(DAY_PATTERNS[3]);
+  });
+
+  it("gives an experienced user with 4 sessions both arm exercises after a first week from Friday", () => {
+    // Started on Friday: the first week has only the second upper session (triceps) and Sunday.
+    const four: StrengthProfile = { ...profileB, sessionsPerWeek: 4 };
+    const partial = week(four, "2026-11-27");
+    const second = next(four, partial);
+    expect(second.sessions).toEqual(week(four, NEXT_MONDAY).sessions);
+    const arms = (second.sessions as StrengthSession[])
+      .filter((s) => s.template === "upper")
+      .flatMap((s) => s.exercises.map((e) => e.pattern))
+      .filter((p) => p === "biceps" || p === "triceps");
+    expect(arms).toEqual(["biceps", "triceps"]);
+  });
+
+  it.each([
+    ["experience", { ...profileA, sessionsPerWeek: 3, experience: "experienced" }],
+    ["main focus", { ...profileA, sessionsPerWeek: 3, mainFocus: "upper_body" }],
+  ] as const)(
+    "copies no session made before a change of %s in the previous week (FR3)",
+    (_, changed) => {
+      const before: StrengthProfile = { ...profileA, sessionsPerWeek: 3 };
+      // Changed on Wednesday: Monday keeps the old content, Wednesday and Saturday get the new.
+      const replanned = replanWeek({
+        current: week(before),
+        profile: changed,
+        previousSessionsPerWeek: 3,
+        exercises,
+        programStart: MONDAY,
+        today: "2026-11-25",
+        fastShortRunKm: null,
+      });
+      expect(next(changed, replanned).sessions).toEqual(week(changed, NEXT_MONDAY).sessions);
+    },
+  );
+
+  it("copies the latest run of each type, so a mid-week change of the longest run holds", () => {
+    // 4 runs; the longest run is raised on Thursday, so Friday's easy run is new and Monday's old.
+    const replanned = replanWeek({
+      current: week(profileD),
+      profile: { ...profileD, longestRunKm: 20 },
+      previousSessionsPerWeek: 4,
+      exercises,
+      programStart: MONDAY,
+      today: "2026-11-26",
+      fastShortRunKm: null,
+    });
+    const [monday, , friday] = replanned.sessions as RunSession[];
+    expect(friday.distanceKm).not.toBe(monday.distanceKm);
+    const easy = (next({ ...profileD, longestRunKm: 20 }, replanned).sessions as RunSession[])
+      .filter((r) => r.runType === "easy_short")
+      .map((r) => r.distanceKm);
+    expect(easy).toEqual([friday.distanceKm, friday.distanceKm]);
+  });
+
+  it.each([
+    [3, [3, 6]],
+    [5, [2, 4, 5, 6]],
+  ] as const)(
+    "leaves out Monday when 4 sessions become %i and Sunday trained the same body part (R3)",
+    (count, weekdays) => {
+      const four: StrengthProfile = { ...profileA, sessionsPerWeek: 4 };
+      const previous = week(four);
+      expect((previous.sessions.at(-1) as StrengthSession).template).toBe("lower");
+      const second = next({ ...four, sessionsPerWeek: count }, previous);
+      expect(second.sessions.map((s) => s.weekday)).toEqual(weekdays);
+    },
+  );
+
+  it("keeps Monday when Sunday trained other body parts, or the previous week had no Sunday", () => {
+    const four: StrengthProfile = { ...profileA, sessionsPerWeek: 4 };
+    // Sunday lower, Monday upper.
+    expect(next(four, week(four)).sessions[0].weekday).toBe(1);
+    // A gap of weeks: the previous stored week's Sunday is not the day before this Monday.
+    const later = next({ ...four, sessionsPerWeek: 5 }, week(four), "2026-12-07");
+    expect(later.sessions[0].weekday).toBe(1);
   });
 
   it("is pure: the same input gives an equal week and the input is not changed", () => {

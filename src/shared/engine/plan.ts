@@ -20,6 +20,7 @@ import {
   RUN_TYPES,
   STARTING_VOLUME,
   STRENGTH_TEMPLATES,
+  TEMPLATE_BODY_PARTS,
   type Equipment,
   type Experience,
   type MainFocus,
@@ -156,10 +157,13 @@ export type NextWeekInput = {
 
 /**
  * Generates a later week of a program (FR4): every R9 day of the profile's pattern. Each session
- * copies the content of the previous week's session of the same template or run type, matched by
- * occurrence (the second `upper` copies the second `upper`). A template or run type the previous
- * week did not have gets the starting values. The logs then move loads, reps and distances by R6,
- * R7 and R12 (Story 3.4); without logs nothing changes.
+ * copies the content of the previous week's session of the same template or run type: a strength
+ * session the one at the same occurrence (the second `upper` copies the second `upper`) when it
+ * still fits the profile, else another one of the template that does; a run the latest run of its
+ * type. A session with nothing that fits gets the starting values. The logs then move loads, reps
+ * and distances by R6, R7 and R12 (Story 3.4); without logs nothing changes. A Monday session that
+ * trains a body part the previous Sunday trained is left out, so a new session count never breaks
+ * R3 across the week boundary (code review Epic 2).
  */
 export function generateNextWeek(input: NextWeekInput): WeekPlan {
   const { previous, profile, exercises, fastShortRunKm } = input;
@@ -169,19 +173,27 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
   if (profile.focus === "strength") {
     const fresh = strengthSessions(profile, exercises, dates);
     const earlier = previous.sessions.filter((s): s is StrengthSession => s.kind === "strength");
+    // A session copies only when its exercises are all still allowed where the user trains (R5),
+    // and it has the slots and sets the current profile plans (FR3): content made before a change
+    // of experience or main focus, or the other arm exercise, is not copied.
+    const fits = (match: StrengthSession, session: StrengthSession) =>
+      match.exercises.every((planned) =>
+        candidates(exercises, planned.pattern, profile.equipment).some(
+          (e) => e.id === planned.exerciseId,
+        ),
+      ) && sameSlots(match.exercises.map(fullExercise), session.exercises);
     const seen = new Map<StrengthTemplate, number>();
     const sessions = fresh.map((session) => {
       const occurrence = seen.get(session.template) ?? 0;
       seen.set(session.template, occurrence + 1);
-      const match = earlier.filter((s) => s.template === session.template)[occurrence];
-      // Only a session whose exercises are all still allowed where the user trains is copied (R5).
-      const allowed = match?.exercises.every((planned) =>
-        candidates(exercises, planned.pattern, profile.equipment).some(
-          (e) => e.id === planned.exerciseId,
-        ),
-      );
+      const sameTemplate = earlier.filter((s) => s.template === session.template);
+      const atOccurrence = sameTemplate[occurrence];
+      const match =
+        atOccurrence && fits(atOccurrence, session)
+          ? atOccurrence
+          : sameTemplate.find((s) => fits(s, session));
       // An R8 reduction is not carried forward: the next week copies the full set count.
-      const base = match && allowed ? match.exercises.map(fullExercise) : session.exercises;
+      const base = match ? match.exercises.map(fullExercise) : session.exercises;
       // R6 and R12 from the logs; without logs the values are the previous week's (Story 3.4).
       const progressed = base.map((e) => {
         const next = progressExercise(
@@ -193,14 +205,21 @@ export function generateNextWeek(input: NextWeekInput): WeekPlan {
       });
       return { ...session, exercises: progressed };
     });
-    return { weekStart: start, sessions, fastShortRunKm: null };
+    const sunday = earlier.find((s) => s.date === addDays(start, -1));
+    return {
+      weekStart: start,
+      sessions: sessions.filter((s) => !(s.date === start && sunday && sharesBodyPart(sunday, s))),
+      fastShortRunKm: null,
+    };
   }
 
   const fixedFastKm = fastShortRunKm ?? startingRunDistances(profile).fastShortKm;
   const earlierRuns = previous.sessions.filter((s): s is RunSession => s.kind === "run");
   const copied = runSessions(profile, dates).map((run) => {
     if (run.runType === "fast_short") return { ...run, distanceKm: fixedFastKm };
-    const match = earlierRuns.find((r) => r.runType === run.runType);
+    // The latest run of the type: after a change of the longest run in the middle of the previous
+    // week, it is the one planned from the current profile.
+    const match = earlierRuns.findLast((r) => r.runType === run.runType);
     return match ? { ...run, distanceKm: match.fullDistanceKm ?? match.distanceKm } : run;
   });
   // R7 and R12 from the logs, per run type (Story 3.4).
@@ -489,6 +508,29 @@ function fillSlots(
     });
   }
   return chosen;
+}
+
+/**
+ * Whether two sessions have the same slots: as many exercises, each with the same set count and the
+ * same movement pattern or its fallback (a coach swap to a home exercise may use the fallback).
+ */
+function sameSlots(a: readonly PlannedExercise[], b: readonly PlannedExercise[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((x, i) => {
+      const y = b[i];
+      const samePattern =
+        x.pattern === y.pattern ||
+        PATTERN_FALLBACK[x.pattern] === y.pattern ||
+        PATTERN_FALLBACK[y.pattern] === x.pattern;
+      return samePattern && x.sets === y.sets;
+    })
+  );
+}
+
+/** Whether two strength sessions train a body part in common (R3). */
+function sharesBodyPart(a: StrengthSession, b: StrengthSession): boolean {
+  return TEMPLATE_BODY_PARTS[a.template].some((p) => TEMPLATE_BODY_PARTS[b.template].includes(p));
 }
 
 /** A planned exercise at its full set count, without the R8 marker (Story 4.2). */
