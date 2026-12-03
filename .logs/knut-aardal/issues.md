@@ -38,5 +38,5 @@
 - [ ] 2026-11-26 [story-1-4-demo](986-2026-11-26-09-14-11-story-1-4-demo.md) — `npm test` hopper stille over integrasjonstestene uten lokal `.env`; gi tydelig melding eller dokumenter bedre
 - [ ] 2026-11-26 [story-1-5-slett-konto](985-2026-11-26-09-47-02-story-1-5-slett-konto.md) — Test at feilmeldingen ved mislykket kontosletting vises i dialogen (se deferred-work.md)
 - [ ] 2026-11-30 [prompts-i-sesjonslogg](983-2026-11-30-20-46-04-prompts-i-sesjonslogg.md) — Eksporter et utvalg KI-økter (PRD, arkitektur, et par stories) til `.docs/` som bevis for kriterium 1; eldre logger mangler ordrette prompts
-- [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — PR fra `chore/code-review-epic-1` må lages og flettes
+- [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — Gruppa går gjennom og fletter PR #74 (code review Epic 1)
 - [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — Kodegjennomgang av Epic 2 og Epic 3, én om gangen (story 2.1 sitt øvelsesbibliotek med Epic 2)
