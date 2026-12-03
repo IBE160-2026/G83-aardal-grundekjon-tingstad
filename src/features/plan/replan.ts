@@ -276,26 +276,24 @@ async function applyPlan(
 /**
  * The slot ids for the new version's sessions in date order (AD-8): a session before today, or a
  * logged one from today, keeps the slot of the session on its date; the other sessions from today
- * take the old unlogged slots from today in date order. When those run out a new slot is made, and
- * an unused slot gets no row.
+ * take the old unlogged slots from today in date order. `undefined` where no old slot is left, so
+ * `storeSessions` makes a new slot for that session only; an unused old slot gets no row.
  */
 function slotOrder(
   current: CurrentPlan,
   sessions: readonly PlannedSession[],
   today: CalendarDate,
   loggedDates: readonly CalendarDate[],
-): string[] {
+): (string | undefined)[] {
   const keepsSlot = (date: CalendarDate) => date < today || loggedDates.includes(date);
   const later = current.slotIds.filter((_, i) => !keepsSlot(current.week.sessions[i].date));
-  const ids: string[] = [];
+  const ids: (string | undefined)[] = [];
   for (const session of sessions) {
     if (keepsSlot(session.date)) {
       const index = current.week.sessions.findIndex((s) => s.date === session.date);
-      ids.push(current.slotIds[index]);
+      ids.push(index < 0 ? undefined : current.slotIds[index]);
     } else {
-      const next = later.shift();
-      if (!next) break;
-      ids.push(next);
+      ids.push(later.shift());
     }
   }
   return ids;
