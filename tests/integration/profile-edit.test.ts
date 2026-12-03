@@ -128,4 +128,38 @@ describe.skipIf(!DATABASE_URL)("editing the profile (Story 2.6)", () => {
     expect(programs.filter((p) => p.isCurrent).map((p) => p.focus)).toEqual(["running"]);
     expect(programs).toHaveLength(2);
   });
+
+  it.each([
+    ["lowered", "3", 2],
+    ["raised", "20", 10],
+  ])(
+    "gives a new fast short run when the longest run is %s, this week and on the program (R7)",
+    async (_, longestRun, fastKm) => {
+      const id = randomUUID();
+      await getDb()
+        .insert(user)
+        .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+      // Profile D (Appendix B): the fast short run starts at 7.5 km.
+      const before = { focus: "running", goal: "half_marathon", longestRunKm: 15 } as const;
+      await saveProfile(id, { ...before, experience: "experienced", sessionsPerWeek: 4 });
+      await getCurrentWeek(id, MONDAY);
+      const fastRun = async () => {
+        const [current] = await getDb().select().from(program).where(eq(program.userId, id));
+        return current.fastShortRunKm;
+      };
+      expect(await fastRun()).toBe(7.5);
+
+      const answers = { focus: "running", goal: "half_marathon", longestRun, sessionsPerWeek: 4 };
+      const preview = await previewProfileEdit(id, answers, MONDAY);
+      const base = preview.ok ? preview.data.base : "";
+      expect(await saveProfileEdit(id, answers, base, MONDAY)).toEqual({ ok: true, data: null });
+
+      // Lowered to 3 km the fast run is 2 km, not 7.5 km over the new limit; raised to 20 km it is
+      // 10 km. Both on the program, for the later weeks, and on Wednesday's run this week.
+      expect(await fastRun()).toBe(fastKm);
+      const week = await getCurrentWeek(id, MONDAY);
+      const fast = week?.sessions.filter((s) => s.nameKey === "fast_short");
+      expect(fast?.map((s) => s.distanceKm)).toEqual([fastKm]);
+    },
+  );
 });

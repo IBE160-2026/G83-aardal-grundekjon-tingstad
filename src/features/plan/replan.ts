@@ -152,10 +152,23 @@ function planChange(
     exercises: getExercises(),
     programStart: current.programStart,
     today,
-    fastShortRunKm: current.fastShortRunKm,
+    // Null makes the engine work the fast short run out again from the new profile.
+    fastShortRunKm: changesLongestRun(before, after) ? null : current.fastShortRunKm,
     loggedDates,
   });
   return { kind: "version", before: current.week, after: next };
+}
+
+/**
+ * A changed longest run gives the program a new fixed fast short run, up or down (R7), so the fast
+ * run is never longer than the new limit (code review Epic 2, decision 2026-12-03).
+ */
+export function changesLongestRun(before: ProfileInput, after: ProfileInput): boolean {
+  return (
+    before.focus === "running" &&
+    after.focus === "running" &&
+    before.longestRunKm !== after.longestRunKm
+  );
 }
 
 function linesFor(plan: Plan, before: ProfileInput, after: ProfileInput): string[] {
@@ -216,6 +229,13 @@ export async function replanFromToday(
     if (plan.kind === "program") {
       await startProgram(tx, userId, current.programId, after, plan.after, today);
       return "changed";
+    }
+    // The later weeks read the fast short run from the program, also when no day this week changes.
+    if (plan.after.fastShortRunKm !== current.fastShortRunKm) {
+      await tx
+        .update(program)
+        .set({ fastShortRunKm: plan.after.fastShortRunKm })
+        .where(and(eq(program.id, current.programId), eq(program.userId, userId)));
     }
     if (changedDays(plan.before, plan.after).length === 0) return "unchanged";
 
