@@ -149,4 +149,124 @@ Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low`
 
 ## Del 2: funksjoner, UI og database
 
-Ikke gjennomgått ennå.
+Del 2 er om lag 4 985 linjer, så den er delt i to:
+
+- **2a:** kildekoden (`src/features`, `src/app`, `src/shared/ui`, `src/shared/db`), 2 975 linjer.
+- **2b:** testene (`tests/integration`, `tests/e2e`). Ikke gjennomgått ennå.
+
+## Del 2a: funksjoner, UI og database (kildekode)
+
+**Resultat:** 1 til beslutning, 9 å rette, 1 utsatt, 21 avvist (etter at like funn fra flere lag er slått sammen). Hvert funn er etterprøvd mot koden på `chore/code-review-epic-2`, som har `main` (`504177f`) og rettelsene fra del 1. Beslutningen er tatt, og alle 10 funn er rettet på samme branch (se «Rettet» under del 2a).
+
+### Til beslutning
+
+- [x] [Review][Decision] **medium: Planendringen og profilen lagres ikke i én transaksjon.** [`src/features/profile/edit.ts:97-99`]
+  - `replanFromToday` committer sin egen transaksjon, og `saveProfile` kjører etterpå, utenfor den. Feiler lagringen av profilen, har planen ny versjon eller nytt program mens profilen er den gamle.
+  - Et nytt forsøk fra samme skjema får «stale», fordi versjonen har flyttet seg. Etter en ny lasting retter det seg ved en versjonsendring. Ved bytte av fokus eller løpemål startes derimot enda et nytt program.
+  - Spec 2.6 sier at det å beholde programmet gir én ny versjon «in one transaction», og commit-meldingen til `81c294d` sier «saves a confirmed change once».
+  - Fra Blind Hunter, Edge Case Hunter og Acceptance Auditor.
+  - Valg: (a) lagre profilen i samme transaksjon, ved at `saveProfile` tar imot `tx` og `replanFromToday` kaller den, eller (b) utsette, fordi det krever en databasefeil akkurat mellom de to skrivingene.
+  - **Beslutning (Knut):** rette det (a). KI-en anbefalte (a). Knut ba om en forklaring av fordeler og ulemper på norsk før han valgte.
+
+### Å rette
+
+- [x] [Review][Patch] **medium: «Avbryt» og Escape lukker dialogen mens «Bekreft» kjører, men endringen lagres likevel.** [`src/features/profile/components/profile-edit-form.tsx:228-244`]
+  - Brukeren tror endringen er avbrutt, og blir så sendt til Uke med den nye planen.
+  - Rettelse: `disabled={pending}` på «Avbryt», og `onClose` gjør ingenting mens `pending`.
+- [x] [Review][Patch] **medium: Ingen test sjekker at en endring av bare antall økter lagrer profilen.** [`tests/integration/profile-edit.test.ts`]
+  - `replanFromToday` gir `unchanged`, og `saveProfileEdit` lagrer da profilen. Ingen test går den veien, så det nye antallet kan slutte å bli lagret uten at noen test feiler.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **medium: Ingen test sjekker at en løper beholder erfaringen sin.** [`src/features/profile/edit.ts:56-60`]
+  - Uten flettingen får en erfaren løper (demoprofil D) bekreftelsesdialogen for uendrede svar, og «Bekreft» setter erfaringen til `beginner`.
+  - Rettelse: test at uendrede svar gir `unchanged`, og at erfaringen er `experienced` etter en endring av lengste løpetur.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **medium: `chooseProgramAction` og feltnavnet i programkortet er ikke testet.** [`src/features/plan/actions.ts`, `src/features/plan/components/program-card.tsx`]
+  - Et annet feltnavn enn `answer` ville gjøre begge knappene i uke 9 virkningsløse, og CI ville vært grønn.
+  - Rettelse: integrasjonstest av handlingen med `answer=new`, `answer=continue`, en ugyldig verdi og uten innlogging.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **low: Linjene i dialogen for nytt program er ikke testet.** [`src/features/plan/replan.ts:144-146`]
+  - Filteret som tar bort dager før i dag, kan fjernes uten at noen test feiler. Dialogen ville da vise endringer på dager som er historie.
+  - Rettelse: sjekk `preview.lines` i testen for bytte av fokus på en onsdag.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **low: Dagens hviledag har motstridende klasser for ramme og luft.** [`src/features/plan/components/week-view.tsx:52-54`]
+  - `border-border p-4` og `border-2 border-primary p-5` står sammen. Hvilken som vinner, avgjøres av rekkefølgen i generert CSS. Raden for en økt bruker riktig valg mellom dem.
+  - Fra Blind Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **low: Noen spørringer filtrerer ikke på `user_id`, og `getSession` gjør ikke det kommentaren sier.** [`src/features/plan/week.ts:165-168`, `getSession`]
+  - Spec 2.3 sier at hver spørring filtrerer på `user_id`. Oppslaget av eksisterende uke i `ensureCurrentWeek` og `versionSession` i `getSession` gjør det ikke. Det kan ikke utnyttes, fordi programmet og plassen alt er brukerens.
+  - Kommentaren sier «current plan week», men spørringen gir enhver av brukerens plasser. Rettelse: rett kommentaren.
+  - Fra Blind Hunter, Edge Case Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **low: `slotOrder` avbryter med `break` og stoler på at `storeSessions` lager resten.** [`src/features/plan/replan.ts:263-289`]
+  - Går de gamle plassene tom før en logget økt senere i uka, får den loggede økta en ny plass (brudd på AD-8). I dag kan det ikke skje, fordi uka beholder sitt mønster, men kommentaren beskriver ikke det funksjonen gjør.
+  - Rettelse: gi plassen `undefined` i stedet for `break`, og rett kommentaren.
+  - Fra Blind Hunter, Edge Case Hunter og Verification Gap.
+- [x] [Review][Patch] **low: Fremdriftslinja leses to ganger og har ingen tekstverdi.** [`src/shared/ui/progress-bar.tsx:15-21`]
+  - Den synlige teksten og `aria-label` er like. Rettelse: `aria-labelledby` til teksten og `aria-valuetext={label}`.
+  - Fra Blind Hunter.
+
+### Utsatt
+
+- [x] [Review][Defer] **low: E2E-sjekken for skjult teller i en tom uke kunne aldri feile.** [`tests/e2e/uke.spec.ts`] — utsatt: regex-en manglet `\`, og grenen finnes ikke lenger i testen på `main`. En tom første uke kan ikke styres fra E2E. Hører til del 2b.
+
+### Avvist
+
+**Blind Hunter**
+
+- `false` Onboarding lagrer profilen før planen: feiler `ensureCurrentWeek`, kaller Uke den igjen og lager planen.
+- `false` En løpetur uten distanse gir en tom liste: `storeSessions` lagrer alltid distanse for løpeturer.
+- `false` Ikke noe banner resten av uke 9 etter «Fortsett med dette»: spec 2.7 krever det («card replaces the banner for the whole week, also after «Fortsett med dette»»).
+- `low` `distanceKm ?? 0`: krever en løpetur uten distanse, som koden aldri lagrer. En CHECK krever ny migrering.
+- `low` Ingen CHECK på `focus`, `kind` og `user_id` mot forelderen: all skriving går gjennom `plan`, og skriveveiene er testet.
+- `low` Meldinger og typer er kopiert mellom onboarding og redigering: krever en ny delt modul, og E2E-testene sjekker tekstene.
+- `low` Redigeringen sjekker ikke manglende svar i nettleseren: tjeneren svarer «Sjekk svarene dine», og de tomme valgene er synlige.
+- `low` Profilen viser «12,25 km» og planen «7,0 km»: profilen viser det brukeren skrev.
+- `low` 404 for en annens økt får status 200: følger av strømming med `loading.tsx` og krever ny rutestruktur.
+- `low` Uke skriver til databasen ved visning, og `getProfile` er uten `cache()`: valgt i AD-13.
+- `low` `key={exercise.name}` kan gjentas: de 50 navnene i biblioteket er unike.
+- `low` `isRenewalWeek` får `now`, ikke `today`: samme resultat.
+
+**Edge Case Hunter**
+
+- `false` Spørsmålet i uke 9 vises aldri hvis brukeren ikke åpner appen den uka: spec 2.7 sier bare uke 9 (`programWeek === 9`).
+- `false` Svaret «new» lagres uten nytt program hvis profilen ikke er styrke: `chooseRenewal` sjekker fokus før transaksjonen (`renewal.ts:71`).
+
+**Acceptance Auditor**
+
+- `low` To samtidige onboarding-poster med ulike svar kan overskrive profilen: krever to faner på siste steg samtidig. Rettelsen krever en ny skrivevei.
+- `low` To ulike endringer som begge gir `unchanged`, lagrer begge profilen: avvist alt i spec 2.6-triagen (siste vinner, planen uendret).
+- `low` `changeLines` ligger i plan-slicen og bruker hele dagnavn: plasseringen er dokumentert i spec 2.6, og eksemplene i spec-en er eksempler. Rettelsen er å endre spec-en.
+- `low` Meldingen ved «stale» har «og prøv igjen» til slutt: rettelsen er å endre spec-en.
+- `low` `replanWeek` har flere parametre enn spec-en: følger beslutningen 2026-11-28. Rettelsen er å endre spec-en.
+- `low` Klokka leses i server-handlingene: de er inngangspunkter som sidene (AD-13). Rettelsen er å endre spec-en.
+- `low` En tom uke viser en setning, ikke «0 av 0 økter»: setningen er tydeligere. Rettelsen er å endre spec-ens notat.
+
+**Verification Gap**
+
+- Ingen avviste funn.
+
+### Rettet
+
+| Funn | Rettelse |
+| --- | --- |
+| Plan og profil i to transaksjoner (beslutning D1) | `replanFromToday` lagrer profilen sist i sin egen transaksjon, så en feil i lagringen ruller tilbake planendringen. `saveProfile` tar imot en valgfri transaksjon. `saveProfileEdit` lagrer ikke lenger profilen selv |
+| «Avbryt» under «Bekreft» | «Avbryt» er deaktivert, og dialogen lukkes ikke med Escape mens endringen lagres |
+| Dagens hviledag | Ramme og luft velges med et enten–eller, som for raden med økt |
+| `user_id` i spørringene | `ensureCurrentWeek` og `getSession` filtrerer på `user_id` i alle tabellene. Kommentaren til `getSession` sier nå at den gir enhver av brukerens økter |
+| `slotOrder` | Gir `undefined` der ingen gammel plass er igjen, så bare den økta får ny plass. Kommentarene til `slotOrder` og `storeSessions` er rettet |
+| Fremdriftslinja | `aria-labelledby` peker på den synlige teksten, og `aria-valuetext` er satt |
+| Tester for antall økter, løperens erfaring, linjene ved nytt program og knappene i uke 9 | Se «Nye tester» |
+
+**Nye tester:**
+
+- `tests/integration/profile-edit.test.ts`:
+  - En feil i lagringen av profilen lagrer verken plan eller profil, både ved ny versjon og ved nytt program. Det samme skjemaet går gjennom én gang når det sendes på nytt.
+  - Bare nytt antall økter lagrer profilen uten ny versjon.
+  - En erfaren løper beholder erfaringen, og uendrede svar gir «Du har ikke endret noe».
+- `tests/integration/plan.test.ts`: linjene for nytt fokus på en onsdag nevner bare dager fra onsdag.
+- Ny fil `tests/integration/renewal-action.test.ts`: `chooseProgramAction` med `continue`, `new`, en ugyldig verdi, uten verdi og uten innlogging. Systemklokka settes til uke 9.
+
+**Kontroll:**
+
+- Vitest: 559 bestått, 1 hoppet over (som før), mot Postgres fra `docker compose`.
+- Playwright `onboarding`, `profile-edit`, `uke` og `demo`: 40 bestått. Én axe-test i `demo` feilet én gang og besto da den ble kjørt på nytt (11 av 11).
+- `npm run lint`, `npm run format:check` og `tsc --noEmit` er grønne.
+- Mot den gamle koden feiler de to transaksjonstestene, slik de skal. De andre nye testene dekker oppførsel som allerede var riktig, men som ingen test passet på (funn fra Verification Gap).
