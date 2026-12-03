@@ -36,9 +36,11 @@
 - [x] 2026-11-26 [story-1-6-publiser-appen](992-2026-11-26-18-44-00-story-1-6-publiser-appen.md) — push grenen feat/story-1.6-publiser-appen og lag PR (løst 2026-11-26)
 - [ ] 2026-11-26 [story-2-2-planmotor](991-2026-11-26-21-20-00-story-2-2-planmotor.md) — push grenen feat/story-2.2-planmotor og lag PR
 - [ ] 2026-11-26 [story-2-2-planmotor](991-2026-11-26-21-20-00-story-2-2-planmotor.md) — presiser R3 i PRD Appendix A: muskelgrupper (bein, push, pull) i stedet for overkropp og underkropp, og avgjør om rask kort tur er en hard økt
-- [ ] 2026-11-26 [story-2-3-ukeplan](990-2026-11-26-21-55-00-story-2-3-ukeplan.md) — kjør db:migrate mot Supabase før redeploy av Story 2.3 (migrering 0003)
+- [x] 2026-11-26 [story-2-3-ukeplan](990-2026-11-26-21-55-00-story-2-3-ukeplan.md) — kjør db:migrate mot Supabase før redeploy av Story 2.3 (migrering 0003) (løst 2026-11-30: alle 12 migreringer kjørt mot Supabase)
 - [ ] 2026-11-26 [story-2-3-ukeplan](990-2026-11-26-21-55-00-story-2-3-ukeplan.md) — push grenen feat/story-2.3-ukeplan og lag PR
 - [x] 2026-11-26 [story-2-3-ukeplan](990-2026-11-26-21-55-00-story-2-3-ukeplan.md) — tom første uke for nye brukere fredag–søndag viser nå «kommer mandag» (løst 2026-11-26)
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — push grenen feat/story-2.4-onboarding og lag PR
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — finn årsaken til at første plan etter onboarding av og til tar over 5 s under belastning
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — løping lagres med experience beginner siden onboarding ikke spør; revurder i Story 2.6
+- [ ] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Knut og Caroline eksporterer egne prompts fra lokale Claude Code-transkripsjoner til `.docs/prompts/`
+- [ ] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Fyll ut [SPØR]-punktene i `.docs/reflection-report.md` (student-ID, personlige refleksjoner, etikk, 4.2–4.4)
