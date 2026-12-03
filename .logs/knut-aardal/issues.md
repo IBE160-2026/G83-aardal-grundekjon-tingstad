@@ -42,4 +42,4 @@
 - [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — Kodegjennomgang av Epic 2 og Epic 3, én om gangen (story 2.1 sitt øvelsesbibliotek med Epic 2)
 - [ ] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Kodegjennomgang av Epic 2 del 2: funksjoner, UI og database i `0ebe801..fdc561e`
 - [ ] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Beslutt hva neste uke gjør når lengste løpetur er senket etter ukas siste rolige tur (kan bryte R7; se deferred-work.md)
-- [ ] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Gruppa går gjennom og fletter PR-en for `chore/code-review-epic-2`
+- [ ] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Gruppa går gjennom og fletter PR #76 (`chore/code-review-epic-2`)
