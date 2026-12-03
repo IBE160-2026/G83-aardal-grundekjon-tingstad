@@ -44,5 +44,6 @@
 - [ ] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Beslutt hva neste uke gjør når lengste løpetur er senket etter ukas siste rolige tur (kan bryte R7; se deferred-work.md)
 - [x] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Gruppa går gjennom og fletter PR #76 (`chore/code-review-epic-2`) (løst 2026-12-03)
 - [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Kodegjennomgang av Epic 2 del 2b: testene (`tests/integration`, `tests/e2e`) i `0ebe801..fdc561e`
-- [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Ny PR for rettelsene fra del 2a (PR #76 er alt flettet)
+- [x] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Ny PR for rettelsene fra del 2a (PR #76 er alt flettet) (løst 2026-12-03: PR #77)
 - [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Utsatt: ingen test sjekker at en tom første uke viser meldingen og ingen teller (se deferred-work.md)
+- [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Gruppa går gjennom og fletter PR #77 (`chore/code-review-epic-2-del-2a`)
