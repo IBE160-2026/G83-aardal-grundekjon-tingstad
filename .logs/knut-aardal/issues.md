@@ -48,4 +48,5 @@
 - [x] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Utsatt: ingen test sjekker at en tom første uke viser meldingen og ingen teller (se deferred-work.md) (løst 2026-12-03)
 - [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Gruppa går gjennom og fletter PR #77 (`chore/code-review-epic-2-del-2a`)
 - [ ] 2026-12-03 [code-review-epic-2-del-2b](979-2026-12-03-21-12-57-code-review-epic-2-del-2b.md) — Axe-testen i lys modus i `demo.spec.ts` feiler av og til ved parallell kjøring (`target-size` under fanelinja; `scrollToEnd` før siden er ferdig)
-- [ ] 2026-12-03 [code-review-epic-2-del-2b](979-2026-12-03-21-12-57-code-review-epic-2-del-2b.md) — Push `chore/code-review-epic-2-del-2b` og lag PR (bygger på PR #77)
+- [x] 2026-12-03 [code-review-epic-2-del-2b](979-2026-12-03-21-12-57-code-review-epic-2-del-2b.md) — Push `chore/code-review-epic-2-del-2b` og lag PR (bygger på PR #77) (løst 2026-12-03: PR #78)
+- [ ] 2026-12-03 [code-review-epic-2-del-2b](979-2026-12-03-21-12-57-code-review-epic-2-del-2b.md) — Gruppa går gjennom og fletter PR #78 (`chore/code-review-epic-2-del-2b`)
