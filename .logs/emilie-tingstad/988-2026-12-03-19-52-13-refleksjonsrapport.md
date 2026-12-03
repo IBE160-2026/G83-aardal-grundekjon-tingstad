@@ -29,6 +29,22 @@ Lage et førsteutkast til gruppens refleksjonsrapport fra malen i `.docs/reflect
 
 > vi lar de være i sin egen fil, så bare glem det. Vi vil ikke at sensor skal tro vi har endret noe på sesjonsloggene.
 
+> Videre for refleksjonsrapporten:
+> 3.2
+> En oppstartsutfordring for oss var at ingen av oss hadde jobbet med GIT før, så det tok litt tid før vi lærte oss hvordan man skulle bruke git pull, push og om vi skulle bruke PR eller ikke. Vi fikk en del hjelp av claude med å forstå dette bedre. […]
+> - En annen utfordring var at vi alle er i fulltidsjobb og det ikke alltid er like enkelt å finne tid for å diskutere med unntak av våre faste søndagsmøter. […]
+>
+> [Fullstendig tekst: ventet på BMAD-gjennomgang i forelesning, mye arbeid i november, fordelte builden og lot Claude gjøre mer enn ønsket. Innholdet står i rapportens kapittel 3.2.]
+
+> For kapittel 4:
+> 4.1
+> Effektivitet og produktivitet:
+> - Prosessen har definitivt gått mye raskere pga. AI. Det meste av byggingen ble gjort på under en uke, og grunnet vår mangel på programmeringskompetanse hadde vi aldri klart å bygge dette på så kort tid selv. […]
+>
+> [Fullstendig tekst for 4.1–4.4: BMAD og Party Mode, API-nøkler, KI som fant hull i PRD og regler (noen ganger for mye), avhengighet, fallgruven med KI-anbefalinger, kontekstvindu og tokenbruk, sammenligning uten KI og samlet vurdering. Innholdet står i rapportens kapittel 4.]
+
+> veldig fint, lag en branch på dette så knut og caroline får tilgang
+
 ### Plan
 - Leste malen, sensorveiledningen, sporbarhetsmatrisen, brief, README, git-statistikk, kodegjennomgangen av Epic 4, endringsforslaget fra 16.11 og seksjonene «KI-forslag vi avviste» i alle sesjonslogger.
 - Skrev utkastet med det som kan belegges i repoet, og merket alt annet med **[SPØR]**.
@@ -46,6 +62,7 @@ Lage et førsteutkast til gruppens refleksjonsrapport fra malen i `.docs/reflect
 - Ny `.docs/prompts/emilie-tingstad.md`: Emilies prompts ordrett fra 7 økter (31.10–30.11), med lenke til tilhørende sesjonslogger. Et søk etter nøkler og fjernede verdier ga ingen treff.
 - `.docs/reflection-report-template.md` (malen fra foreleser) er lagt til i repoet.
 - Pull til `504177f` (PR #74, kodegjennomgang Epic 1). Arbeidet er committet på branchen `docs/refleksjonsrapport` og pushet.
+- Kapittel 3.2 og 4.1–4.4 er skrevet om med gruppens svar: Git var nytt for alle, vi ventet på BMAD-gjennomgangen, tidspress i november, fulltidsjobb og søndagsmøter, læring, avhengighet og sammenligning uten KI. Claude presiserte en egen påstand i 3.2 som ikke stemte: PR-er ble brukt allerede i oktober, men regelen om én PR per story kom med byggingen.
 - `issues.md`: tok med Emilies ukommitterte avkrysning fra 30.11 (migrering 0003 kjørt mot Supabase).
 
 ### Åpne punkter
