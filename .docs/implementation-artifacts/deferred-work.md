@@ -31,3 +31,9 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-1-talk-to-the-coach.md`
   summary: Messages over the daily limit are still stored (user message plus limit reply), so the limit stops provider calls but not database writes.
   evidence: `claim` inserts before `countCoachMessage` in `src/features/coach/chat.ts`. Same root cause as the deferred Epic 1 rate limiting.
+
+## Deferred from: code review of Epic 2, part 1 (2026-12-03)
+
+- source_spec: `.docs/implementation-artifacts/spec-2-6-edit-my-profile-and-running-goal.md`
+  summary: A longest run lowered after the week's last easy short run (or after a logged long run) leaves no run planned from the new profile; the next week copies the old distance, and `progressRuns` never lowers a distance, so it can exceed the R7 limit.
+  evidence: `generateNextWeek` copies `earlierRuns.findLast(...)` in `src/shared/engine/plan.ts`. Found while fixing the review findings; needs a decision: copy and cap at the limit, or use the starting distance. See [code-review-epic-2.md](code-review-epic-2.md).
