@@ -170,7 +170,6 @@ test("logging in without a profile goes to onboarding, and every app page redire
     await expect(page, path).toHaveURL(/\/onboarding$/);
   }
 
-  await page.goto("/profil").catch(() => undefined);
   await page.context().clearCookies();
   await page.goto("/logg-inn");
   await page.getByLabel("E-post").fill(email);
@@ -236,14 +235,41 @@ test.describe("axe finds no WCAG 2.2 AA violations on the onboarding steps", () 
       await next(page).click();
       await scan("where");
     });
+
+    test(`running steps and the error under the km field, in ${theme}`, async ({
+      page,
+      baseURL,
+    }) => {
+      await page.context().addCookies([{ name: "theme", value: theme, url: baseURL }]);
+      const scan = (label: string) =>
+        new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+          .analyze()
+          .then((result) => expect(result.violations, `${label} ${theme}`).toEqual([]));
+
+      await register(page);
+      await radio(page, /^Løping/).check();
+      await next(page).click();
+      await radio(page, "10 km").check();
+      await page.getByLabel("Lengste løpetur så langt (km)").fill("abc");
+      await scan("running step 2");
+      await next(page).click();
+      await radio(page, "3").check();
+      await page.getByRole("button", { name: "Lag planen" }).click();
+
+      // The server sends the user back with the error under the field.
+      const field = page.getByLabel("Lengste løpetur så langt (km)");
+      await expect(field).toHaveAccessibleDescription(/mellom 1 og 50 km/);
+      await scan("running step 2 with error");
+    });
   }
 });
 
 test.describe("at 320 px and 200 % text", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  test("no step scrolls sideways, and motion is off with reduced motion", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+  // Reduced motion is checked for the whole app in theme.spec.ts.
+  test("no step scrolls sideways", async ({ page }) => {
     await register(page);
     await page.addStyleTag({ content: "html { font-size: 200%; }" });
     expect(await scrollsSideways(page)).toBe(false);
