@@ -4,12 +4,12 @@ import { previewReplan, replanFromToday } from "@/features/plan/api";
 import { type ActionResult, fail, ok } from "@/shared/lib/result";
 
 import { ANSWER_MESSAGES, answersSchema, type ProfileAnswers, toProfile } from "./answers";
-import { getProfile, saveProfile } from "./profile";
+import { getProfile } from "./profile";
 import { type ProfileInput, profileInputSchema } from "./schemas";
 
 // «Rediger profil» (Story 2.6, FR3, AD-7). The answers are validated like onboarding. The preview
-// shows what the change does to this week. The confirmed change replans the week through plan.api,
-// and then the profile is saved, so a stale change saves nothing.
+// shows what the change does to this week. The confirmed change replans the week and saves the
+// profile through plan.api in one transaction, so a stale change saves nothing.
 
 export const EDIT_MESSAGES = {
   ...ANSWER_MESSAGES,
@@ -77,8 +77,8 @@ export async function previewProfileEdit(
 }
 
 /**
- * Applies a confirmed change: plan.api replans from today (or starts a new program), then the
- * profile is saved. Sending it again after it went through finds an unchanged profile and does
+ * Applies a confirmed change: plan.api replans from today (or starts a new program) and saves the
+ * profile in the same transaction. Sending it again after it went through finds an unchanged profile and does
  * nothing more (NFR9); a change built on an older plan is rejected as stale.
  */
 export async function saveProfileEdit(
@@ -96,6 +96,5 @@ export async function saveProfileEdit(
   }
   const result = await replanFromToday(userId, { before, after, base, now });
   if (result === "stale") return fail("stale", EDIT_MESSAGES.stale);
-  await saveProfile(userId, after);
   return ok(null);
 }
