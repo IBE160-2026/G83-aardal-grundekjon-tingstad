@@ -21,6 +21,11 @@ function portOf(url: string): string {
   }
 }
 
+/** Connection options for `url`: prepared statements are off behind Supabase's pooler. */
+export function connectionOptions(url: string): { prepare: boolean } {
+  return { prepare: portOf(url) !== POOLER_PORT };
+}
+
 /** Returns the shared database client, created on first use from `DATABASE_URL`. */
 export function getDb(): Database {
   if (!cache.flexptDb) {
@@ -28,8 +33,7 @@ export function getDb(): Database {
     if (!url) {
       throw new Error("DATABASE_URL is not set (see .env.example).");
     }
-    const pooled = portOf(url) === POOLER_PORT;
-    cache.flexptDb = drizzle(postgres(url, { prepare: !pooled }), { schema });
+    cache.flexptDb = drizzle(postgres(url, connectionOptions(url)), { schema });
   }
   return cache.flexptDb;
 }

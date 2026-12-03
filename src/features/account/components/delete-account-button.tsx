@@ -31,11 +31,10 @@ export function DeleteAccountButton() {
         title="Slett konto"
         description="Vil du slette kontoen? Profil, planer, logger og meldinger slettes for alltid."
       >
-        {error ? (
-          <p role="alert" className="text-body text-error">
-            {error}
-          </p>
-        ) : null}
+        {/* Always on the page, so screen readers announce the message when it appears. */}
+        <p role="alert" className="text-body text-error empty:hidden">
+          {error}
+        </p>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" className={SPLIT_BUTTON} onClick={() => setOpen(false)}>
             Avbryt

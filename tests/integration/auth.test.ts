@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 
+import { APIError } from "better-auth/api";
 import { inArray, like } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loginAction, logoutAction, registerAction } from "@/features/account/api";
+import { MESSAGES } from "@/features/account/schemas";
+import { getAuth } from "@/shared/auth/server";
 import { withUser } from "@/shared/auth/session";
 import { getDb } from "@/shared/db/client";
 import { user } from "@/shared/db/schema";
@@ -217,6 +220,52 @@ describe.skipIf(!DATABASE_URL)("account: register, log in, log out (Story 1.2)",
     expect(wrongPassword).toEqual(expected);
     expect(hasSessionCookie()).toBe(false);
   });
+
+  it.each([
+    ["a server error from Better Auth", () => new APIError("INTERNAL_SERVER_ERROR")],
+    ["a failure outside Better Auth", () => new Error("database down")],
+  ])("login answers %s with the general error, not a wrong password", async (_name, error) => {
+    const spy = vi.spyOn(getAuth().api, "signInEmail").mockRejectedValueOnce(error());
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    try {
+      expect(await loginAction(null, form(address("brudd"), "hemmelig1"))).toEqual({
+        ok: false,
+        code: "unexpected",
+        message: MESSAGES.unexpected,
+      });
+      expect(logged).toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+      logged.mockRestore();
+    }
+    expect(hasSessionCookie()).toBe(false);
+  });
+
+  it.each([
+    ["a server error from Better Auth", () => new APIError("INTERNAL_SERVER_ERROR")],
+    ["a failure outside Better Auth", () => new Error("database down")],
+  ])(
+    "registration answers %s with the general error when no account was made",
+    async (_name, error) => {
+      const email = address(`brudd-${randomUUID().slice(0, 8)}`);
+      const spy = vi.spyOn(getAuth().api, "signUpEmail").mockRejectedValueOnce(error());
+      const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+      try {
+        expect(await registerAction(null, form(email, "hemmelig1"))).toEqual({
+          ok: false,
+          code: "unexpected",
+          message: MESSAGES.unexpected,
+        });
+        expect(logged).toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+        logged.mockRestore();
+      }
+      expect(await usersWith([email])).toHaveLength(0);
+    },
+  );
 
   it("logs in with the right password, in any case, and logs out again", async () => {
     const email = address("lise");

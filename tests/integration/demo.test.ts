@@ -5,6 +5,7 @@ import { eq, inArray, like } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { registerAction } from "@/features/account/api";
+import { DEMO_EMAIL_DOMAIN } from "@/features/account/demo";
 import { getProfile, saveProfile } from "@/features/profile/api";
 import * as profileModule from "@/features/profile/profile";
 import { startDemoAction } from "@/seed/actions";
@@ -14,6 +15,7 @@ import { getCurrentWeek } from "@/features/plan/api";
 import { DEMO_PROFILES } from "@/seed/demo-profiles";
 import { getAuth } from "@/shared/auth/server";
 import { isDemoSession } from "@/shared/auth/session";
+import * as dbClient from "@/shared/db/client";
 import { getDb } from "@/shared/db/client";
 import { account, profile, session, user } from "@/shared/db/schema";
 
@@ -252,6 +254,40 @@ describe.skipIf(!DATABASE_URL)("demo users (Story 1.4)", () => {
     }
     expect(await demoUserCount()).toBe(before);
     expect(await isDemoSession()).toBe(false);
+  });
+
+  it("a failed demo flag leaves no user behind, demo or not, and no session", async () => {
+    // Counts every user with a demo address, so an ordinary user left behind would show.
+    const demoAddressCount = async () =>
+      (
+        await getDb()
+          .select({ id: user.id })
+          .from(user)
+          .where(like(user.email, `demo-%@${DEMO_EMAIL_DOMAIN}`))
+      ).length;
+    const before = await demoAddressCount();
+    const realDb = getDb();
+    const failing = new Proxy(realDb, {
+      get: (target, property, receiver) =>
+        property === "update"
+          ? () => ({ set: () => ({ where: () => Promise.reject(new Error("database down")) }) })
+          : Reflect.get(target, property, receiver),
+    });
+    const spy = vi.spyOn(dbClient, "getDb").mockReturnValue(failing);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    try {
+      expect(await startDemoAction(profileForm("A"))).toEqual({
+        ok: false,
+        code: "unexpected",
+        message: "Vi fikk ikke startet demoen. Prøv igjen om litt.",
+      });
+    } finally {
+      spy.mockRestore();
+      logged.mockRestore();
+    }
+    expect(await demoAddressCount()).toBe(before);
+    expect(await getAuth().api.getSession({ headers: requestHeaders() })).toBeNull();
   });
 
   it.each([
