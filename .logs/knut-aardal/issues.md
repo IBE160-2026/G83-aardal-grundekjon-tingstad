@@ -25,7 +25,7 @@
 - [x] 2026-11-25 [story-1-1-prosjektskjelett](990-2026-11-25-21-19-17-story-1-1-prosjektskjelett.md) — CI-workflow (GitHub Actions) for lint, typecheck, tester og e2e på hver PR (utsatt, se deferred-work.md) (løst 2026-11-25: PR #28)
 - [x] 2026-11-25 [story-1-1-prosjektskjelett](990-2026-11-25-21-19-17-story-1-1-prosjektskjelett.md) — Story 1.2: gjør `BETTER_AUTH_SECRET` påkrevd og herd `getDb()` (dev-reload, `server-only`) (løst 2026-11-25)
 - [ ] 2026-11-25 [story-1-1-prosjektskjelett](990-2026-11-25-21-19-17-story-1-1-prosjektskjelett.md) — README mangler skjermbilde (kriterium 6)
-- [ ] 2026-11-25 [story-1-1-prosjektskjelett](990-2026-11-25-21-19-17-story-1-1-prosjektskjelett.md) — Story 2.1 står fortsatt `in-progress` i sprint-status.yaml selv om PR #23 er flettet
+- [x] 2026-11-25 [story-1-1-prosjektskjelett](990-2026-11-25-21-19-17-story-1-1-prosjektskjelett.md) — Story 2.1 står fortsatt `in-progress` i sprint-status.yaml selv om PR #23 er flettet (løst 2026-12-03: står som `done`)
 - [ ] 2026-11-25 [story-1-1-prosjektskjelett](990-2026-11-25-21-19-17-story-1-1-prosjektskjelett.md) — `eslint-config-next` gir peer-advarsler med ESLint 10
 - [x] 2026-11-25 [ci-workflow](989-2026-11-25-21-31-57-ci-workflow.md) — Gruppa fletter PR #28 og vurderer å kreve grønne sjekker på `main` (løst 2026-11-26: PR #28 flettet; krav om grønne sjekker ikke avklart)
 - [ ] 2026-11-25 [ci-workflow](989-2026-11-25-21-31-57-ci-workflow.md) — Vercel-preview feiler på PR-ene; ta det i Story 1.6
@@ -38,3 +38,5 @@
 - [ ] 2026-11-26 [story-1-4-demo](986-2026-11-26-09-14-11-story-1-4-demo.md) — `npm test` hopper stille over integrasjonstestene uten lokal `.env`; gi tydelig melding eller dokumenter bedre
 - [ ] 2026-11-26 [story-1-5-slett-konto](985-2026-11-26-09-47-02-story-1-5-slett-konto.md) — Test at feilmeldingen ved mislykket kontosletting vises i dialogen (se deferred-work.md)
 - [ ] 2026-11-30 [prompts-i-sesjonslogg](983-2026-11-30-20-46-04-prompts-i-sesjonslogg.md) — Eksporter et utvalg KI-økter (PRD, arkitektur, et par stories) til `.docs/` som bevis for kriterium 1; eldre logger mangler ordrette prompts
+- [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — PR fra `chore/code-review-epic-1` må lages og flettes
+- [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — Kodegjennomgang av Epic 2 og Epic 3, én om gangen (story 2.1 sitt øvelsesbibliotek med Epic 2)
