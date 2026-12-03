@@ -118,8 +118,6 @@ function validateStrength(
       else if (profile.equipment === "home" && exercise.location !== "both") {
         problems.push(`R5: ${exercise.id} cannot be done at home`);
       }
-      if (planned.load !== null)
-        problems.push(`R6: ${planned.exerciseId} has a load before logging`);
     }
   }
   return problems;
