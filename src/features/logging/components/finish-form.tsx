@@ -42,10 +42,8 @@ export function FinishForm({ slotId, kind }: { slotId: string; kind: "strength" 
   const noteId = useId();
 
   function finish() {
-    if (!effort) {
-      setError(EFFORT_REQUIRED);
-      return;
-    }
+    // «Fullfør» ignores presses until an effort is chosen (the hint says why).
+    if (!effort) return;
     // A second press while the first is saving does nothing (NFR9).
     if (pendingRef.current) return;
     pendingRef.current = true;
@@ -53,7 +51,7 @@ export function FinishForm({ slotId, kind }: { slotId: string; kind: "strength" 
     setError(null);
     startTransition(async () => {
       try {
-        // On success the action goes to Uke and never returns here.
+        // On success the action opens the finished-session popup (Story 3.6) and never returns here.
         const result = await finishSessionAction({ slotId, effort, note });
         if (result && !result.ok)
           setError(result.code === "unexpected" ? SAVE_FAILED : result.message);
@@ -103,7 +101,7 @@ export function FinishForm({ slotId, kind }: { slotId: string; kind: "strength" 
           maxLength={MAX_NOTE}
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          className="rounded-md border-2 border-text-muted bg-surface p-3 text-body text-text focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="rounded-md border border-text-muted bg-surface p-4 text-body text-text focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
         />
       </div>
       <p id={hintId} role="alert" className="text-label text-error empty:hidden">

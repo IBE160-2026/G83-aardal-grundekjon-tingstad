@@ -227,9 +227,6 @@ export function ExerciseLogger({
             noun="reps"
             error={errors.reps}
           />
-          <p role="alert" className="text-label text-error empty:hidden">
-            {saveError}
-          </p>
           <Button variant="primary" pending={pending} onClick={logSet}>
             {editing !== null ? `Lagre sett ${editing}` : "Logg sett"}
           </Button>
@@ -239,6 +236,13 @@ export function ExerciseLogger({
             </Button>
           ) : null}
         </>
+      ) : null}
+
+      {/* Outside the stepper block, so a failed «Fjern» after the last set is not silent. */}
+      {active ? (
+        <p role="alert" className="text-label text-error empty:hidden">
+          {saveError}
+        </p>
       ) : null}
 
       {exercise.logged.length > 0 ? (

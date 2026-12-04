@@ -47,5 +47,9 @@
 - [ ] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — To tester i strength-log.spec.ts (full økt, axe i mørk) feilet ved parallell kjøring og besto alene
 - [ ] 2026-12-04 [story-2-7b-r13-vektveiledning](985-2026-12-04-11-37-23-story-2-7b-r13-vektveiledning.md) — E2E-test gjennom øvelsessiden som viser «I forrige program» i et nytt program (deferred-work.md)
 - [x] 2026-12-04 [story-2-7b-r13-vektveiledning](985-2026-12-04-11-37-23-story-2-7b-r13-vektveiledning.md) — avklar om coach-bytte av en øvelse i et nytt program skal beholde vektveiledningen, og test det (løst 2026-12-04: beholdes, veiledningen gjelder bevegelsesmønsteret)
-- [ ] 2026-12-04 [code-review-epic-3-del-2](984-2026-12-04-12-06-17-code-review-epic-3-del-2.md) — Kodegjennomgang av Epic 3 del 3 (UI) og del 4 (testene)
+- [x] 2026-12-04 [code-review-epic-3-del-2](984-2026-12-04-12-06-17-code-review-epic-3-del-2.md) — Kodegjennomgang av Epic 3 del 3 (UI) og del 4 (testene) (del 3 løst 2026-12-04, del 4 videreført under)
 - [ ] 2026-12-04 [code-review-epic-3-del-2](984-2026-12-04-12-06-17-code-review-epic-3-del-2.md) — Feilgrenene i loggehandlingene (unauthorized og lagringsfeil) har ingen test (deferred-work.md, del 4)
+- [ ] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — Kodegjennomgang av Epic 3 del 4 (testene)
+- [ ] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — «Bra jobba, [navn]!» er aldri testet med et navn (deferred-work.md)
+- [ ] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — E2E for pop-upen og konfettien hoppes over på enkelte ukedager (deferred-work.md)
+- [ ] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — Sjekk med skjermleser om «Sett N logget. Neste!» leses opp på neste kort (deferred-work.md)

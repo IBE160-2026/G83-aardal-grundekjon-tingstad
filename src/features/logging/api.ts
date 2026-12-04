@@ -17,6 +17,8 @@ export type { HistoryDetail, HistoryEntry } from "./journal";
 export type { FinishedLog } from "./history";
 export { getActiveSlotId, getLoggingSession, logSet, removeSet } from "./log";
 export type { LoggingSession } from "./log";
+export { goalText } from "./popup";
+export { startingValues } from "./progress";
 export { pickQuote } from "./quotes";
 export { getRunSession, saveRun } from "./run";
 export { getFinishedSummary } from "./summary";

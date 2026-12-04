@@ -23,7 +23,8 @@ type Props = {
 
 export function FinishedPopup({ heading, summary, message, quote, goal, next }: Props) {
   const router = useRouter();
-  const done = () => router.push("/uke");
+  // Replace, so Back from Uke does not open the popup and the confetti again.
+  const done = () => router.replace("/uke");
   return (
     <Dialog open onClose={done} title={heading} description={summary}>
       <Confetti />

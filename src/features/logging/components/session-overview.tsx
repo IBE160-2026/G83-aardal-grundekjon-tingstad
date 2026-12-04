@@ -40,9 +40,16 @@ export function SessionOverview({ slotId, title, day, session }: Props) {
                 className="flex min-h-tap-button flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border border-border bg-surface p-4 text-text focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <span className="min-w-0 text-title [overflow-wrap:anywhere]">{exercise.name}</span>
-                <span className="text-meta text-text-muted">
-                  <span aria-hidden="true">{status.icon} </span>
-                  {status.text}
+                <span className="flex items-center gap-3">
+                  <span
+                    className={`text-meta ${exercise.status === "done" ? "text-success" : "text-text-muted"}`}
+                  >
+                    <span aria-hidden="true">{status.icon} </span>
+                    {status.text}
+                  </span>
+                  <span aria-hidden="true" className="text-title text-text-muted">
+                    ›
+                  </span>
                 </span>
               </Link>
             </li>
