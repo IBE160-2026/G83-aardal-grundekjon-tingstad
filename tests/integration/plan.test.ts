@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { and, asc, eq, like } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import {
   chooseRenewal,
@@ -33,6 +33,13 @@ import {
   userHint,
   versionSession,
 } from "@/shared/db/schema";
+import { generateRenewedWeek } from "@/shared/engine/plan";
+
+// The engine runs as it is; the spy only records what «Ja, nytt program» gives it (R13).
+vi.mock("@/shared/engine/plan", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/engine/plan")>();
+  return { ...actual, generateRenewedWeek: vi.fn(actual.generateRenewedWeek) };
+});
 
 // Story 2.3: the plan tables and `ensureCurrentWeek` / `getCurrentWeek` / `getSession` (AD-7,
 // AD-8, NFR9). Runs against the compose Postgres (`docker compose up -d db && npm run
@@ -674,6 +681,38 @@ describe.skipIf(!DATABASE_URL)("the 8-week strength program (Story 2.7)", () => 
     const renewed = await getSession(id, week?.sessions[0].slotId ?? "");
     expect(renewed?.exercises.map((e) => e.name)).not.toEqual(
       oldExercises?.exercises.map((e) => e.name),
+    );
+  });
+
+  it("«Ja, nytt program» gives the engine the latest logged load per exercise (R13)", async () => {
+    // Each weighted exercise of the first session is logged at 20 kg, then 22,5 kg, and the
+    // session is finished. The engine sets these loads on the exercises it keeps. With today's
+    // library a gym program always finds new exercises, so the engine's input is checked here.
+    const id = await strengthUser();
+    const first = (await getCurrentWeek(id, MONDAY))!.sessions[0];
+    const at = new Date(`${first.date}T10:00:00Z`);
+    const weighted = (await getSession(id, first.slotId))!.exercises.filter((e) => !e.bodyweight);
+    for (const exercise of weighted) {
+      for (const [setNumber, load] of [
+        [1, 20],
+        [2, 22.5],
+      ] as const) {
+        await logSet(
+          id,
+          { slotId: first.slotId, exerciseId: exercise.exerciseId, setNumber, load, reps: 8 },
+          at,
+        );
+      }
+    }
+    expect((await finishSession(id, { slotId: first.slotId, effort: "ok" }, at)).ok).toBe(true);
+
+    vi.mocked(generateRenewedWeek).mockClear();
+    expect(await chooseRenewal(id, "new", WEEK_9_MONDAY)).toBe(true);
+    const loads = vi.mocked(generateRenewedWeek).mock.calls.at(-1)?.[0].loads ?? [];
+    expect([...loads].sort((a, b) => a.exerciseId.localeCompare(b.exerciseId))).toEqual(
+      weighted
+        .map((e) => ({ exerciseId: e.exerciseId, loadKg: 22.5 }))
+        .sort((a, b) => a.exerciseId.localeCompare(b.exerciseId)),
     );
   });
 
