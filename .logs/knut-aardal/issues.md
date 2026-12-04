@@ -51,5 +51,5 @@
 - [x] 2026-12-03 [code-review-epic-2-del-2b](979-2026-12-03-21-12-57-code-review-epic-2-del-2b.md) — Push `chore/code-review-epic-2-del-2b` og lag PR (bygger på PR #77) (løst 2026-12-03: PR #78)
 - [x] 2026-12-03 [code-review-epic-2-del-2b](979-2026-12-03-21-12-57-code-review-epic-2-del-2b.md) — Gruppa går gjennom og fletter PR #78 (`chore/code-review-epic-2-del-2b`) (løst 2026-12-04: merged)
 - [ ] 2026-12-04 [code-review-story-2-7b](978-2026-12-04-23-17-04-code-review-story-2-7b.md) — Check in CI that the integration tests pass with the new ORDER BY in `renewal.ts` (not run locally)
-- [x] 2026-12-04 [find-unlogged-prompts](977-2026-12-04-23-23-08-find-unlogged-prompts.md) — Decide whether and how to add the 132 unlogged prompts to the repo (remove non-flexpt prompts first) (løst 2026-12-04: `.prompts/knut-aardal/unlogged-prompts.md`)
+- [x] 2026-12-04 [find-unlogged-prompts](977-2026-12-04-23-23-08-find-unlogged-prompts.md) — Decide whether and how to add the 132 unlogged prompts to the repo (remove non-flexpt prompts first) (løst 2026-12-04: `.prompts/knut-aardal/prompts.md`)
 - [ ] 2026-12-04 [find-unlogged-prompts](977-2026-12-04-23-23-08-find-unlogged-prompts.md) — Export the 2026-11-09 transcripts or raise `cleanupPeriodDays` before Claude Code's 30-day cleanup deletes them (~2026-12-09)
