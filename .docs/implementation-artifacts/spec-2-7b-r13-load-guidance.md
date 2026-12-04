@@ -78,6 +78,37 @@ context:
 - Gitt samme øvelse etter første logging, når brukeren åpner den neste gang, så vises «Forrige / Anbefalt» og ikke veiledningen.
 - Gitt eksisterende planer uten `guide`, når de leses, så oppfører alt seg som før.
 
+### Review Findings
+
+Review 2 (Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor), 2026-12-04, of `8cd7d3a..d19b97d`. Each finding was checked against the code on `main` at `78c0407`. 27 findings: 5 fixed on `chore/code-review-story-2.7b` (`e099bb2` the test, which fails without the guard; `056a560` the order and the comment; `387ad0c` case M6; the status in this commit), 22 rejected in 18 lines below, none deferred.
+
+- [x] [Review][Patch] **Spec and sprint status disagree on the story's status.** The spec says `done`, but `sprint-status.yaml` still has `2-7b-r13-load-guidance: review`, after PRs #81 and #82 were merged. [`.docs/implementation-artifacts/sprint-status.yaml:55`]
+- [x] [Review][Patch] **No test catches a kept exercise getting a guide.** The `!avoid.has(e.exerciseId)` condition can be deleted and every test still passes. The only kept-exercise test logs the kept exercise at 40 kg, so `load === null` is false and the check never runs. Without the guard, a kept exercise that was never logged would show «I forrige program: <another exercise>». [`src/shared/engine/plan.ts:295`, `tests/engine/plan.test.ts:817`]
+- [x] [Review][Patch] **Which old exercise becomes the guide depends on database row order.** `guideFor` takes the first match in `previousExerciseIds`. `currentExerciseIds` builds that list from a query without `ORDER BY`. With two old exercises in one pattern, both with a logged load, Postgres decides which one is named. The matrix row "Flere gamle i samme mønster" requires this to be deterministic. [`src/features/plan/renewal.ts:38-56`]
+- [x] [Review][Patch] **The caller's comment says loads only carry over to kept exercises.** The comment above `loads: latestLoads(...)` still says the loads are for kept exercises. They now also drive the guide. [`src/features/plan/renewal.ts:100`]
+- [x] [Review][Patch] **Nothing replaces the deferred end-to-end check of the guidance on the real page.** Manual case M6 (the 8-week program) does not check that «I forrige program: …» appears after «Ja, nytt program» and disappears after the first logging. [`.docs/implementation-artifacts/manuell-testplan.md:79`]
+
+**Rejected**
+
+- `low` The page that passes `guide` to the card has no test (VG). Already deferred in `deferred-work.md` during review 1 (#2).
+- `low` A required `guide` prop does not stop a caller from passing `null` (VG). Same gap as the line above.
+- `low` No guidance when the logged old exercise was swapped out of the latest week (ECH). The frozen block ties guidance to `previousExerciseIds`; widening it is a new rule.
+- `low` Two new exercises in one pattern share the first old exercise's guide (ECH, AA). This is the matrix row "Første i `previousExerciseIds`-rekkefølge"; changing it means changing the spec.
+- `false` `recommended` is hidden while a guide is shown (ECH). `guide` is only set when `load` is null, and the next week only sets a load after a log, when `lastTime` is set and «Forrige / Anbefalt» takes over.
+- `low` `guide` is copied to every later week and never removed (ECH, AA, BH). Accepted in the Code Map and in review 1 (#3); display is gated by `lastTime`.
+- `low` The commit says "the replaced exercise", but the link is by pattern (ECH). Wording only; the spec defines the link by pattern.
+- `low` Story 2.7b has no own story in `epics.md` (BH). It is folded into the 2.7 AC on purpose, with a pointer to 2.7b.
+- `low` The requirement change skipped `bmad-correct-course` (BH). The PRD was updated to v1.7 with a change-log row and the team decision.
+- `false` The core-flow row in the traceability file says "PRD v1.5" (BH). That refers to the FRs, which did not change in v1.7.
+- `low` The integration test logs every old exercise at 22.5 kg, so a wrong pattern match would pass (BH). The engine tests pin the pattern link; the integration test checks the wiring.
+- `low` AC 3 (old rows without `guide`) has no explicit test (BH). Every other integration test reads rows without `guide`, and the UI test renders `guide: null`.
+- `false` No test that the guide is hidden once the exercise is logged (BH). `tests/ui/exercise-logger.test.ts` renders the card with `lastTime` set and a guide, and checks the guide is not shown.
+- `low` The guidance line is not linked to the weight field with `aria-describedby` (BH). It is read in order above the field, like «Forrige / Anbefalt», which is not linked either; linking it needs a new prop on `Stepper`.
+- `low` The UI test does not check a decimal load such as 22,5 (BH). `formatKg` is shared with «Forrige» and tested there.
+- `low` The Verification section does not list `format:check` or e2e (BH). The fix edits the spec under review.
+- `low` The Code Map uses line numbers that are now stale (BH). The fix edits the spec under review.
+- `false` The diff has no session log (BH). The logs were left out of the review diff; the story's log is `.logs/emilie-tingstad/985-2026-12-04-11-37-23-story-2-7b-r13-vektveiledning.md`.
+
 ## Implementation Notes
 
 - `guide` settes bare når den nye øvelsen ikke er beholdt (`previousExerciseIds`), ikke er kroppsvekt og ikke har `load`. Koblingen bruker mønsteret til den valgte øvelsen, så en plass fylt fra `PATTERN_FALLBACK` finner gammel øvelse i fallback-mønsteret.
