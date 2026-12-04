@@ -4,7 +4,7 @@ import { APIError } from "better-auth/api";
 import { inArray, like } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { loginAction, logoutAction, registerAction } from "@/features/account/api";
+import { getDisplayName, loginAction, logoutAction, registerAction } from "@/features/account/api";
 import { MESSAGES } from "@/features/account/schemas";
 import { getAuth } from "@/shared/auth/server";
 import { withUser } from "@/shared/auth/session";
@@ -303,5 +303,29 @@ describe.skipIf(!DATABASE_URL)("account: register, log in, log out (Story 1.2)",
     const action = withUser(async (userId: string, note: string) => ok({ userId, note }));
 
     expect(await action("hei")).toEqual({ ok: true, data: { userId: id, note: "hei" } });
+  });
+});
+
+// Story 3.6: «Bra jobba, [navn]!» uses the user's name, trimmed; no name gives «Bra jobba!».
+describe.skipIf(!DATABASE_URL)("the display name (Story 3.6, code review Epic 3)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `name-%@${DOMAIN}`));
+  });
+
+  async function userNamed(name: string): Promise<string> {
+    const id = randomUUID();
+    await getDb()
+      .insert(user)
+      .values({ id, name, email: `name-${id.slice(0, 8)}@${DOMAIN}` });
+    return id;
+  }
+
+  it("gives the trimmed name, and null for an empty or blank name or an unknown user", async () => {
+    expect(await getDisplayName(await userNamed("  Emilie  "))).toBe("Emilie");
+    expect(await getDisplayName(await userNamed(""))).toBeNull();
+    expect(await getDisplayName(await userNamed("   "))).toBeNull();
+    expect(await getDisplayName(randomUUID())).toBeNull();
   });
 });

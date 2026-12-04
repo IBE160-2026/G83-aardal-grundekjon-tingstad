@@ -3,7 +3,12 @@ import { randomUUID } from "node:crypto";
 import { eq, like } from "drizzle-orm";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
-import { finishSessionAction } from "@/features/logging/actions";
+import {
+  finishSessionAction,
+  logSetAction,
+  removeSetAction,
+  saveRunAction,
+} from "@/features/logging/actions";
 import { saveRun } from "@/features/logging/api";
 import {
   dismissWelcomeHintAction,
@@ -14,6 +19,7 @@ import {
 import { previewProfileEditAction, saveProfileEditAction } from "@/features/profile/actions";
 import { getProfile, saveProfile } from "@/features/profile/api";
 import { UNAUTHORIZED_MESSAGE } from "@/shared/auth/session";
+import * as dbClient from "@/shared/db/client";
 import { getDb } from "@/shared/db/client";
 import { planVersion, user } from "@/shared/db/schema";
 
@@ -118,6 +124,43 @@ describe.skipIf(!DATABASE_URL)("actions that need a signed-in user", () => {
     session.userId = id;
     await dismissWelcomeHintAction();
     expect(await isHintDismissed(id, WELCOME_HINT)).toBe(true);
+  });
+
+  it("the logging actions ask a signed-out user to log in, and turn a database error into the save message", async () => {
+    const slotId = randomUUID();
+    const set = { slotId, exerciseId: "Barbell_Squat", setNumber: 1, load: 20, reps: 10 };
+    const run = { slotId, distance: "5,0", duration: "30:00" };
+    const finish = { slotId, effort: "ok" };
+
+    // Signed out: nothing is read or saved.
+    expect(await logSetAction(set)).toEqual(UNAUTHORIZED);
+    expect(await removeSetAction({ slotId, exerciseId: "Barbell_Squat", setNumber: 1 })).toEqual(
+      UNAUTHORIZED,
+    );
+    expect(await saveRunAction(run)).toEqual(UNAUTHORIZED);
+    expect(await finishSessionAction(finish)).toEqual(UNAUTHORIZED);
+
+    // Signed in, but the database is down: the save message, and the client keeps its values.
+    session.userId = randomUUID();
+    const down = vi.spyOn(dbClient, "getDb").mockImplementation(() => {
+      throw new Error("database down");
+    });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      const saveFailed = (message: string) => ({ ok: false, code: "unexpected", message });
+      expect(await logSetAction(set)).toEqual(saveFailed("Kunne ikke lagre settet. Prøv igjen."));
+      expect(await removeSetAction({ slotId, exerciseId: "Barbell_Squat", setNumber: 1 })).toEqual(
+        saveFailed("Kunne ikke lagre settet. Prøv igjen."),
+      );
+      expect(await saveRunAction(run)).toEqual(saveFailed("Kunne ikke lagre økta. Prøv igjen."));
+      expect(await finishSessionAction(finish)).toEqual(
+        saveFailed("Kunne ikke lagre økta. Prøv igjen."),
+      );
+      expect(logged).toHaveBeenCalledTimes(4);
+    } finally {
+      down.mockRestore();
+      logged.mockRestore();
+    }
   });
 
   it("«Fullfør» opens the popup with ?mal=1 only on the run that reaches the running goal (Story 3.6)", async () => {
