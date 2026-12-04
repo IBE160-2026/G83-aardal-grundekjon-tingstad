@@ -314,3 +314,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > flett PR-en og git pull
 
+> jobber du fortsatt?
+
