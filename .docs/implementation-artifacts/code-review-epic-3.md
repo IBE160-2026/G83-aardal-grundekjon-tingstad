@@ -331,3 +331,109 @@ Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low`
 - Playwright `strength-log`, `run-log` og `history`, med axe i lys og mørk modus: 18 av 18. Det dekker den nye fargen på «✓ Ferdig» og ikonet i stepperen.
 - `tsc --noEmit`, `npm run lint` og `npm run format:check` er grønne.
 - De nye testene feiler som de skal når koden brytes: byttet rekkefølge i `startingValues`, punktum i stedet for komma i `goalText` og en ukedag uten `+ 6` i `historyDate` gir 5 feilende tester.
+
+## Del 4: testene
+
+**Resultat:** 0 til beslutning, 10 å rette, 0 nye utsatt, 27 avvist (43 funn fra fire lag, slått sammen der samme feil ga flere funn). To av de ti er punkter som ble utsatt hit fra del 2 og 3. Diffen er `fdc561e..7260ce8` for `tests/integration` og `tests/e2e`: 9 filer, 1 523 linjer lagt til og 50 fjernet. Del 1–3 har lagt til tester siden, så hvert funn er etterprøvd mot testene på `chore/code-review-epic-3-del-4`, som er `main` (`5413821`).
+
+### Å rette
+
+- [x] [Review][Patch] **medium: E2E viser ikke at dagens økt telles og merkes på Uke etter «Fullfør».** [`tests/e2e/strength-log.spec.ts:112-113`, `tests/e2e/run-log.spec.ts:104`]
+  - Demo-seeden har fullført øktene tidligere i uka (Story 3.5 del 2). `getByText("Fullført").first()` og telleren `/^[1-9]\d* av \d+ økter$/` består derfor selv om dagens økt aldri blir telt. Story 3.3 AC4 sier at raden viser «✓ Fullført» og at telleren teller den.
+  - Fra Blind Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **medium: Løpelogg, pop-upen og konfettien tegnes bare i E2E, og de testene hoppes over på enkelte ukedager.** [`src/features/logging/components/run-logger.tsx`, `finished-popup.tsx`, `confetti.tsx`]
+  - `strength-log.spec.ts` hoppes over onsdag og søndag, `run-log.spec.ts` tirsdag og torsdag. Ingen annen test tegner disse komponentene, så en feil i stepperne, oppsummeringen eller `motion-reduce:hidden` på konfettien kan gå gjennom CI på feil dag.
+  - Fra Blind Hunter og Verification Gap. Løser også det utsatte punktet fra del 3 om ukedagene.
+- [x] [Review][Patch] **medium: Ingen test viser distansen på en løpetur gjennom `getSession`.** [`src/features/plan/week.ts:346`]
+  - `uke.spec.ts` sjekker nå bare formatet «x,y km», og integrasjonstestene leser løpeturer bare fra ukelista.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **medium: Axe og sideveis-sjekken i Historikk kan kjøre på lasteskjelettet.** [`tests/e2e/history.spec.ts:23`]
+  - `openHistory` venter bare på overskriften «Historikk», som også står i `loading.tsx`. Da kan axe og 320 px-sjekken gå før radene finnes.
+  - Fra Edge Case Hunter.
+- [x] [Review][Patch] **medium: Ingen test viser at demo-brukeren slettes når historikken feiler under seeding.** [`src/seed/demo.ts:21-24`]
+  - Spec 3.5b: «if any step fails, the demo user is deleted». Testene for feil stopper før `seedDemoHistory`.
+  - Fra Acceptance Auditor.
+- [x] [Review][Patch] **medium: Feilgrenene i loggehandlingene har ingen test.** [`src/features/logging/actions.ts`]
+  - Utsatt hit fra del 2: `unauthorized` og lagringsfeil i `logSetAction`, `removeSetAction`, `saveRunAction` og `finishSessionAction`.
+- [x] [Review][Patch] **low: «Bra jobba, [navn]!» er aldri testet med et navn.** [`src/features/account/name.ts`]
+  - Utsatt hit fra del 3.
+- [x] [Review][Patch] **low: Kommentarene i `uke.spec.ts` sier «etter i dag», men filteret tar med tidligere økter.** [`tests/e2e/uke.spec.ts:127-129`, `:145-147`]
+  - Filteret er `s.date !== today`, så testen kan åpne en økt som seeden har fullført. Testen virker, men kommentaren og meldingen ved hopp sier noe annet.
+  - Fra Verification Gap, Edge Case Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **low: To testnavn lover mer enn testene sjekker.** [`tests/integration/logging.test.ts:563`, `tests/e2e/history.spec.ts`]
+  - «returns the planned load as the recommended load» sjekker bare at første uke ikke har vekt. «a run in the history shows distance, time and pace» sjekker ikke tiden.
+  - Fra Blind Hunter.
+- [x] [Review][Patch] **low: Grenseverdiene er ikke testet.** [`tests/engine/logging.test.ts`]
+  - 500 kg er øvre grense for vekt, men bare 101 reps og 150 km / 700:00 er testet. Nøyaktig 100 reps, 500 kg, 100 km og 600:00 skal godtas.
+  - Fra Blind Hunter.
+
+### Avvist
+
+**Blind Hunter**
+
+- `false` `run-log.spec.ts` regner ut dagens løpstype fra en uke som starter i dag: motoren gir øktene type ut fra hele dagsmønsteret og filtrerer bort dagene før start etterpå (`generateFirstWeek`), så dagens type er den samme.
+- `low` Koblingen fra ukedag til profil i `strength-log.spec.ts` bruker casting: virker, og demo-profilene er faste.
+- `low` Øktdetalj mangler test for 320 px, og axe dekker ikke tom historikk eller en løpetur: listen er testet, og tom historikk er en enkel tekst.
+- `low` Ingen E2E for feil økt-id i Historikk: integrasjonstestene dekker andres økt, en uferdig økt og en id som ikke er en UUID.
+- `false` Progresjonen er bare testet på den glade stien: `tests/engine/progression.test.ts` har én test per rad i progresjonstabellen (del 1).
+- `false` Det er uavklart om en delvis fullført løpetur gir løpemålet: en lagret løpetur regnes som fullført (teamets beslutning 2026-11-28).
+- `low` `demo.test.ts` dekker bare profil A og C: B og D bruker samme kode.
+- `low` Slettetesten legger en løpelogg på en styrkeøkt: virker, og tabellen har ingen slik regel.
+- `low` Hjelpefunksjoner er kopiert mellom E2E-filene: ren opprydding.
+- `low` Småting i kommentarer og `afterAll`: ren opprydding.
+
+**Edge Case Hunter**
+
+- `low` E2E kan feile rundt midnatt i Oslo (tre funn): testene kjøres ikke da.
+- `false` Løkka i `strength-log.spec.ts` kan stoppe stille etter 60 runder: `toHaveURL` rett etter løkka feiler med en tydelig melding.
+
+**Acceptance Auditor**
+
+- `false` «Anbefalt» og startvekten er ikke testet: `startingValues` og `tests/ui/exercise-logger.test.ts` dekker dem (del 2.7b og del 3).
+- `false` `run-log.spec.ts` følger ikke den nye demoen: som over.
+- `low` Demoen på en mandag og profil B og D er ikke testet: samme kode som A og C.
+- `low` «Sist: m:ss min/km» for demo C er bare testet som data: linja er testet i `tests/ui/week-view.test.ts` (del 1).
+- `low` Fokusfellen og Escape i pop-upen er ikke testet: `Dialog` er felles og ble testet i Epic 4.
+- `false` Feiringen av løpemålet er ikke testet: `goalText` og videresendingen med `?mal=1` er testet (del 2 og 3).
+- `low` «Fullfør» på en økt fullført ved midnatt er ikke testet som stille «ok»: avvist i del 2.
+- `low` Bare én ankertekst sjekkes i E2E: alle står i samme komponent.
+- `low` Omnummerering og «åpne hvilken som helst øvelse» er bare testet i integrasjon: dekket der.
+- `false` Valideringsmeldingene er ikke testet: `tests/engine/logging.test.ts` dekker negativ vekt, reps som ikke er heltall, steget på 0,5 kg og 101 reps.
+- `low` Avvisningen av et hull i settnummer er strengere enn spec 3.1: et bevisst valg i implementeringen.
+- `low` Løpeprogresjonen er ikke lest fra den lagrede planversjonen: ukelista leser den samme versjonen.
+- `low` Rekkefølgen og anstrengelsen i Historikk er bare testet i integrasjon: dekket der.
+
+### Rettet
+
+Alle ti rettet etter Emilies valg («Du kan rette alle feilene»).
+
+| Funn | Rettelse |
+| --- | --- |
+| Dagens økt på Uke | `strength-log.spec.ts` og `run-log.spec.ts` leser telleren før økta åpnes og sjekker at den har gått opp med én etter «Fullfør», og at raden for i dag (den eneste som lenker til `/okt/`) viser «Fullført» |
+| Løpelogg, pop-upen og konfettien | Nye `tests/ui/run-logger.test.ts` (tomme steppere, knappetekster og steg, lagrede verdier, notatet og utfordringen for rask kort tur, låst etter fullføring) og `tests/ui/finished-popup.test.ts` (navngitt dialog, oppsummering, melding, sitat med `lang="en"`, neste økt, målteksten, konfettien skjult for skjermlesere og med `motion-reduce:hidden`, og det stillestående merket). De kjører hver dag |
+| Distansen gjennom `getSession` | `plan.test.ts` sjekker at langturen på 3,5 km også kommer fra `getSession` |
+| Historikk og lasteskjelettet | `openHistory` venter til `role="status"` «Laster historikken» er borte før axe og 320 px-sjekken |
+| Feil under seeding | Ny test i `demo.test.ts`: `finishSession` feiler midt i historikken, etter at sett er logget, og ingen ny demobruker blir igjen |
+| Feilgrenene i loggehandlingene | Ny test i `signed-in-actions.test.ts`: alle fire handlingene gir `unauthorized` uten innlogging, og lagringsmeldingen når databasen er nede |
+| Hilsenen med navn | Ny test i `auth.test.ts`: navnet trimmes, og tomt navn, bare mellomrom og ukjent bruker gir `null` |
+| Kommentarene i `uke.spec.ts` | Sier nå «en annen dag enn i dag», tidligere eller senere |
+| Testnavn | «has no recommended load in a first week …», og testen av løpeturen i Historikk sjekker også distansen og tiden |
+| Grenseverdier | 500 kg og 100 reps godtas og 500,5 kg avvises; 100 km og 600:00 godtas og 100,1 km og 600:05 avvises |
+
+**Kontroll:**
+
+- Vitest: 607 bestått, 1 hoppet over, mot Postgres fra `docker compose`.
+- Playwright `strength-log`, `run-log`, `history` og `uke`: 30 av 30, ingen hoppet over (fredag 4. desember).
+- `tsc --noEmit`, `npm run lint` og `npm run format:check` er grønne.
+- De nye testene feiler som de skal når koden brytes: uten `deleteDemoUser` i `startDemo`, uten `try/catch` i `saveRunAction`, uten `trim()` i `getDisplayName`, uten `motion-reduce:hidden` på konfettien og med feil steg i Løpelogg gir 6 feilende tester.
+- Under kontrollen var Docker stoppet etter et avbrudd i økten. Den ble startet igjen, og migreringene kjørt.
+
+## Oppsummering av Epic 3
+
+Alle fire delene er gjennomgått med fire uavhengige lag og etterprøvd mot koden på `main`.
+
+- **Beslutninger:** 3, alle tatt av Emilie (løpetur fullført ved midnatt gir løpemålet, sitatlisten beholdes, designavvik som bare er klasser rettes).
+- **Rettet:** 31 punkter (10 i del 1, 2 i del 2, 9 i del 3 og 10 i del 4).
+- **Avvist av Emilie ved gjennomgangen ett og ett:** 3 (notatgrensen i del 2, opplesningen etter siste sett og «Avbryt endring» i del 3).
+- **Utsatt og løst i del 4:** feilgrenene i loggehandlingene (fra del 2) og hilsenen med navn (fra del 3). E2E-testene hoppes fortsatt over på enkelte ukedager, men skjermene de dekker er nå testet hver dag i `tests/ui/`.
+- **Står igjen i `deferred-work.md`:** en sjekk med skjermleser av om «Sett N logget. Neste!» leses opp på neste kort.
