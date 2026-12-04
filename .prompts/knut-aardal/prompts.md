@@ -310,3 +310,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > Jeg vil at du også skal inkludere "/clear"
 
+> Jeg vil at prompts.md oggå pushes til git slik at emilie og caroline kan se innholdet? bør jeg da flytte dokumentet inn i en anne folder, feks under .docs, eller er ikke det nødvendig?
+
