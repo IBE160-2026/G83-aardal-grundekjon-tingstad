@@ -132,18 +132,25 @@ export function nextStrengthValue(value: StrengthValue, decision: Decision): Str
   return { ...value, load: Math.max(0, lower < load ? lower : load - LOAD_STEP_KG) };
 }
 
-/** The first load the user logged for an exercise: the starting load (R6). */
+/**
+ * A set that was lifted with a load. A set logged with 0 reps was not done, so its load (often the
+ * prefilled recommended one) was never lifted and does not count.
+ */
+const liftedWithLoad = (set: { reps: number; loadKg: number | null }) =>
+  set.loadKg !== null && set.reps >= MIN_COMPLETED_REPS;
+
+/** The first load the user lifted for an exercise: the starting load (R6). */
 export function startingLoad(logs: readonly SessionLogData[], exerciseId: string): number | null {
   for (const log of logs) {
     if (log.kind !== "strength") continue;
     const exercise = log.exercises.find((e) => e.exerciseId === exerciseId);
-    const set = exercise?.sets.find((s) => s.loadKg !== null);
+    const set = exercise?.sets.find(liftedWithLoad);
     if (set && set.loadKg !== null) return set.loadKg;
   }
   return null;
 }
 
-/** The latest logged load per exercise, for a new program (R13). */
+/** The latest lifted load per exercise, for a new program (R13). */
 export function latestLoads(
   logs: readonly SessionLogData[],
 ): { exerciseId: string; loadKg: number }[] {
@@ -151,7 +158,7 @@ export function latestLoads(
   for (const log of logs) {
     if (log.kind !== "strength") continue;
     for (const exercise of log.exercises) {
-      const loaded = exercise.sets.filter((s) => s.loadKg !== null);
+      const loaded = exercise.sets.filter(liftedWithLoad);
       const last = loaded.at(-1);
       if (last && last.loadKg !== null) latest.set(exercise.exerciseId, last.loadKg);
     }
