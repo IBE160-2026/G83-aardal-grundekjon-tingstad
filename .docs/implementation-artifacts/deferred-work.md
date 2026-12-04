@@ -48,3 +48,9 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-7b-r13-load-guidance.md`
   summary: Ingen test går gjennom øvelsessiden (`page.tsx`) og sjekker at «I forrige program: …» faktisk vises i et nytt program.
   evidence: Motor, `getSession` og `ExerciseLogger` er testet hver for seg, men koblingen i `src/app/(okt)/okt/[slotId]/[exerciseId]/page.tsx` er bare to linjer uten test. En E2E-test må føre en bruker til uke 9 med injisert dato. Gjort mindre risikabelt ved at `guide`-propen nå er påkrevd, så en glemt prop gir typefeil.
+
+## Deferred from: code review of Epic 3 del 2 (2026-12-04)
+
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: Feilgrenene i loggehandlingene (`unauthorized` og lagringsfeil i `logSetAction`, `removeSetAction`, `saveRunAction` og `finishSessionAction`) kjøres ikke av noen test.
+  evidence: Verification Gap fant ingen test som importerer `src/features/logging/actions.ts` uten å mocke den. Omslagene er tynne, og funksjonene under er godt testet. Passer i del 4 (testene), for eksempel i stil med `tests/integration/signed-in-actions.test.ts`.
