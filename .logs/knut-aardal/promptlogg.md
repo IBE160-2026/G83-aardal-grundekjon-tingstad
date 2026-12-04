@@ -344,3 +344,12 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push og lag pr
 
+> flett PR-en og git pull
+
+
+## 2026-12-05 00:44 — session `2c57c38c-74d7-4b29-967a-37d06b5cd245`
+
+> /bmad-retrospective  for epic 1
+
+> push og lag pr
+
