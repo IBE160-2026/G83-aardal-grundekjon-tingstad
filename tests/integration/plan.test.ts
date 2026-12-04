@@ -15,6 +15,7 @@ import {
   replanFromToday,
   WELCOME_HINT,
 } from "@/features/plan/api";
+import { applyChanges, previewChanges } from "@/features/plan/changes";
 import { finishSession } from "@/features/logging/finish";
 import { logSet } from "@/features/logging/log";
 import { saveRun } from "@/features/logging/run";
@@ -794,6 +795,48 @@ describe.skipIf(!DATABASE_URL)("the next week builds on the logs (Story 3.4)", (
       .where(eq(versionSession.sessionSlotId, next!.sessions[0].slotId));
     const stored = row.exercises?.find((e) => e.exerciseId === squat.exerciseId);
     expect(stored?.load).toBe(22);
+  });
+
+  it("does not progress a session the coach reduced (R8), even when it was logged on Passe", async () => {
+    // Profile A: Tuesday's session is reduced to one set fewer per exercise before it is logged.
+    const id = await newUser(PROFILE_A);
+    const week = await getCurrentWeek(id, MONDAY);
+    const tuesday = week!.sessions[0];
+    const at = new Date(`${tuesday.date}T10:00:00Z`);
+    const reduce = [{ type: "reduce_session", reason: "energy" }] as const;
+    const preview = await previewChanges(id, reduce, at);
+    if (!preview?.ok) throw new Error("the reduction should be allowed");
+    const applied = await getDb().transaction((tx) =>
+      applyChanges(tx, id, { changes: reduce, base: preview.base, lines: preview.lines, now: at }),
+    );
+    expect(applied.status).toBe("applied");
+
+    const detail = await getSession(id, tuesday.slotId);
+    const squat = detail!.exercises[0];
+    for (let setNumber = 1; setNumber <= squat.sets; setNumber++) {
+      await logSet(
+        id,
+        {
+          slotId: tuesday.slotId,
+          exerciseId: squat.exerciseId,
+          setNumber,
+          load: 20,
+          reps: squat.reps,
+        },
+        at,
+      );
+    }
+    expect((await finishSession(id, { slotId: tuesday.slotId, effort: "ok" }, at)).ok).toBe(true);
+
+    // Every reduced set was done on Passe, but a reduced session is skipped: the load stays 20,
+    // where a full session would give 22 (the test above). The full set count comes back.
+    const next = await getCurrentWeek(id, new Date("2026-11-30T10:00:00Z"));
+    const [row] = await getDb()
+      .select({ exercises: versionSession.exercises })
+      .from(versionSession)
+      .where(eq(versionSession.sessionSlotId, next!.sessions[0].slotId));
+    const stored = row.exercises?.find((e) => e.exerciseId === squat.exerciseId);
+    expect(stored).toMatchObject({ load: 20, sets: squat.sets + 1 });
   });
 
   it("stores a longer long run after a completed week of runs", async () => {
