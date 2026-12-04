@@ -17,13 +17,22 @@ const profile = DAY_PATTERNS[2].includes(weekday as 2)
     ? "B"
     : null;
 
-async function openTodaysSession(page: Page) {
+/** Opens today's session from Uke, and returns how many sessions Uke counted as finished first. */
+async function openTodaysSession(page: Page): Promise<number> {
   await page.goto("/logg-inn");
   await page.getByRole("link", { name: "Prøv demo" }).click();
   await page.getByRole("button", { name: new RegExp(`^Profil ${profile}\\b`) }).click();
   await expect(page).toHaveURL(/\/uke$/);
+  const finished = await finishedOnUke(page);
   await page.locator('a[href^="/okt/"]').first().click();
   await expect(page).toHaveURL(/\/okt\/[0-9a-f-]+$/);
+  return finished;
+}
+
+/** The number of finished sessions on Uke's counter, «N av M økter». */
+async function finishedOnUke(page: Page): Promise<number> {
+  const text = await page.getByText(/^\d+ av \d+ økter$/).textContent();
+  return Number(text?.split(" ")[0]);
 }
 
 /** Opens the first exercise and waits for its card, so the fields exist before they are read. */
@@ -41,7 +50,7 @@ test.describe("logging a strength session (Story 3.1)", () => {
   test("logs a full session: overview, every set, auto-advance, and every exercise done", async ({
     page,
   }) => {
-    await openTodaysSession(page);
+    const finishedBefore = await openTodaysSession(page);
     // The tab bar is hidden while a session is logged.
     await expect(page.getByRole("navigation", { name: "Hovedmeny" })).toHaveCount(0);
     const rows = page.locator('main ul a[href^="/okt/"]');
@@ -108,9 +117,10 @@ test.describe("logging a strength session (Story 3.1)", () => {
 
     // Uke counts the finished session and marks it; the session is locked.
     await expect(page).toHaveURL(/\/uke$/);
-    // Earlier sessions this week are finished by the demo seed, so the count is at least 1.
-    await expect(page.getByText(/^[1-9]\d* av \d+ økter$/)).toBeVisible();
-    await expect(page.getByText("Fullført").first()).toBeVisible();
+    // The demo seed finished the earlier sessions this week, so check today's row (the only one
+    // that opens /okt/) and that the counter went up by one.
+    await expect(page.locator('a[href^="/okt/"]').first()).toContainText("Fullført");
+    expect(await finishedOnUke(page)).toBe(finishedBefore + 1);
     await page.locator('a[href^="/okt/"]').first().click();
     await expect(page.getByText("Økta er fullført.")).toBeVisible();
     await expect(page.getByRole("link", { name: "Fullfør økt" })).toHaveCount(0);
