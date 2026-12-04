@@ -9,7 +9,7 @@ Formål: brukeren leser ikke alltid sluttoppsummeringen i terminalen, og den for
 
 ## Hvor og når
 
-- Finn prosjektroten med `git rev-parse --show-toplevel` (i et git-worktree: worktreets egen rot). Loggmappen er `<rot>/.logs/<bruker-slug>/` — én mappe per bruker, slik at hver bruker ser sine egne økter adskilt. Slugen er kebab-case av `git config user.name` (f.eks. `bard-pettersen`; mangler navnet, bruk local-part av `user.email`). Opprett mappen hvis den mangler.
+- Finn prosjektroten med `git rev-parse --show-toplevel` (i et git-worktree: worktreets egen rot). Loggmappen er `<rot>/.logs/<bruker-slug>/` — én mappe per bruker, slik at hver bruker ser sine egne økter adskilt. Slugen er kebab-case av `git config user.name` (f.eks. `bard-pettersen`; mangler navnet, bruk local-part av `user.email`). Skriv æ som `ae`, ø som `o` og å som `a` (`Caroline Grundekjøn` → `caroline-grundekjon`), slik `scripts/append-prompt.mjs` gjør, så samme person aldri får to mapper. Opprett mappen hvis den mangler.
 - Skriv loggen når en oppgave/økt avsluttes, **før** du skriver sluttoppsummeringen til brukeren — da er alt ferskt, og oppsummeringen kan gjenbruke teksten. I lange økter: oppdater gjerne loggen underveis ved milepæler.
 - Rene småspørsmål-økter (ett faktasvar, ingenting endret, ingenting å huske) trenger ikke logg. Alt annet logges.
 - Testen for «trenger ikke logg» er **om økten endret tilstand** — ikke hvor liten oppgaven føltes. En commit, push, publisering, migrasjon, seeding eller konfig-endring er tilstandsendring og skal logges selv om den bare tok to kommandoer: det er nettopp de små mekaniske øktene som glemmes først, og loggen er eneste sted et fremtidig «når ble dette pushet, og hva lå i det?» kan besvares. To følgeregler:
@@ -74,16 +74,16 @@ Dato-overskriften bærer klokkeslettet for når loggen skrives **og hvem som kj�
 
 Etter at loggfila er skrevet (ny fil, ny dato-seksjon eller oppdatert dagens seksjon), **skal** den committes umiddelbart, før sluttoppsummeringen. Ellers blir loggene glemt som ukommitterte filer og kommer ut av sync mellom brukere og maskiner. Dette er et krav, ikke et valg — ikke spør om lov, og hopp det ikke over fordi økten var liten.
 
-**Commit kun loggfila og `issues.md` — ingenting annet.** `issues.md` oppdateres i samme økt (se under), og må med, ellers blir den stående ukommittert og kommer ut av sync. Andre endringer i arbeidskopien (kode, konfig, utracket filer, ting brukeren selv har staget) skal ikke bli med. Bruk en path-begrenset commit, slik at annet som allerede ligger i staging-området ikke dras med:
+**Commit kun loggfila, `issues.md` og `promptlogg.md` — ingenting annet.** `issues.md` oppdateres i samme økt (se under), og må med, ellers blir den stående ukommittert og kommer ut av sync. `promptlogg.md` fylles automatisk av hooken `scripts/append-prompt.mjs` (se `.logs/README.md`) og tas med av samme grunn. Andre endringer i arbeidskopien (kode, konfig, utracket filer, ting brukeren selv har staget) skal ikke bli med. Bruk en path-begrenset commit, slik at annet som allerede ligger i staging-området ikke dras med:
 
 ```sh
-git add -- ".logs/<bruker-slug>/<fil>.md" ".logs/<bruker-slug>/issues.md"
-git commit -m "Logg: <tittel>" -- ".logs/<bruker-slug>/<fil>.md" ".logs/<bruker-slug>/issues.md"
+git add -- ".logs/<bruker-slug>/<fil>.md" ".logs/<bruker-slug>/issues.md" ".logs/<bruker-slug>/promptlogg.md"
+git commit -m "Logg: <tittel>" -- ".logs/<bruker-slug>/<fil>.md" ".logs/<bruker-slug>/issues.md" ".logs/<bruker-slug>/promptlogg.md"
 ```
 
 - Meldingen er `Logg: <tittel>` (tittelen er den samme som i fila, f.eks. `Logg: kurstab-redesign`), pluss eventuelle attribusjonslinjer harnessen krever for commits. Angir prosjektets `CLAUDE.md`/`AGENTS.md` en egen commit-meldingskonvensjon for logger, følg den i stedet.
-- Var `issues.md` uendret i økten (eller finnes den ikke), utelates den fra kommandoene, og bare loggfila committes.
-- Kontroller etterpå med `git show --stat HEAD` at commiten inneholder nøyaktig disse filene: loggfila og eventuelt `issues.md`. Inneholder den mer, angre med `git reset --soft HEAD~1`, unstage det som ikke hører til, og commit på nytt.
+- Var `issues.md` eller `promptlogg.md` uendret i økten (eller finnes den ikke), utelates den fra kommandoene. Rediger aldri `promptlogg.md` for hånd: den skal inneholde promptene slik de ble skrevet.
+- Kontroller etterpå med `git show --stat HEAD` at commiten inneholder nøyaktig disse filene: loggfila og eventuelt `issues.md` og `promptlogg.md`. Inneholder den mer, angre med `git reset --soft HEAD~1`, unstage det som ikke hører til, og commit på nytt.
 - **Ikke push** med mindre brukeren ber om det i økten. Skillen committer bare lokalt.
 - Er `.logs/` git-ignorert, eller er prosjektet ikke et git-repo, hopp over commit og nevn det kort i sluttoppsummeringen.
 - Hook-feil: løs årsaken og commit på nytt. Aldri `--no-verify`.
