@@ -3,7 +3,7 @@
 Verbatim prompts Knut wrote to Claude Code while working on flexpt. This file is evidence for grading criterion 1, saved prompts and AI sessions. It has two parts:
 
 1. **Up to 2026-12-04 (extracted once):** the prompts that are not quoted in any session log in `.logs/`. They cover the period before 2026-11-30, when the `sesjonslogg` skill began storing prompts verbatim (PR #72), plus a few that were missed later. The sources and method are described below.
-2. **From late 2026-12-04 onwards (appended automatically):** every prompt Knut submits in this project. A `UserPromptSubmit` hook adds them as they are written. The hook only exists on Knut's machine (`.claude/hooks/append-prompt.py`, which is not in the repo because `.claude/` is ignored). Session commands such as `/clear` are skipped. These prompts may also appear in the session logs.
+2. **From late 2026-12-04 onwards (appended automatically):** every prompt Knut submits in this project. A `UserPromptSubmit` hook adds them as they are written. The hook only exists on Knut's machine (`.claude/hooks/append-prompt.py`, which is not in the repo because `.claude/` is ignored). `/clear` is included. Other session commands such as `/exit` and `/model` are skipped. These prompts may also appear in the session logs.
 
 **Sources** (on Knut's machine, extracted 2026-12-04):
 - `~/.claude/history.jsonl`: every prompt typed into Claude Code, with project path and pasted text. It is the only source for September and October, because Claude Code deletes full transcripts after 30 days.
@@ -304,4 +304,9 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 ## 2026-12-04 23:08 — session `18863e82-24d1-40b5-b20e-918b0b72bed5`
 
 > skriv på norks
+
+
+## 2026-12-04 23:39 — session `edd7048d-8d1f-479e-8a43-dc84b200804b`
+
+> Jeg vil at du også skal inkludere "/clear"
 
