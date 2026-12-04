@@ -89,6 +89,8 @@ context:
 
 ## Spec Change Log
 
+- 2026-12-04: «loads carried over» virket bare for beholdte øvelser, og biblioteket har alltid et alternativ for vektøvelser. Teamet valgte vektveiledning i stedet (alternativ C): en ny vektøvelse får `guide` med den gamle øvelsen i samme mønster og siste løftede vekt, vist på øvelseskortet til den er logget. Se [spec-2-7b-r13-load-guidance.md](spec-2-7b-r13-load-guidance.md). Den frosne blokken over er ikke endret.
+
 ## Review Triage Log
 
 Gjennomgang gjort av hovedagenten selv (ingen underagenter startet uten ønske fra brukeren).

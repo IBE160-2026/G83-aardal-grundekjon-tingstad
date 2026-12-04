@@ -714,6 +714,23 @@ describe.skipIf(!DATABASE_URL)("the 8-week strength program (Story 2.7)", () => 
         .map((e) => ({ exerciseId: e.exerciseId, loadKg: 22.5 }))
         .sort((a, b) => a.exerciseId.localeCompare(b.exerciseId)),
     );
+
+    // Story 2.7b: every new weighted exercise starts without a load, but is guided by the old
+    // exercise of its pattern and the load last lifted in it, by name.
+    const renewedWeek = (await getCurrentWeek(id, WEEK_9_MONDAY))!;
+    const renewed = (await getSession(id, renewedWeek.sessions[0].slotId))!.exercises;
+    const oldNames = weighted.map((e) => e.name);
+    const newWeighted = renewed.filter((e) => !e.bodyweight);
+    expect(newWeighted.length).toBeGreaterThan(0);
+    for (const e of newWeighted) {
+      expect(e.load).toBeNull();
+      expect(e.guide?.loadKg).toBe(22.5);
+      expect(oldNames).toContain(e.guide?.name);
+    }
+    expect(renewed.find((e) => e.exerciseId === "Leg_Press")?.guide).toEqual({
+      name: "Knebøy med stang",
+      loadKg: 22.5,
+    });
   });
 
   it("stores nothing outside week 9, and accepts only new or continue", async () => {

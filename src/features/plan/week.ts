@@ -48,6 +48,11 @@ export type SessionDetail = SessionView & {
     bodyweight: boolean;
     /** The load stored on the plan for this session: the recommended load (Story 3.5). */
     load: number | null;
+    /**
+     * A new program's guidance (R13, Story 2.7b): the exercise this one took over for, by name,
+     * and the load last lifted in it. Null when there is none, also on older plans.
+     */
+    guide: { name: string; loadKg: number } | null;
   }[];
 };
 
@@ -372,13 +377,17 @@ export async function getSession(userId: string, slotId: string): Promise<Sessio
   if (!row) return null;
 
   const library = getExercises();
+  const nameOf = (id: string) => library.find((e) => e.id === id)?.nameNo ?? id;
   const exercises = (row.session.exercises ?? []).map((planned) => ({
     exerciseId: planned.exerciseId,
-    name: library.find((e) => e.id === planned.exerciseId)?.nameNo ?? planned.exerciseId,
+    name: nameOf(planned.exerciseId),
     sets: planned.sets,
     reps: planned.reps,
     bodyweight: planned.bodyweight,
     load: planned.load ?? null,
+    guide: planned.guide
+      ? { name: nameOf(planned.guide.exerciseId), loadKg: planned.guide.loadKg }
+      : null,
   }));
   return { ...toSessionView({ ...row.session, slotId: row.slotId }), exercises };
 }
