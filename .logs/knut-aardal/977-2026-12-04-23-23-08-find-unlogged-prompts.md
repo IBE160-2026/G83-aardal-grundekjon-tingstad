@@ -23,6 +23,8 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 
 > Kan du fra nå av legge til alle prompts som skrives i prompts.md?
 
+> Jeg vil at du også skal inkludere "/clear"
+
 ### Plan
 - Branch `docs/document-prompts` from the updated `origin/main` (PR #86 was already merged). Remove its upstream so a plain `git push` cannot go to `main`.
 - Sources on the machine: Claude Code transcripts in `~/.claude/projects/C--Users-Knut-sttveitAardal-IBE160-flexpt/*.jsonl`, and `~/.claude/history.jsonl` (every typed prompt, with project path and pasted content).
@@ -37,6 +39,7 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 - Cleaned report in the repo: `.prompts/knut-aardal/prompts.md` (`10073ea`, renamed from `unlogged-prompts.md` in `4b8a760`), with 118 prompts across 25 sessions (2026-09-17 to 2026-12-04). It says which sources and method were used. Removed as unrelated to flexpt: the statusline session, Claude login (4 prompts), the `i-dont-git-it` clone (2), stray `clear`/`/cler`, and this session (logged here). This log is left out of the comparison, because it quotes unlogged prompts as examples.
 - `.docs/sensorveiledning-sporbarhet.md`, row «Lagrede prompts og KI-økter»: notes Knut's file. Only Emilie remains (`1bd1be3`).
 - Automatic prompt log: a local `UserPromptSubmit` hook (`.claude/settings.local.json` and `.claude/hooks/append-prompt.py`, both git-ignored) appends every new prompt to `prompts.md` under a `## <time> — session` heading per session, quoted verbatim. Session commands such as `/clear` are skipped. Tested on a scratch copy, including multi-line prompts and æøå; the first run garbled æøå until stdin was read as UTF-8. The file intro now describes both parts (`80f46cd`). The hook only writes the file and does not commit it.
+- Correction from Knut: `/clear` should be logged too. It is removed from the hook's skip list, so only commands like `/exit` and `/model` are skipped, and the file intro is updated. The hook was already live in this session. Its first automatic entry was the `/clear` request itself.
 
 ### Open points
 - The 2026-11-09 transcripts are deleted by Claude Code's 30-day cleanup around 2026-12-09. Export them, or raise `cleanupPeriodDays`, before then.
