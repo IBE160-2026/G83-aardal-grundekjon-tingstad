@@ -330,3 +330,15 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > flett
 
+
+## 2026-12-05 00:27 — session `db8001df-c8b7-4e8c-bdd7-811f9048980a`
+
+> /bmad-help
+
+
+## 2026-12-05 00:31 — session `3cc5aecc-1e23-46d7-b3a8-16312a9834a5`
+
+> Hvordan vurderer du måloppnåelse av kriteriene i sensorveiledingen basert på det vi har laget så langt?
+
+> Lag KI-styringsfila for meg
+
