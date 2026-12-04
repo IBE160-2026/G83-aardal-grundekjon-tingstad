@@ -25,6 +25,8 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 
 > Jeg vil at du også skal inkludere "/clear"
 
+> Jeg vil at prompts.md oggå pushes til git slik at emilie og caroline kan se innholdet? bør jeg da flytte dokumentet inn i en anne folder, feks under .docs, eller er ikke det nødvendig?
+
 ### Plan
 - Branch `docs/document-prompts` from the updated `origin/main` (PR #86 was already merged). Remove its upstream so a plain `git push` cannot go to `main`.
 - Sources on the machine: Claude Code transcripts in `~/.claude/projects/C--Users-Knut-sttveitAardal-IBE160-flexpt/*.jsonl`, and `~/.claude/history.jsonl` (every typed prompt, with project path and pasted content).
@@ -40,6 +42,7 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 - `.docs/sensorveiledning-sporbarhet.md`, row «Lagrede prompts og KI-økter»: notes Knut's file. Only Emilie remains (`1bd1be3`).
 - Automatic prompt log: a local `UserPromptSubmit` hook (`.claude/settings.local.json` and `.claude/hooks/append-prompt.py`, both git-ignored) appends every new prompt to `prompts.md` under a `## <time> — session` heading per session, quoted verbatim. Session commands such as `/clear` are skipped. Tested on a scratch copy, including multi-line prompts and æøå; the first run garbled æøå until stdin was read as UTF-8. The file intro now describes both parts (`80f46cd`). The hook only writes the file and does not commit it.
 - Correction from Knut: `/clear` should be logged too. It is removed from the hook's skip list, so only commands like `/exit` and `/model` are skipped, and the file intro is updated. The hook was already live in this session. Its first automatic entry was the `/clear` request itself.
+- Location question: `.prompts/` is not git-ignored, so the file can stay where it is. Moving it under `.docs/` is not needed. The branch `docs/document-prompts` is pushed with a PR to `main` so Emilie and Caroline can see it (PR link in the chat summary).
 
 ### Open points
 - The 2026-11-09 transcripts are deleted by Claude Code's 30-day cleanup around 2026-12-09. Export them, or raise `cleanupPeriodDays`, before then.
