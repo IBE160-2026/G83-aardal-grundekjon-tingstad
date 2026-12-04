@@ -40,13 +40,22 @@ function todaysRun(key: "C" | "D") {
 const profile = todaysRun("C") ? "C" : todaysRun("D") ? "D" : null;
 const run = profile ? todaysRun(profile) : null;
 
-async function openTodaysRun(page: Page) {
+/** Opens today's run from Uke, and returns how many sessions Uke counted as finished first. */
+async function openTodaysRun(page: Page): Promise<number> {
   await page.goto("/logg-inn");
   await page.getByRole("link", { name: "Prøv demo" }).click();
   await page.getByRole("button", { name: new RegExp(`^Profil ${profile}\\b`) }).click();
   await expect(page).toHaveURL(/\/uke$/);
+  const finished = await finishedOnUke(page);
   await page.locator('a[href^="/okt/"]').first().click();
   await expect(page.getByRole("button", { name: "Fullfør økt" })).toBeVisible();
+  return finished;
+}
+
+/** The number of finished sessions on Uke's counter, «N av M økter». */
+async function finishedOnUke(page: Page): Promise<number> {
+  const text = await page.getByText(/^\d+ av \d+ økter$/).textContent();
+  return Number(text?.split(" ")[0]);
 }
 
 const distance = (page: Page) => page.getByRole("textbox", { name: "Distanse (km)" });
@@ -58,7 +67,7 @@ test.describe("logging a run (Story 3.2)", () => {
   test("Løpelogg has empty steppers, one primary button and no tab bar, and saves the run", async ({
     page,
   }) => {
-    await openTodaysRun(page);
+    const finishedBefore = await openTodaysRun(page);
     await expect(page.getByRole("navigation", { name: "Hovedmeny" })).toHaveCount(0);
     await expect(distance(page)).toHaveValue("");
     await expect(duration(page)).toHaveValue("");
@@ -101,7 +110,9 @@ test.describe("logging a run (Story 3.2)", () => {
     await expect(popup.locator('[lang="en"]')).toHaveCount(1);
     await popup.getByRole("button", { name: "Ferdig" }).click();
     await expect(page).toHaveURL(/\/uke$/);
-    await expect(page.getByText("Fullført").first()).toBeVisible();
+    // The demo seed finished earlier runs this week: check today's row and the counter.
+    await expect(page.locator('a[href^="/okt/"]').first()).toContainText("Fullført");
+    expect(await finishedOnUke(page)).toBe(finishedBefore + 1);
     await page.locator('a[href^="/okt/"]').first().click();
     await expect(page.getByText(/Økta er fullført\. Du løp 4,2 km på 25:05\./)).toBeVisible();
   });

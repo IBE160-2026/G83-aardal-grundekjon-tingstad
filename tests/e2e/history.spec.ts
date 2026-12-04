@@ -21,6 +21,8 @@ async function openHistory(page: Page) {
     .getByRole("link", { name: "Historikk" })
     .click();
   await expect(page.getByRole("heading", { level: 1, name: "Historikk" })).toBeVisible();
+  // The loading skeleton has the same heading: wait until it is gone, so checks see the real page.
+  await expect(page.getByRole("status", { name: "Laster historikken" })).toHaveCount(0);
 }
 
 const rows = (page: Page) => page.getByRole("list", { name: "Fullførte økter" }).getByRole("link");
@@ -50,6 +52,9 @@ test("a run in the history shows distance, time and pace", async ({ page }) => {
   await openHistory(page);
   await rows(page).last().click();
   await expect(page.getByText("Distanse")).toBeVisible();
+  await expect(page.getByText(/^\d+(,\d)? km$/)).toBeVisible();
+  await expect(page.getByText("Tid", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^\d+:\d{2}$/)).toBeVisible();
   await expect(page.getByText(/^\d+:\d{2} min\/km$/)).toBeVisible();
 });
 

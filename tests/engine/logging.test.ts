@@ -60,6 +60,17 @@ describe("validating a set", () => {
     });
   });
 
+  it("accepts 500 kg and 100 reps, and rejects just above (code review Epic 3)", () => {
+    expect(validateSet({ load: "500", reps: "100" }, false)).toEqual({
+      ok: true,
+      values: { loadKg: 500, reps: 100 },
+    });
+    expect(validateSet({ load: "500,5", reps: "8" }, false)).toEqual({
+      ok: false,
+      errors: { load: SET_MESSAGES.loadMax },
+    });
+  });
+
   it("takes reps only for a bodyweight exercise", () => {
     expect(validateSet({ load: null, reps: 12 }, true)).toEqual({
       ok: true,
@@ -138,6 +149,17 @@ describe("validating a run (Story 3.2)", () => {
     expect(validateRun({ distance: "abc", duration: "" })).toEqual({
       ok: false,
       errors: { distance: RUN_MESSAGES.number, duration: RUN_MESSAGES.durationFormat },
+    });
+  });
+
+  it("accepts exactly 100 km and 600:00, and rejects just above (code review Epic 3)", () => {
+    expect(validateRun({ distance: "100", duration: "600:00" })).toEqual({
+      ok: true,
+      values: { distanceKm: 100, durationSeconds: 36000 },
+    });
+    expect(validateRun({ distance: "100,1", duration: "600:05" })).toEqual({
+      ok: false,
+      errors: { distance: RUN_MESSAGES.distanceMax, duration: RUN_MESSAGES.durationMax },
     });
   });
 
