@@ -43,3 +43,4 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-3-see-this-weeks-plan.md`
   summary: Nothing checks that an empty first week shows «Ingen økter igjen denne uka …» and no counter.
   evidence: The Epic 2 e2e check `getByText(/^0 av d+ økter$/)` was missing its backslash and could never fail. The branch is no longer exercised in `tests/e2e/uke.spec.ts` on `main`, and the weekday cannot be controlled from e2e. Belongs with part 2b (tests). See [code-review-epic-2.md](code-review-epic-2.md).
+  resolved: part 2b (2026-12-03), `tests/ui/week-view.test.ts` renders `WeekView` for an empty first week and checks the line and the missing counter.

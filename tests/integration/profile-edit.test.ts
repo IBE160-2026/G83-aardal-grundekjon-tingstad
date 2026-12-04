@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 
 import { getCurrentWeek } from "@/features/plan/api";
 import { getProfile, saveProfile } from "@/features/profile/api";
-import { previewProfileEdit, saveProfileEdit } from "@/features/profile/edit";
+import { EDIT_MESSAGES, previewProfileEdit, saveProfileEdit } from "@/features/profile/edit";
 import { saveProfile as saveProfileSpy } from "@/features/profile/profile";
 import { getDb } from "@/shared/db/client";
 import { planVersion, program, user } from "@/shared/db/schema";
@@ -29,6 +29,7 @@ if (process.env.CI && !DATABASE_URL) {
 const DOMAIN = `profile-edit-${randomUUID().slice(0, 8)}.flexpt.test`;
 const MONDAY = new Date("2026-11-23T10:00:00Z");
 const WEDNESDAY = new Date("2026-11-25T10:00:00Z");
+const NEXT_MONDAY = new Date("2026-11-30T10:00:00Z");
 
 const STRENGTH = {
   focus: "strength",
@@ -74,14 +75,22 @@ describe.skipIf(!DATABASE_URL)("editing the profile (Story 2.6)", () => {
       "not an object",
     ]) {
       const result = await saveProfileEdit(id, answers, "base", WEDNESDAY);
-      expect(result).toMatchObject({ ok: false, code: "invalid_input" });
+      expect(result).toEqual({
+        ok: false,
+        code: "invalid_input",
+        message: EDIT_MESSAGES.checkAnswers,
+      });
     }
-    const km = await previewProfileEdit(
-      id,
-      { focus: "running", goal: "10k", longestRun: "abc", sessionsPerWeek: 3 },
-      WEDNESDAY,
-    );
-    expect(km).toMatchObject({ ok: false, fieldErrors: { longestRun: expect.any(String) } });
+    // A bad longest run is refused under the field, both in the preview and when saving.
+    const badKm = { focus: "running", goal: "10k", longestRun: "abc", sessionsPerWeek: 3 };
+    const kmError = {
+      ok: false,
+      code: "invalid_input",
+      message: EDIT_MESSAGES.longestRun,
+      fieldErrors: { longestRun: EDIT_MESSAGES.longestRun },
+    };
+    expect(await previewProfileEdit(id, badKm, WEDNESDAY)).toEqual(kmError);
+    expect(await saveProfileEdit(id, badKm, "base", WEDNESDAY)).toEqual(kmError);
     expect(await getProfile(id)).toEqual(STRENGTH);
     expect(await versions(id)).toBe(1);
   });
@@ -122,7 +131,7 @@ describe.skipIf(!DATABASE_URL)("editing the profile (Story 2.6)", () => {
     expect(await getProfile(id)).toEqual(STRENGTH);
   });
 
-  it("saves a new session count with no new version, and says it applies next week", async () => {
+  it("saves a new session count with no new version, and next week has that many sessions", async () => {
     const id = await newUser();
     const four = { ...STRENGTH_ANSWERS, sessionsPerWeek: 4 };
 
@@ -138,6 +147,9 @@ describe.skipIf(!DATABASE_URL)("editing the profile (Story 2.6)", () => {
 
     expect(await getProfile(id)).toEqual({ ...STRENGTH, sessionsPerWeek: 4 });
     expect(await versions(id)).toBe(1);
+    // The new count applies from next Monday (spec 2.6: «next week 4 sessions»).
+    const nextWeek = await getCurrentWeek(id, NEXT_MONDAY);
+    expect(nextWeek?.sessions).toHaveLength(4);
   });
 
   it("saves neither the plan nor the profile when the profile cannot be saved (one transaction)", async () => {
