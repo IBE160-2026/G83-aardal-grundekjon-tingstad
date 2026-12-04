@@ -342,3 +342,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > Lag KI-styringsfila for meg
 
+> push og lag pr
+
