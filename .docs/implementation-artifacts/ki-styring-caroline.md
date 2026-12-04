@@ -93,7 +93,7 @@ Hentet ut 2026-12-03 fra de lokale Claude Code-transkripsjonene for prosjektet (
 - **KI gjorde:** avsluttet økta mens CI på PR #56 fortsatt kjørte.
 - **Caroline:** «du må følge med på CI».
 - **Resultat:** CI viste seg å være rød. KI fant en utdatert E2E-test fra story 3.7 og en ustabil historikktest, og rettet begge på `fix/story-3.7-e2e-historikk`. Lærdommen «vent på grønn CI før merge» ble skrevet i loggen og fulgt resten av prosjektet («følg med på CI for PR #58»).
-- **Spor:** [sesjonslogg story 3.7](../../.logs/caroline-grundekj-n/985-2026-11-28-23-53-22-story-3-7-historikk.md).
+- **Spor:** [sesjonslogg story 3.7](../../.logs/caroline-grundekjon/985-2026-11-28-23-53-22-story-3-7-historikk.md).
 
 ### 15. Feil svar om hvem som laget epicsene (2026-12-01)
 
@@ -104,5 +104,5 @@ Hentet ut 2026-12-03 fra de lokale Claude Code-transkripsjonene for prosjektet (
 
 Disse står allerede i sesjonsloggene og blir ikke gjentatt her:
 
-- Story 3.1–3.8 og 4.1–4.5: seksjonen «KI-forslag som ble rettet» i hver logg under [`.logs/caroline-grundekj-n/`](../../.logs/caroline-grundekj-n/). Eksempler er feilregnede testforventninger, skript som ødela regex og typer, og en slettet gren med en upushet commit.
+- Story 3.1–3.8 og 4.1–4.5: seksjonen «KI-forslag som ble rettet» i hver logg under [`.logs/caroline-grundekjon/`](../../.logs/caroline-grundekjon/). Eksempler er feilregnede testforventninger, skript som ødela regex og typer, og en slettet gren med en upushet commit.
 - [code-review-epic-4.md](code-review-epic-4.md): 33 funn fra KI-gjennomgangen. 14 ble rettet, 14 avvist med begrunnelse (blant annet mot DESIGN.md), 3 utsatt og 2 avgjort av teamet.
