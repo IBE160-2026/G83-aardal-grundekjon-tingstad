@@ -153,6 +153,7 @@ Del 2 er om lag 4 985 linjer, så den er delt i to:
 
 - **2a:** kildekoden (`src/features`, `src/app`, `src/shared/ui`, `src/shared/db`), 2 975 linjer.
 - **2b:** testene (`tests/integration`, `tests/e2e`), 1 754 linjer. Se «Del 2b» nederst.
+- **2c:** restfilene i diffen som verken del 1 eller del 2 dekket (`src/proxy.ts`, `src/shared/lib/dates.ts`, `playwright.config.ts` og `README.md`), 38 linjer. Se «Del 2c» nederst.
 
 ## Del 2a: funksjoner, UI og database (kildekode)
 
@@ -380,3 +381,70 @@ Del 2 er om lag 4 985 linjer, så den er delt i to:
 - Playwright `onboarding`, `uke`, `profile-edit` og `demo`: alle bestått. Axe-testen i `demo.spec.ts` (lys) feiler av og til når testene går i parallell. Det samme skjedde i del 2a. Feilen er `target-size` på et kort under fanelinja, og testen består alene (6 av 6). Den er utenfor Epic 2 og står som et åpent punkt i sesjonsloggen.
 - `npm run lint`, `npm run format:check` og `tsc --noEmit` er grønne.
 - Testene feiler som de skal når koden brytes: tre av de fire testene i `week-view.test.ts` feiler uten banneret, kortet eller den tomme uka. Testen for «Lagre endringer» og «Bekreft» feiler uten sjekken av innlogging.
+
+## Del 2c: restfilene
+
+**Utført av:** Emilie Tingstad med Claude Code (`bmad-code-review`), 2026-12-04.
+
+**Resultat:** 0 til beslutning, 4 å rette, 0 utsatt, 12 avvist (etter at like funn fra flere lag er slått sammen). Alle 4 funn er rettet på branchen (se «Rettet» under del 2c). Diffen er `0ebe801..fdc561e` for `src/proxy.ts`, `src/shared/lib/dates.ts`, `playwright.config.ts` og `README.md`: 4 filer, 35 linjer lagt til og 3 fjernet. Det er filene ingen av de andre delene dekket. Hvert funn er etterprøvd mot koden på `chore/code-review-epic-2-del-2c`, som er `main` (`7c81fbe`) med rettelsene fra del 1, 2a og 2b. Koden i diffen er liten og har tester (`tests/engine/dates.test.ts:71-92` og `tests/e2e/onboarding.spec.ts:182-193`). De fleste funnene gjelder README, som er skrevet story for story og ikke oppdatert når senere storyer endret appen.
+
+### Å rette
+
+- [x] [Review][Patch] **medium: README beskriver appen slik den var før Epic 3 og 4.** [`README.md:11`, `README.md:68`, `README.md:88`]
+  - Statuslinja lister alle storyene til og med 4.5, men slutter med «Selve treningsflytene kommer i de neste storyene».
+  - «Ukeplanen» sier «X er 0 til logging kommer i Epic 3» og at neste uke har «de samme øvelsene, settene og distansene til logging og progresjon kommer i Epic 3». Avsnittene under (Story 3.3 og 3.4) sier at telleren teller fullførte økter og at neste uke bygger på loggene.
+  - «Ukeplanen» sier at programmet og første uke lages første gang en bruker med profil åpner Uke. Etter Story 2.4 lager onboarding dem, og Uke gjør det bare når de mangler.
+  - «Slette kontoen» sier «senere planer, logger og meldinger». De finnes nå.
+  - Sensor leser README (kriterium 6), og teksten motsier seg selv.
+  - Fra Blind Hunter og Acceptance Auditor. Linje 88 ble funnet under etterprøvingen.
+- [x] [Review][Patch] **low: Lista over migreringer i README er ufullstendig.** [`README.md:70`]
+  - Avsnittet nevner tabellene fra `0003_plan_tables` uten å nevne migreringen, og lista stopper på `0007`. `0008_coach_chat` til `0011_reduced_run_full_distance` mangler. Det finnes 12 migreringer.
+  - Fra Blind Hunter.
+- [x] [Review][Patch] **low: README sier ikke at loggede vekter følger med til et nytt styrkeprogram.** [`README.md:84`]
+  - Spec 2.7: «Ja, nytt program» gir «new exercises where the library has alternatives, and logged loads carried over». README nevner bare nye øvelser.
+  - Fra Acceptance Auditor.
+- [x] [Review][Patch] **low: `isoWeekday` returnerer `number`, så fire kall må caste til `Weekday`.** [`src/shared/lib/dates.ts:43`]
+  - `src/features/plan/week.ts:111`, `src/shared/engine/changes.ts:316` og `:337` og `src/shared/engine/plan.ts:405` har `as Weekday`. Funksjonen gir alltid 1–7, så returtypen kan være `1 | 2 | 3 | 4 | 5 | 6 | 7`, og kastene kan fjernes. Et nytt kall som glemmer kastet, gir en typefeil.
+  - Fra Blind Hunter.
+
+### Avvist
+
+**Blind Hunter**
+
+- `false` Demosetningen «Planer, logger og coach-scenarier for demoprofilene kommer med Epic 2–4» er ikke oppdatert: den er skrevet om i Story 3.5 og beskriver nå den loggede demouka (`README.md:48`).
+- `false` `addDays` og `isoWeekday` mangler tester: `tests/engine/dates.test.ts:71-92` tester overgang mellom måneder og år, skuddag, negative dager, mandag og søndag og en ugyldig dato. Testen ligger i del 1 (`tests/engine`).
+- `false` README sier at en bruker uten profil sendes til `/onboarding`, men `proxy.ts` gjør det ikke: det gjør layoutene (`src/app/(app)/layout.tsx:16` og `src/app/(okt)/layout.tsx:12`). Proxyen sjekker bare om det finnes en øktcookie.
+- `low` Spørsmålet om nytt program kommer bare i uke 9, så en bruker som ikke åpner appen den uka, får det aldri: spec 2.7 sier dette («No question in week 10 and later», R13). Rettelsen er å endre spec-en.
+- `low` `expect`-timeouten på 15 s gjelder hele suiten, ikke bare onboarding: valget står i spec 2.4, og testene fra Epic 3 og 4 går nå med den. Den gjør bare en feilende test tregere.
+- `low` `addDays` sjekker ikke at `days` er et heltall: alle 18 kall i `src` sender heltall, og `NaN` gir `RangeError` fra `toISOString`. Samme funn som hos Edge Case Hunter.
+
+**Edge Case Hunter**
+
+- `low` `addDays` med brøk, `NaN` eller `Infinity`: se over.
+- `low` `addDays` utenfor år 0000–9999 gir en feil streng: alle kall legger til noen dager eller uker rundt dagens dato.
+
+**Acceptance Auditor**
+
+- `false` README sier ikke at ukene telles fra 1 i et nytt program: «nytt program fra i dag» og «fra programmets andre uke» (`README.md:68`) sier det.
+- `false` Matcheren i `proxy.ts` mangler `/okt`: den ble lagt til i Story 3.1 og står i fila (`src/proxy.ts:18`). Omdirigeringen til onboarding ligger i layoutene (se over).
+- `low` `expect`-timeouten er global: samme funn som hos Blind Hunter.
+- `low` Statuslinja sier at treningsflytene kommer: stemte da Epic 2 var ferdig, og er tatt med i det første funnet under «Å rette».
+
+**Verification Gap**
+
+- Ingen hull. `/onboarding` i matcheren er dekket av `tests/e2e/onboarding.spec.ts:182-193`, og datofunksjonene av `tests/engine/dates.test.ts:71-92`.
+
+### Rettet
+
+| Funn | Rettelse |
+| --- | --- |
+| README fra før Epic 3 og 4 | Statuslinja viser til `epics.md` i stedet for å si at treningsflytene kommer. «Ukeplanen» sier at onboarding lager programmet, og at Uke bare gjør det når det mangler. «X er 0 til logging …» er fjernet, og ny uke er beskrevet med vekter, repetisjoner og distanser justert etter loggene. «Slette kontoen» lister det som faktisk slettes |
+| Migreringer i README | En tabell med alle migreringene etter Epic 1, `0003` til `0011`, med story og hva hver legger til |
+| Vekter til nytt program | README sier at øvelser som beholdes, tar med seg vektene du har logget. Etterprøvd i `src/features/plan/renewal.ts:101` |
+| `isoWeekday` | Returtypen er `IsoWeekday` (`1 \| 2 \| … \| 7`), med ett kast inne i funksjonen. De fire `as Weekday` og to ubrukte importer er fjernet |
+
+**Kontroll:**
+
+- `tsc --noEmit` er grønn. Den lokale `node_modules` manglet `@anthropic-ai/sdk` og ble installert på nytt med `npm ci`. Låsefila er uendret.
+- Vitest `tests/engine`: 219 bestått.
+- ESLint og Prettier er grønne for de endrede filene.
