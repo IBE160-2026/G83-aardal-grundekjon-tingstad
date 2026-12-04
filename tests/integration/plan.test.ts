@@ -9,6 +9,7 @@ import {
   getCurrentWeek,
   getSession,
   isHintDismissed,
+  isRunningGoalReached,
   previewReplan,
   previousPace,
   recordFinishedSession,
@@ -713,6 +714,7 @@ describe.skipIf(!DATABASE_URL)("the running goal (Story 3.3)", () => {
       ),
     ).toBe(false);
     expect(await reachedOn(id)).toEqual([null]);
+    expect(await isRunningGoalReached(id)).toBe(false);
     expect(
       await recordFinishedSession(
         id,
@@ -728,6 +730,34 @@ describe.skipIf(!DATABASE_URL)("the running goal (Story 3.3)", () => {
       ),
     ).toBe(false);
     expect(await reachedOn(id)).toEqual(["2026-11-23"]);
+    // The finished-session popup reads it back for the celebration (Story 3.6).
+    expect(await isRunningGoalReached(id)).toBe(true);
+  });
+
+  it("is reached by a saved run that the midnight rule finished, from the next day (team decision)", async () => {
+    // Profile C's goal is 10 km. A 10 km run is saved on Monday, but «Fullfør» is never pressed.
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    const monday = week!.sessions[0];
+    await saveRun(id, { slotId: monday.slotId, distance: "10,0", duration: "62:00" }, MONDAY);
+
+    // Still in progress on Monday: nothing is stored yet.
+    await getCurrentWeek(id, new Date("2026-11-23T20:00:00Z"));
+    expect(await reachedOn(id)).toEqual([null]);
+
+    // From midnight it counts as finished, and Uke stores the goal on the run's day.
+    await getCurrentWeek(id, new Date("2026-11-24T08:00:00Z"));
+    expect(await reachedOn(id)).toEqual(["2026-11-23"]);
+    expect(await isRunningGoalReached(id)).toBe(true);
+  });
+
+  it("is not reached by a saved run below the goal that the midnight rule finished", async () => {
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    const monday = week!.sessions[0];
+    await saveRun(id, { slotId: monday.slotId, distance: "9,9", duration: "62:00" }, MONDAY);
+    await getCurrentWeek(id, new Date("2026-11-24T08:00:00Z"));
+    expect(await reachedOn(id)).toEqual([null]);
   });
 
   it("does nothing for a strength user or another user's slot", async () => {
