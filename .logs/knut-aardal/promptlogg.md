@@ -318,3 +318,15 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, flett nå
 
+> hvis jeg vil rydde opp slik at promptene mine, caoline og emilie sine prompter blir lagret på samme måte. Hva anbefaler du? bør de ligge under .prompts, eller er det bedre practice at de ligger under .logs? Bør det være ett flettet dokument, eller tre separate dokumenter, en for hver av oss?
+
+> ja, gjør det på en egen branch med PR. punkt 5 er ok for Caroline. Dette vil vel ikke endre på selve loggene, kun legge de i samme mappe? Jeg ønsker ikke at selve loggene blir redigert
+
+> Jeg vil ikke at det skal se ut som at vi har forsøkt å manipulere noen av loggene, vil et da være uklokt å endre navn på filen? eller vil det tydelig fremgå at det kun er filnavnet som er redigert i denne filen?
+
+> ja, gjør det slik med promptlogg.md
+
+> er det noe jeg trenger å pushe nå?
+
+> flett
+

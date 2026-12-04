@@ -53,3 +53,5 @@
 - [ ] 2026-12-04 [code-review-story-2-7b](978-2026-12-04-23-17-04-code-review-story-2-7b.md) — Check in CI that the integration tests pass with the new ORDER BY in `renewal.ts` (not run locally)
 - [x] 2026-12-04 [find-unlogged-prompts](977-2026-12-04-23-23-08-find-unlogged-prompts.md) — Decide whether and how to add the 132 unlogged prompts to the repo (remove non-flexpt prompts first) (løst 2026-12-04: `.prompts/knut-aardal/prompts.md`)
 - [ ] 2026-12-04 [find-unlogged-prompts](977-2026-12-04-23-23-08-find-unlogged-prompts.md) — Export the 2026-11-09 transcripts or raise `cleanupPeriodDays` before Claude Code's 30-day cleanup deletes them (~2026-12-09)
+- [ ] 2026-12-05 [unify-prompt-logs](976-2026-12-05-00-10-00-unify-prompt-logs.md) — Emilie and Caroline turn on the prompt hook in their own `.claude/settings.local.json` (see `.logs/README.md`)
+- [ ] 2026-12-05 [unify-prompt-logs](976-2026-12-05-00-10-00-unify-prompt-logs.md) — Extract Emilie's older prompts into `.logs/emilie-tingstad/promptlogg.md`

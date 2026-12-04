@@ -1,7 +1,6 @@
 # Planning documents, session logs and data are not code.
 .docs/
 .logs/
-.prompts/
 .impeccable/
 data/
 
