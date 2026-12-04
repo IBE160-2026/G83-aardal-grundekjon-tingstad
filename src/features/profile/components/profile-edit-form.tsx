@@ -227,7 +227,10 @@ export function ProfileEditForm({ initial }: { initial: ProfileAnswers }) {
 
       <Dialog
         open={preview !== null}
-        onClose={() => setPreview(null)}
+        // While «Bekreft» runs the change can no longer be cancelled, so the dialog stays open.
+        onClose={() => {
+          if (!pendingRef.current) setPreview(null);
+        }}
         title="Endre profilen?"
         description={CONFIRM_TEXT}
       >
@@ -239,7 +242,7 @@ export function ProfileEditForm({ initial }: { initial: ProfileAnswers }) {
           ))}
         </ul>
         <div className="flex flex-col gap-3">
-          <Button variant="secondary" onClick={() => setPreview(null)}>
+          <Button variant="secondary" disabled={pending} onClick={() => setPreview(null)}>
             Avbryt
           </Button>
           <Button variant="primary" pending={pending} onClick={confirm}>

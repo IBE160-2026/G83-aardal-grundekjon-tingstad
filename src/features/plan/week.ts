@@ -165,7 +165,13 @@ export async function ensureCurrentWeek(userId: string, now: Date): Promise<bool
     const [existing] = await tx
       .select({ id: planWeek.id })
       .from(planWeek)
-      .where(and(eq(planWeek.programId, current.id), eq(planWeek.weekStart, monday)))
+      .where(
+        and(
+          eq(planWeek.userId, userId),
+          eq(planWeek.programId, current.id),
+          eq(planWeek.weekStart, monday),
+        ),
+      )
       .limit(1);
     if (existing) return true;
 
@@ -210,7 +216,7 @@ export async function ensureCurrentWeek(userId: string, now: Date): Promise<bool
 
 /**
  * Stores the sessions of one version of a week. Each session takes the next id from `slotIds`
- * (AD-8: a slot keeps its id across versions); a new slot is made when they run out.
+ * (AD-8: a slot keeps its id across versions); a new slot is made where the id is missing.
  */
 export async function storeSessions(
   tx: Tx,
@@ -218,7 +224,7 @@ export async function storeSessions(
   planWeekId: string,
   planVersionId: string,
   sessions: readonly PlannedSession[],
-  slotIds: readonly string[] = [],
+  slotIds: readonly (string | undefined)[] = [],
 ): Promise<void> {
   const free = [...slotIds];
   for (const session of sessions) {
@@ -330,7 +336,10 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
   };
 }
 
-/** One session of the user's current plan week, or null if the slot is not theirs or not found. */
+/**
+ * One of the user's sessions at its week's current version, or null if the slot is not theirs or
+ * not found. Any of the user's weeks, not only the current one.
+ */
 export async function getSession(userId: string, slotId: string): Promise<SessionDetail | null> {
   // A path that is not a UUID can never match; Postgres would reject it with an error.
   if (!UUID_PATTERN.test(slotId)) return null;
@@ -353,7 +362,14 @@ export async function getSession(userId: string, slotId: string): Promise<Sessio
         eq(versionSession.sessionSlotId, sessionSlot.id),
       ),
     )
-    .where(and(eq(sessionSlot.id, slotId), eq(sessionSlot.userId, userId)))
+    .where(
+      and(
+        eq(sessionSlot.id, slotId),
+        eq(sessionSlot.userId, userId),
+        eq(planWeek.userId, userId),
+        eq(versionSession.userId, userId),
+      ),
+    )
     .limit(1);
   if (!row) return null;
 

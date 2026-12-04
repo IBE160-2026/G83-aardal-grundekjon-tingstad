@@ -38,5 +38,12 @@
 - [ ] 2026-11-26 [story-1-4-demo](986-2026-11-26-09-14-11-story-1-4-demo.md) — `npm test` hopper stille over integrasjonstestene uten lokal `.env`; gi tydelig melding eller dokumenter bedre
 - [ ] 2026-11-26 [story-1-5-slett-konto](985-2026-11-26-09-47-02-story-1-5-slett-konto.md) — Test at feilmeldingen ved mislykket kontosletting vises i dialogen (se deferred-work.md)
 - [ ] 2026-11-30 [prompts-i-sesjonslogg](983-2026-11-30-20-46-04-prompts-i-sesjonslogg.md) — Eksporter et utvalg KI-økter (PRD, arkitektur, et par stories) til `.docs/` som bevis for kriterium 1; eldre logger mangler ordrette prompts
-- [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — Gruppa går gjennom og fletter PR #74 (code review Epic 1)
+- [x] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — Gruppa går gjennom og fletter PR #74 (code review Epic 1) (løst 2026-12-03)
 - [ ] 2026-12-03 [code-review-epic-1](982-2026-12-03-19-30-37-code-review-epic-1.md) — Kodegjennomgang av Epic 2 og Epic 3, én om gangen (story 2.1 sitt øvelsesbibliotek med Epic 2)
+- [x] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Kodegjennomgang av Epic 2 del 2: funksjoner, UI og database i `0ebe801..fdc561e` (2a løst 2026-12-03; 2b er eget punkt)
+- [ ] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Beslutt hva neste uke gjør når lengste løpetur er senket etter ukas siste rolige tur (kan bryte R7; se deferred-work.md)
+- [x] 2026-12-03 [code-review-epic-2-del-1](981-2026-12-03-20-14-28-code-review-epic-2-del-1.md) — Gruppa går gjennom og fletter PR #76 (`chore/code-review-epic-2`) (løst 2026-12-03)
+- [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Kodegjennomgang av Epic 2 del 2b: testene (`tests/integration`, `tests/e2e`) i `0ebe801..fdc561e`
+- [x] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Ny PR for rettelsene fra del 2a (PR #76 er alt flettet) (løst 2026-12-03: PR #77)
+- [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Utsatt: ingen test sjekker at en tom første uke viser meldingen og ingen teller (se deferred-work.md)
+- [ ] 2026-12-03 [code-review-epic-2-del-2a](980-2026-12-03-20-42-08-code-review-epic-2-del-2a.md) — Gruppa går gjennom og fletter PR #77 (`chore/code-review-epic-2-del-2a`)

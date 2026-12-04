@@ -504,6 +504,11 @@ describe.skipIf(!DATABASE_URL)("replanning after a profile change (Story 2.6)", 
     await getCurrentWeek(id, MONDAY);
 
     const preview = await previewReplan(id, THREE, PROFILE_C, WEDNESDAY);
+    // Only days from today change: Monday is the old program's history.
+    expect(preview?.lines.length).toBeGreaterThan(0);
+    expect(preview?.lines.every((l) => /^(Onsdag|Torsdag|Fredag|Lørdag|Søndag):/.test(l))).toBe(
+      true,
+    );
     const result = await replanFromToday(id, {
       before: THREE,
       after: PROFILE_C,
