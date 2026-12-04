@@ -27,8 +27,10 @@ export default async function ExercisePage({
   // Later sets start at the previous set's values. The first set starts at the recommended load,
   // else the load from last time, else empty (Story 3.5; decision 2026-11-28 for the empty case).
   const lastSet = exercise.logged.at(-1);
-  const recommended =
-    session.session.exercises.find((e) => e.exerciseId === exerciseId)?.load ?? null;
+  const planned = session.session.exercises.find((e) => e.exerciseId === exerciseId);
+  const recommended = planned?.load ?? null;
+  // A new program's guidance (R13, Story 2.7b): shown only, never put in the load field.
+  const guide = planned?.guide ?? null;
   const lastTime = session.previous[exerciseId] ?? null;
   const firstLoad = recommended ?? lastTime?.loadKg ?? null;
   const load = lastSet ? lastSet.loadKg : firstLoad;
@@ -48,6 +50,7 @@ export default async function ExercisePage({
       announced={announced}
       lastTime={lastTime}
       recommended={recommended}
+      guide={guide}
     />
   );
 }

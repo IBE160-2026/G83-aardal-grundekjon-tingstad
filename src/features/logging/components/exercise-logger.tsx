@@ -33,6 +33,11 @@ type Props = {
   lastTime: { loadKg: number | null; reps: number } | null;
   /** The load stored on the plan for this session, or null when it has none yet. */
   recommended: number | null;
+  /**
+   * A new program's guidance (R13, Story 2.7b): the old exercise this one took over for and its
+   * last load. Shown only until the exercise is logged (`lastTime` null); never fills the field.
+   */
+  guide: { name: string; loadKg: number } | null;
 };
 
 export function ExerciseLogger({
@@ -45,6 +50,7 @@ export function ExerciseLogger({
   announced,
   lastTime,
   recommended,
+  guide,
 }: Props) {
   const router = useRouter();
   const [load, setLoad] = useState(initialLoad);
@@ -168,6 +174,10 @@ export function ExerciseLogger({
               <span className="text-accent">Anbefalt: {formatKg(recommended)} kg</span>
             </>
           ) : null}
+        </p>
+      ) : guide && !exercise.bodyweight ? (
+        <p className="text-label text-text">
+          I forrige program: {guide.name}, {formatKg(guide.loadKg)} kg
         </p>
       ) : null}
 
