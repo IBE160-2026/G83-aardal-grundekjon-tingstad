@@ -756,6 +756,153 @@ describe("a new program after 8 weeks (Story 2.7, R13)", () => {
   });
 });
 
+describe("load guidance from the old program (Story 2.7b, R13)", () => {
+  const renewWith = (
+    previousExerciseIds: string[],
+    loads: { exerciseId: string; loadKg: number }[],
+    library = exercises,
+    profile: StrengthProfile = profileA,
+  ) =>
+    generateRenewedWeek({
+      profile,
+      exercises: library,
+      previousExerciseIds,
+      loads,
+      programStart: MONDAY,
+      today: MONDAY,
+    }).sessions.flatMap((s) => (s as StrengthSession).exercises);
+
+  it("guides a swapped exercise with the old exercise of the same pattern, and sets no load", () => {
+    const old = week(profileA).sessions as StrengthSession[];
+    const previousExerciseIds = old.flatMap((s) => s.exercises.map((e) => e.exerciseId));
+    expect(previousExerciseIds).toContain("Barbell_Squat");
+    const renewed = renewWith(previousExerciseIds, [{ exerciseId: "Barbell_Squat", loadKg: 60 }]);
+    const squats = renewed.filter((e) => e.pattern === "squat");
+    expect(squats.length).toBeGreaterThan(0);
+    for (const e of squats) {
+      expect(e.exerciseId).toBe("Leg_Press");
+      expect(e.load).toBeNull();
+      expect(e.guide).toEqual({ exerciseId: "Barbell_Squat", loadKg: 60 });
+    }
+    // Only the squat pattern had a load: nothing else is guided.
+    expect(renewed.filter((e) => e.guide).every((e) => e.pattern === "squat")).toBe(true);
+  });
+
+  it("keeps the guide in the next week while the exercise is not logged", () => {
+    const renewed = generateRenewedWeek({
+      profile: profileA,
+      exercises,
+      previousExerciseIds: ["Barbell_Squat"],
+      loads: [{ exerciseId: "Barbell_Squat", loadKg: 60 }],
+      programStart: MONDAY,
+      today: MONDAY,
+    });
+    const next = generateNextWeek({
+      previous: renewed,
+      profile: profileA,
+      exercises,
+      weekStart: "2026-11-30",
+      fastShortRunKm: null,
+      logs: [],
+    });
+    const legPress = next.sessions
+      .flatMap((s) => (s as StrengthSession).exercises)
+      .filter((e) => e.exerciseId === "Leg_Press");
+    expect(legPress.length).toBeGreaterThan(0);
+    for (const e of legPress) {
+      expect(e.guide).toEqual({ exerciseId: "Barbell_Squat", loadKg: 60 });
+    }
+  });
+
+  it("gives a kept exercise its load and no guide", () => {
+    const library = exercises.filter((e) => e.pattern !== "squat" || e.id === "Barbell_Squat");
+    const renewed = renewWith(
+      ["Barbell_Squat"],
+      [{ exerciseId: "Barbell_Squat", loadKg: 40 }],
+      library,
+    );
+    const squats = renewed.filter((e) => e.pattern === "squat");
+    expect(squats.length).toBeGreaterThan(0);
+    for (const e of squats) {
+      expect(e.exerciseId).toBe("Barbell_Squat");
+      expect(e.load).toBe(40);
+      expect(e.guide).toBeUndefined();
+    }
+  });
+
+  it("gives no guide when the old exercise of the pattern was never logged", () => {
+    const renewed = renewWith(
+      ["Barbell_Squat", "Romanian_Deadlift"],
+      [{ exerciseId: "Romanian_Deadlift", loadKg: 50 }],
+    );
+    for (const e of renewed.filter((x) => x.pattern === "squat")) {
+      expect(e.guide).toBeUndefined();
+    }
+    expect(renewed.some((e) => e.pattern === "hinge" && e.guide?.loadKg === 50)).toBe(true);
+  });
+
+  it("gives no guide to a new bodyweight exercise", () => {
+    const library = exercises.filter(
+      (e) => e.pattern !== "squat" || e.id === "Barbell_Squat" || e.id === "Bodyweight_Squat",
+    );
+    const renewed = renewWith(
+      ["Barbell_Squat"],
+      [{ exerciseId: "Barbell_Squat", loadKg: 60 }],
+      library,
+    );
+    const squats = renewed.filter((e) => e.pattern === "squat");
+    expect(squats.map((e) => e.exerciseId)).toContain("Bodyweight_Squat");
+    for (const e of squats) {
+      expect(e.bodyweight).toBe(true);
+      expect(e.guide).toBeUndefined();
+    }
+  });
+
+  it("takes the first old exercise in order that has a load, the same every time", () => {
+    const loads = [
+      { exerciseId: "Barbell_Squat", loadKg: 60 },
+      { exerciseId: "Goblet_Squat", loadKg: 24 },
+    ];
+    const first = renewWith(["Barbell_Squat", "Goblet_Squat"], loads);
+    const reversed = renewWith(["Goblet_Squat", "Barbell_Squat"], loads);
+    const notLogged = renewWith(["Goblet_Squat", "Barbell_Squat"], [loads[0]]);
+    const squatGuide = (list: typeof first) => list.find((e) => e.pattern === "squat")?.guide;
+    expect(squatGuide(first)).toEqual({ exerciseId: "Barbell_Squat", loadKg: 60 });
+    expect(squatGuide(reversed)).toEqual({ exerciseId: "Goblet_Squat", loadKg: 24 });
+    expect(squatGuide(notLogged)).toEqual({ exerciseId: "Barbell_Squat", loadKg: 60 });
+    expect(renewWith(["Barbell_Squat", "Goblet_Squat"], loads)).toEqual(first);
+  });
+
+  it("uses the pattern of the chosen exercise when a slot is filled from its fallback", () => {
+    // No calf exercises: the calf slot of the lower session takes a single-leg exercise. Two extra
+    // weighted single-leg exercises make sure both single-leg places get a new weighted one.
+    const split = exercises.find((e) => e.id === "Split_Squat_with_Dumbbells")!;
+    const library = [
+      ...exercises.filter((e) => e.pattern !== "calf"),
+      { ...split, id: "Test_Single_Leg_A" },
+      { ...split, id: "Test_Single_Leg_B" },
+    ];
+    const experiencedFour: StrengthProfile = {
+      ...profileA,
+      experience: "experienced",
+      sessionsPerWeek: 4,
+    };
+    const renewed = renewWith(
+      ["Dumbbell_Lunges", "Split_Squat_with_Dumbbells"],
+      [{ exerciseId: "Split_Squat_with_Dumbbells", loadKg: 20 }],
+      library,
+      experiencedFour,
+    );
+    const guided = renewed.filter((e) => e.pattern === "single-leg");
+    expect(new Set(guided.map((e) => e.exerciseId))).toEqual(
+      new Set(["Test_Single_Leg_A", "Test_Single_Leg_B"]),
+    );
+    for (const e of guided) {
+      expect(e.guide).toEqual({ exerciseId: "Split_Squat_with_Dumbbells", loadKg: 20 });
+    }
+  });
+});
+
 describe("the next week with logs (Story 3.4)", () => {
   it("moves a logged strength exercise by R6 and keeps the rest, in both sessions of the template", () => {
     const first = week(profileA);
