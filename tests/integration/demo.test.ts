@@ -8,6 +8,7 @@ import { registerAction } from "@/features/account/api";
 import { DEMO_EMAIL_DOMAIN } from "@/features/account/demo";
 import { getProfile, saveProfile } from "@/features/profile/api";
 import * as profileModule from "@/features/profile/profile";
+import * as loggingApi from "@/features/logging/api";
 import { startDemoAction } from "@/seed/actions";
 import { startDemo } from "@/seed/demo";
 import { getFinishedSlotIds, getLoggingSession } from "@/features/logging/api";
@@ -427,5 +428,28 @@ describe.skipIf(!DATABASE_URL)("the demo history (Story 3.5 del 2)", () => {
     ]);
     // Demo pace 6:30 per km for profile C.
     expect(week!.paces[wednesday.slotId]).toBe("6:30");
+  });
+
+  it("deletes the demo user when the history fails half-way (code review Epic 3)", async () => {
+    // Sets are logged first; finishing the first session then fails, so some logs exist.
+    const spy = vi
+      .spyOn(loggingApi, "finishSession")
+      .mockRejectedValueOnce(new Error("database down"));
+    const demoIds = async () =>
+      (await getDb().select({ id: user.id }).from(user).where(eq(user.isDemo, true))).map(
+        (row) => row.id,
+      );
+    const before = new Set(await demoIds());
+    try {
+      jar.clear();
+      await expect(startDemo("A", WEDNESDAY)).rejects.toThrow("database down");
+      // The failure came from inside the history seed, after sets were logged.
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
+    // No new demo user is left, and its logs went with it (ON DELETE CASCADE).
+    const left = (await demoIds()).filter((id) => !before.has(id));
+    expect(left).toEqual([]);
   });
 });
