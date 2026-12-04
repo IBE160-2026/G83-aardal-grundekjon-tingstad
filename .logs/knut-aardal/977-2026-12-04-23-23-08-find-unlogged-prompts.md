@@ -15,6 +15,8 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 > jeg ønsker å finne alle ordrette prompts jeg har skrevet i forbindelse med flexpt-prosjektet
 >     som ikke er logget i .logs. Kan du finne dette på maskinen min?
 
+> lage en ryddet versjon av rapporten i repoet, under flexpt, du kan lage en ny folder som heter ".prompts", med en underfolder som heter "knut-aardal". Versjonen skal lages uten promptene som ikke gjelder flexpt
+
 ### Plan
 - Branch `docs/document-prompts` from the updated `origin/main` (PR #86 was already merged). Remove its upstream so a plain `git push` cannot go to `main`.
 - Sources on the machine: Claude Code transcripts in `~/.claude/projects/C--Users-Knut-sttveitAardal-IBE160-flexpt/*.jsonl`, and `~/.claude/history.jsonl` (every typed prompt, with project path and pasted content).
@@ -26,8 +28,8 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 - The oldest remaining transcript is from 2026-11-09. Claude Code deletes transcripts after 30 days, so for September and October only `history.jsonl` remains: typed text and pasted content, but no answers.
 - No flexpt prompts are stored in the other project folders or in the Claude desktop app. Claude.ai chats are stored in the cloud, not on the machine.
 - Some sessions started in the flexpt folder are not about flexpt, such as the statusline setup on 2026-09-07 and cloning `i-dont-git-it` on 2026-10-11.
-- The report is only in the scratchpad: `C:\Users\KNUTST~1\AppData\Local\Temp\claude\s\944924814700\scratchpad\unlogged-prompts.md`. It is not in the repo yet.
+- Cleaned report in the repo: `.prompts/knut-aardal/unlogged-prompts.md` (`10073ea`), with 118 prompts across 25 sessions (2026-09-17 to 2026-12-04). It says which sources and method were used. Removed as unrelated to flexpt: the statusline session, Claude login (4 prompts), the `i-dont-git-it` clone (2), stray `clear`/`/cler`, and this session (logged here). This log is left out of the comparison, because it quotes unlogged prompts as examples.
+- `.docs/sensorveiledning-sporbarhet.md`, row «Lagrede prompts og KI-økter»: notes Knut's file. Only Emilie remains (`1bd1be3`).
 
 ### Open points
-- Decide whether to add the unlogged prompts to the repo (and in what form), and remove the non-flexpt prompts first.
 - The 2026-11-09 transcripts are deleted by Claude Code's 30-day cleanup around 2026-12-09. Export them, or raise `cleanupPeriodDays`, before then.
