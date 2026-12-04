@@ -39,10 +39,13 @@ export function addDays(date: CalendarDate, days: number): CalendarDate {
   return fromDayNumber(toDayNumber(date) + days);
 }
 
+/** An ISO weekday: 1 = Monday … 7 = Sunday. */
+export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
 /** Returns the ISO weekday of a calendar date: 1 = Monday … 7 = Sunday. */
-export function isoWeekday(date: CalendarDate): number {
-  // 1970-01-01 was a Thursday (4).
-  return ((((toDayNumber(date) + 3) % 7) + 7) % 7) + 1;
+export function isoWeekday(date: CalendarDate): IsoWeekday {
+  // 1970-01-01 was a Thursday (4). The modulo keeps the result in 1–7.
+  return (((((toDayNumber(date) + 3) % 7) + 7) % 7) + 1) as IsoWeekday;
 }
 
 /**

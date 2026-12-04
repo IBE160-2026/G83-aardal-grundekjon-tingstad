@@ -8,7 +8,7 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
-Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat med coachen og forslag til planendringer som du godkjenner eller avviser, et trygt fast svar ved smerte og symptomer og innspilte coach-scenarier i demo, er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1–4.5). Selve treningsflytene kommer i de neste storyene (se [epics.md](.docs/planning-artifacts/epics.md)).
+Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat med coachen og forslag til planendringer som du godkjenner eller avviser, et trygt fast svar ved smerte og symptomer og innspilte coach-scenarier i demo, er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1–4.5). Alle epics og stories står i [epics.md](.docs/planning-artifacts/epics.md).
 
 ## Medlemmer
 
@@ -65,9 +65,21 @@ En ny bruker uten profil sendes fra alle appens sider til `/onboarding` (Story 2
 
 ### Ukeplanen
 
-Første gang en bruker med profil åpner **Uke**, lages programmet og første uke fra planmotoren (Story 2.3): én versjon per uke, lagret i databasen, og dager før programstart planlegges ikke. Uke viser en rad per dag, hviledager med en kort støttelinje, «X av Y økter» (X er 0 til logging kommer i Epic 3) og «Neste økt» når dagen er fri. Trykk på en økt for å se øvelsene med sett og repetisjoner, eller løpetypen og distansen. Første gang du åpner appen i en ny uke (mandag til søndag, norsk tid), lages den uka fra forrige lagrede uke (Story 2.5): alle dagene i mønsteret, med de samme øvelsene, settene og distansene til logging og progresjon kommer i Epic 3. Uker du har hoppet over fylles ikke inn. Fra programmets andre uke viser Uke banneret «Ny uke, dette blir bra! …» øverst.
+Programmet og første uke lages fra planmotoren når onboarding er ferdig (Story 2.3 og 2.4): én versjon per uke, lagret i databasen, og dager før programstart planlegges ikke. Har en bruker med profil ennå ikke noe program, lager **Uke** det første gang den åpnes. Uke viser en rad per dag, hviledager med en kort støttelinje, «X av Y økter» og «Neste økt» når dagen er fri. Trykk på en økt for å se øvelsene med sett og repetisjoner, eller løpetypen og distansen. Første gang du åpner appen i en ny uke (mandag til søndag, norsk tid), lages den uka fra forrige lagrede uke (Story 2.5): alle dagene i mønsteret, med de samme øvelsene og med vekter, repetisjoner og distanser justert etter loggene (Story 3.4, se under). Uker du har hoppet over fylles ikke inn. Fra programmets andre uke viser Uke banneret «Ny uke, dette blir bra! …» øverst.
 
-Planen bruker flere tabeller (`program`, `plan_week`, `plan_version`, `session_slot`, `version_session` og `user_hint`). **Husk å kjøre migreringene mot Supabase før en deploy som trenger dem** (se «Kjør migreringene mot Supabase»), ellers feiler Uke i den publiserte appen. Story 2.7 legger til migrering `0004_program_renewal_answer` (kolonnen `program.renewal_answer`), Story 3.1 legger til `0005_logging_tables` (tabellene `session_log` og `set_log`), Story 3.2 legger til `0006_run_log` (tabellen `run_log`), og Story 3.3 legger til `0007_running_goal_reached` (kolonnen `program.running_goal_reached_on`).
+Planen bruker flere tabeller (`program`, `plan_week`, `plan_version`, `session_slot`, `version_session` og `user_hint`). **Husk å kjøre migreringene mot Supabase før en deploy som trenger dem** (se «Kjør migreringene mot Supabase»), ellers feiler Uke i den publiserte appen. Migreringene etter Epic 1:
+
+| Migrering                        | Story   | Legger til                                                           |
+| -------------------------------- | ------- | -------------------------------------------------------------------- |
+| `0003_plan_tables`               | 2.3     | Tabellene over                                                       |
+| `0004_program_renewal_answer`    | 2.7     | Kolonnen `program.renewal_answer`                                    |
+| `0005_logging_tables`            | 3.1     | Tabellene `session_log` og `set_log`                                 |
+| `0006_run_log`                   | 3.2     | Tabellen `run_log`                                                   |
+| `0007_running_goal_reached`      | 3.3     | Kolonnen `program.running_goal_reached_on`                           |
+| `0008_coach_chat`                | 4.1     | Tabellene `coach_message` og `coach_usage`                           |
+| `0009_coach_proposals`           | 4.2     | Tabellene `change_proposal` og `plan_day_exclusion`                  |
+| `0010_medical_reply`             | 4.4     | Kolonnene `kind`, `swap_exercise` og `swap_answer` i `coach_message` |
+| `0011_reduced_run_full_distance` | 4.2/4.3 | Kolonnen `version_session.full_distance_km`                          |
 
 Dagens styrkeøkt logges sett for sett (Story 3.1). Trykk på dagens rad på Uke for å åpne **Øktoversikt**, som viser alle øvelsene med status, uten fanelinja. Velg øvelsene i den rekkefølgen du vil, og logg vekt og repetisjoner med − og + eller ved å skrive. Hvert sett lagres med en gang, så økta åpnes igjen der du var hvis du låser telefonen eller laster siden på nytt, og Uke viser da «Fortsett økta». Et loggført sett kan endres eller fjernes så lenge økta pågår. Bare dagens økt kan logges.
 
@@ -81,11 +93,11 @@ Neste uke bygger på loggene (Story 3.4). For styrke blir første loggede vekt s
 
 Øvelseskortet viser «Forrige: X kg · Anbefalt: Y kg» for en øvelse du har logget før (Story 3.5). Den anbefalte vekten er den planen har regnet ut, og vektfeltet starter på den. Uke viser «Sist: m:ss min/km» på løpeturer der du har løpt samme type før, og en rask kort tur i Løpelogg utfordrer deg til å slå forrige pace.
 
-Et styrkeprogram varer i 8 uker (Story 2.7, R13). I uke 9 viser Uke kortet «8 uker unnagjort! Vil du ha et nytt program?» i stedet for ny-uke-banneret. **Ja, nytt program** starter et nytt program fra i dag med samme fokus og antall økter, og med nye øvelser der biblioteket har alternativer der du trener. **Fortsett med dette** beholder programmet. Svaret lagres én gang. Fra uke 10 spør appen ikke lenger, og et løpeprogram har ingen tidsgrense.
+Et styrkeprogram varer i 8 uker (Story 2.7, R13). I uke 9 viser Uke kortet «8 uker unnagjort! Vil du ha et nytt program?» i stedet for ny-uke-banneret. **Ja, nytt program** starter et nytt program fra i dag med samme fokus og antall økter, og med nye øvelser der biblioteket har alternativer der du trener. Øvelser som beholdes, tar med seg vektene du har logget. **Fortsett med dette** beholder programmet. Svaret lagres én gang. Fra uke 10 spør appen ikke lenger, og et løpeprogram har ingen tidsgrense.
 
 ### Slette kontoen
 
-Under **Profil** sletter **Slett konto** kontoen for godt etter en bekreftelse («Avbryt» / «Slett»). Brukeren og alt brukeren eier (økter, profil og senere planer, logger og meldinger) slettes i databasen med `ON DELETE CASCADE`, og etterpå kan du ikke logge inn med den gamle e-posten og passordet. Valget av tema ligger i en informasjonskapsel på enheten og blir værende.
+Under **Profil** sletter **Slett konto** kontoen for godt etter en bekreftelse («Avbryt» / «Slett»). Brukeren og alt brukeren eier (innloggingsøkter, profil, planer, logger og meldinger til og fra coachen) slettes i databasen med `ON DELETE CASCADE`, og etterpå kan du ikke logge inn med den gamle e-posten og passordet. Valget av tema ligger i en informasjonskapsel på enheten og blir værende.
 
 ## Publisert app
 

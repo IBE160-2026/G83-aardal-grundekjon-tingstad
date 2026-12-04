@@ -13,12 +13,7 @@ import {
   type PlannedSession,
   type WeekPlan,
 } from "@/shared/engine/plan";
-import type {
-  RunType,
-  SessionsPerWeek,
-  StrengthTemplate,
-  Weekday,
-} from "@/shared/engine/plan-constants";
+import type { RunType, SessionsPerWeek, StrengthTemplate } from "@/shared/engine/plan-constants";
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
 import { programLogs, runPaces } from "./history";
@@ -108,7 +103,7 @@ async function previousWeek(
 
 /** A stored version session in the engine's shape; `nameKey` is the template or the run type. */
 export function toPlannedSession(row: typeof versionSession.$inferSelect): PlannedSession {
-  const weekday = isoWeekday(row.date) as Weekday;
+  const weekday = isoWeekday(row.date);
   if (row.kind === "run") {
     return {
       kind: "run",
