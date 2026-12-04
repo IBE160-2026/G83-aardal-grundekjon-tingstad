@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { and, asc, eq, like } from "drizzle-orm";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import {
   chooseRenewal,
@@ -9,12 +9,14 @@ import {
   getCurrentWeek,
   getSession,
   isHintDismissed,
+  isRunningGoalReached,
   previewReplan,
   previousPace,
   recordFinishedSession,
   replanFromToday,
   WELCOME_HINT,
 } from "@/features/plan/api";
+import { applyChanges, previewChanges } from "@/features/plan/changes";
 import { finishSession } from "@/features/logging/finish";
 import { logSet } from "@/features/logging/log";
 import { saveRun } from "@/features/logging/run";
@@ -31,6 +33,13 @@ import {
   userHint,
   versionSession,
 } from "@/shared/db/schema";
+import { generateRenewedWeek } from "@/shared/engine/plan";
+
+// The engine runs as it is; the spy only records what «Ja, nytt program» gives it (R13).
+vi.mock("@/shared/engine/plan", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/shared/engine/plan")>();
+  return { ...actual, generateRenewedWeek: vi.fn(actual.generateRenewedWeek) };
+});
 
 // Story 2.3: the plan tables and `ensureCurrentWeek` / `getCurrentWeek` / `getSession` (AD-7,
 // AD-8, NFR9). Runs against the compose Postgres (`docker compose up -d db && npm run
@@ -675,6 +684,38 @@ describe.skipIf(!DATABASE_URL)("the 8-week strength program (Story 2.7)", () => 
     );
   });
 
+  it("«Ja, nytt program» gives the engine the latest logged load per exercise (R13)", async () => {
+    // Each weighted exercise of the first session is logged at 20 kg, then 22,5 kg, and the
+    // session is finished. The engine sets these loads on the exercises it keeps. With today's
+    // library a gym program always finds new exercises, so the engine's input is checked here.
+    const id = await strengthUser();
+    const first = (await getCurrentWeek(id, MONDAY))!.sessions[0];
+    const at = new Date(`${first.date}T10:00:00Z`);
+    const weighted = (await getSession(id, first.slotId))!.exercises.filter((e) => !e.bodyweight);
+    for (const exercise of weighted) {
+      for (const [setNumber, load] of [
+        [1, 20],
+        [2, 22.5],
+      ] as const) {
+        await logSet(
+          id,
+          { slotId: first.slotId, exerciseId: exercise.exerciseId, setNumber, load, reps: 8 },
+          at,
+        );
+      }
+    }
+    expect((await finishSession(id, { slotId: first.slotId, effort: "ok" }, at)).ok).toBe(true);
+
+    vi.mocked(generateRenewedWeek).mockClear();
+    expect(await chooseRenewal(id, "new", WEEK_9_MONDAY)).toBe(true);
+    const loads = vi.mocked(generateRenewedWeek).mock.calls.at(-1)?.[0].loads ?? [];
+    expect([...loads].sort((a, b) => a.exerciseId.localeCompare(b.exerciseId))).toEqual(
+      weighted
+        .map((e) => ({ exerciseId: e.exerciseId, loadKg: 22.5 }))
+        .sort((a, b) => a.exerciseId.localeCompare(b.exerciseId)),
+    );
+  });
+
   it("stores nothing outside week 9, and accepts only new or continue", async () => {
     const id = await strengthUser();
     expect(await chooseRenewal(id, "new", WEEK_8)).toBe(false);
@@ -712,6 +753,7 @@ describe.skipIf(!DATABASE_URL)("the running goal (Story 3.3)", () => {
       ),
     ).toBe(false);
     expect(await reachedOn(id)).toEqual([null]);
+    expect(await isRunningGoalReached(id)).toBe(false);
     expect(
       await recordFinishedSession(
         id,
@@ -727,6 +769,34 @@ describe.skipIf(!DATABASE_URL)("the running goal (Story 3.3)", () => {
       ),
     ).toBe(false);
     expect(await reachedOn(id)).toEqual(["2026-11-23"]);
+    // The finished-session popup reads it back for the celebration (Story 3.6).
+    expect(await isRunningGoalReached(id)).toBe(true);
+  });
+
+  it("is reached by a saved run that the midnight rule finished, from the next day (team decision)", async () => {
+    // Profile C's goal is 10 km. A 10 km run is saved on Monday, but «Fullfør» is never pressed.
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    const monday = week!.sessions[0];
+    await saveRun(id, { slotId: monday.slotId, distance: "10,0", duration: "62:00" }, MONDAY);
+
+    // Still in progress on Monday: nothing is stored yet.
+    await getCurrentWeek(id, new Date("2026-11-23T20:00:00Z"));
+    expect(await reachedOn(id)).toEqual([null]);
+
+    // From midnight it counts as finished, and Uke stores the goal on the run's day.
+    await getCurrentWeek(id, new Date("2026-11-24T08:00:00Z"));
+    expect(await reachedOn(id)).toEqual(["2026-11-23"]);
+    expect(await isRunningGoalReached(id)).toBe(true);
+  });
+
+  it("is not reached by a saved run below the goal that the midnight rule finished", async () => {
+    const id = await newUser(PROFILE_C);
+    const week = await getCurrentWeek(id, MONDAY);
+    const monday = week!.sessions[0];
+    await saveRun(id, { slotId: monday.slotId, distance: "9,9", duration: "62:00" }, MONDAY);
+    await getCurrentWeek(id, new Date("2026-11-24T08:00:00Z"));
+    expect(await reachedOn(id)).toEqual([null]);
   });
 
   it("does nothing for a strength user or another user's slot", async () => {
@@ -794,6 +864,48 @@ describe.skipIf(!DATABASE_URL)("the next week builds on the logs (Story 3.4)", (
       .where(eq(versionSession.sessionSlotId, next!.sessions[0].slotId));
     const stored = row.exercises?.find((e) => e.exerciseId === squat.exerciseId);
     expect(stored?.load).toBe(22);
+  });
+
+  it("does not progress a session the coach reduced (R8), even when it was logged on Passe", async () => {
+    // Profile A: Tuesday's session is reduced to one set fewer per exercise before it is logged.
+    const id = await newUser(PROFILE_A);
+    const week = await getCurrentWeek(id, MONDAY);
+    const tuesday = week!.sessions[0];
+    const at = new Date(`${tuesday.date}T10:00:00Z`);
+    const reduce = [{ type: "reduce_session", reason: "energy" }] as const;
+    const preview = await previewChanges(id, reduce, at);
+    if (!preview?.ok) throw new Error("the reduction should be allowed");
+    const applied = await getDb().transaction((tx) =>
+      applyChanges(tx, id, { changes: reduce, base: preview.base, lines: preview.lines, now: at }),
+    );
+    expect(applied.status).toBe("applied");
+
+    const detail = await getSession(id, tuesday.slotId);
+    const squat = detail!.exercises[0];
+    for (let setNumber = 1; setNumber <= squat.sets; setNumber++) {
+      await logSet(
+        id,
+        {
+          slotId: tuesday.slotId,
+          exerciseId: squat.exerciseId,
+          setNumber,
+          load: 20,
+          reps: squat.reps,
+        },
+        at,
+      );
+    }
+    expect((await finishSession(id, { slotId: tuesday.slotId, effort: "ok" }, at)).ok).toBe(true);
+
+    // Every reduced set was done on Passe, but a reduced session is skipped: the load stays 20,
+    // where a full session would give 22 (the test above). The full set count comes back.
+    const next = await getCurrentWeek(id, new Date("2026-11-30T10:00:00Z"));
+    const [row] = await getDb()
+      .select({ exercises: versionSession.exercises })
+      .from(versionSession)
+      .where(eq(versionSession.sessionSlotId, next!.sessions[0].slotId));
+    const stored = row.exercises?.find((e) => e.exerciseId === squat.exerciseId);
+    expect(stored).toMatchObject({ load: 20, sets: squat.sets + 1 });
   });
 
   it("stores a longer long run after a completed week of runs", async () => {

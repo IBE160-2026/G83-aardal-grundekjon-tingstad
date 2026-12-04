@@ -234,6 +234,18 @@ describe("R6 strength", () => {
       ]),
     ).toEqual([{ exerciseId: "squat", loadKg: 22.5 }]);
   });
+
+  it("ignores the load of a set logged with 0 reps, for the starting load and a new program", () => {
+    // The load stepper starts at the recommended load, so a set that was not done can carry a
+    // load that was never lifted (code review Epic 3).
+    const failed = strength([{ reps: 0, loadKg: 40 }, ...sets(2, 10, 30)], "ok", {
+      date: LAST_WEEK,
+    });
+    expect(nextSquat([failed], { ...squat, load: null })).toMatchObject({ load: 30 });
+    const lastSetFailed = strength([...sets(2, 10, 30), { reps: 0, loadKg: 35 }], "ok");
+    expect(latestLoads([lastSetFailed])).toEqual([{ exerciseId: "squat", loadKg: 30 }]);
+    expect(latestLoads([strength([{ reps: 0, loadKg: 35 }], "ok")])).toEqual([]);
+  });
 });
 
 describe("R7 running", () => {
@@ -289,6 +301,26 @@ describe("R7 running", () => {
     expect(plan.map((r) => r.distanceKm)).toEqual([2, 2, 2, 3.5]);
   });
 
+  it("caps the week's distance at +10 %: undoes the long run when the easy short runs are not enough", () => {
+    // Only one of the two easy short runs was logged, so last week was 9 km: at most 9,9.
+    const plan = progressRuns(
+      [
+        { runType: "easy_short", distanceKm: 3 },
+        { runType: "easy_short", distanceKm: 3 },
+        { runType: "long", distanceKm: 6 },
+      ],
+      [
+        run("easy_short", 3, "ok", { date: "2026-11-24" }),
+        run("long", 6, "ok", { date: "2026-11-28" }),
+      ],
+      NEXT_WEEK,
+      20,
+    );
+    // 3,5 + 3,5 + 6,5 = 13,5 is too much. Undoing the easy short runs gives 12,5, still too much,
+    // so the long run is undone too, and nothing is cut below the planned 12 km.
+    expect(plan.map((r) => r.distanceKm)).toEqual([3, 3, 6]);
+  });
+
   it("never cuts a distance below the planned one when the week is already over the cap", () => {
     const plan = progressRuns(
       [
@@ -326,21 +358,22 @@ describe("R7 running", () => {
     expect(capped.find((r) => r.runType === "long")?.distanceKm).toBe(5);
   });
 
-  it("uses the self-reported longest run when there is no run in the last 30 days", () => {
-    const planned: { runType: "long"; distanceKm: number }[] = [{ runType: "long", distanceKm: 6 }];
-    // Last week "ok" on the long run, with nothing logged in the 30 days before except that run:
-    // a recent run of 6 km gives the cap max(6,6; 6,5), so 6 → 6,5.
-    expect(
-      progressRuns(planned, [run("long", 6, "ok", { date: LAST_WEEK })], NEXT_WEEK, 3)[0]
-        .distanceKm,
-    ).toBe(6.5);
-    // Last week's run has no distance (not completed): keep, and the old run 40 days ago is not
-    // recent, so the self-reported 6 km would be the cap.
+  it("caps by runs in the last 30 days only, not by older runs or the self-reported longest run", () => {
+    // An increase needs a run last week, which is always within the 30 days. So the self-reported
+    // longest run (spec 3.4) never caps an increase: the cap comes from the logged runs. A planned
+    // 8 km long run → 9 km, but last week's 6 km caps it at 6,6, so it stays at 8. The 9 km run
+    // 40 days ago and the self-reported 20 km would both have let it grow.
     const logs = [
-      run("long", 9, "ok", { date: "2026-10-01" }),
-      run("long", null, "ok", { date: LAST_WEEK }),
+      run("long", 9, "ok", { date: "2026-10-21" }),
+      run("long", 6, "ok", { date: LAST_WEEK }),
     ];
-    expect(progressRuns(planned, logs, NEXT_WEEK, 6)[0].distanceKm).toBe(6);
+    expect(
+      progressRuns([{ runType: "long", distanceKm: 8 }], logs, NEXT_WEEK, 20)[0].distanceKm,
+    ).toBe(8);
+    // Without the old run the result is the same: only the recent run decides.
+    expect(
+      progressRuns([{ runType: "long", distanceKm: 8 }], [logs[1]], NEXT_WEEK, 20)[0].distanceKm,
+    ).toBe(8);
   });
 });
 

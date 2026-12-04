@@ -112,7 +112,6 @@ export function WeekView({
   const next = todayHasSession ? null : nextSession(week.sessions, week.today);
   return (
     <>
-      {/* Until Epic 3 logs sessions the banner shows the whole week; then it goes after the first. */}
       {/* The banner shows until the first session of the week is finished (FR4, Story 3.3). */}
       {week.isNewWeek && finishedCount === 0 ? (
         <Banner label="Ny uke">{NEW_WEEK_BANNER}</Banner>

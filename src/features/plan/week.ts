@@ -16,6 +16,7 @@ import {
 import type { RunType, SessionsPerWeek, StrengthTemplate } from "@/shared/engine/plan-constants";
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
+import { recordGoalFromLogs } from "./goal";
 import { programLogs, runPaces } from "./history";
 import { getExercises } from "./library";
 import { isRenewalWeek, type SessionView } from "./view";
@@ -307,6 +308,8 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
   const sessions = rows
     .map(({ session, slotId }) => toSessionView({ ...session, slotId }))
     .sort((a, b) => a.date.localeCompare(b.date));
+  // A run finished by the midnight rule never passed «Fullfør», so the goal is checked here (R14).
+  if (week.focus === "running") await recordGoalFromLogs(userId, week.programId, today);
   const paces =
     week.focus === "running"
       ? await runPaces(
