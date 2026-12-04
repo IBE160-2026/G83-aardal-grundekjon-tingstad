@@ -632,6 +632,39 @@ describe.skipIf(!DATABASE_URL)("the finished-session summary (Story 3.6)", () =>
       message: "Bra jobba! Du er i gang.",
     });
   });
+
+  it("compares a run with the previous run of the same type, not another type", async () => {
+    const id = randomUUID();
+    await getDb()
+      .insert(user)
+      .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+    await saveProfile(id, {
+      focus: "running",
+      experience: "beginner",
+      goal: "10k",
+      longestRunKm: 3,
+      sessionsPerWeek: 3,
+    });
+    // Week 1: easy short run on Monday (2 km), then the fast short run on Wednesday (3 km).
+    const [monday, wednesday] = (await getCurrentWeek(id, MONDAY))!.sessions;
+    const at = (date: string) => new Date(`${date}T10:00:00Z`);
+    for (const [session, distance] of [
+      [monday, "2,0"],
+      [wednesday, "3,0"],
+    ] as const) {
+      await saveRun(id, { slotId: session.slotId, distance, duration: "15:00" }, at(session.date));
+      await finishSession(id, { slotId: session.slotId, effort: "ok" }, at(session.date));
+    }
+
+    // Next Monday's easy short run is compared with last Monday's 2 km, not Wednesday's 3 km.
+    const next = (await getCurrentWeek(id, at("2026-11-30")))!.sessions[0];
+    expect(next.nameKey).toBe("easy_short");
+    await saveRun(id, { slotId: next.slotId, distance: "2,5", duration: "15:00" }, at(next.date));
+    await finishSession(id, { slotId: next.slotId, effort: "ok" }, at(next.date));
+    expect((await getFinishedSummary(id, next.slotId, at(next.date)))?.message).toBe(
+      "Du løp 0,5 km lenger enn sist. Sterk økt!",
+    );
+  });
 });
 
 // Story 3.7: the training history lists finished sessions only, newest first, and only the user's.
