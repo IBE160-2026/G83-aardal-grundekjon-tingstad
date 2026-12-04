@@ -42,3 +42,4 @@
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — push grenen feat/story-2.4-onboarding og lag PR
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — finn årsaken til at første plan etter onboarding av og til tar over 5 s under belastning
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — løping lagres med experience beginner siden onboarding ikke spør; revurder i Story 2.6
+- [ ] 2026-12-04 [code-review-epic-2-del-2c](987-2026-12-04-09-44-27-code-review-epic-2-del-2c.md) — Gruppa går gjennom og fletter PR #79 (`chore/code-review-epic-2-del-2c`)
