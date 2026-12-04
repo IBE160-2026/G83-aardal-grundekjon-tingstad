@@ -219,3 +219,115 @@ Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low`
 - Playwright `strength-log` og `run-log` (fullfører økter og åpner pop-upen): 12 av 12.
 - `tsc --noEmit`, `npm run lint` og `npm run format:check` er grønne.
 - Begge de nye testene feiler som de skal når koden brytes: med den gamle sjekken på `open` gir oppsummeringen en pop-up for torsdagens økt, og uten `?mal=1` får målturen bare `/ferdig`.
+
+## Del 3: UI
+
+**Resultat:** 1 til beslutning, 10 å rette, 3 utsatt, 16 avvist (42 funn fra fire lag, slått sammen der samme feil ga flere funn). Beslutningen ble et ellevte punkt å rette. Etter gjennomgangen ett og ett med Emilie er 9 rettet og 2 avvist (se «Rettet» under del 3). Diffen er `fdc561e..7260ce8` for komponentene i `src/features/logging/components`, sidene i `src/app` (økt, historikk og Uke), `src/shared/ui/stepper.tsx`, `globals.css` og `README.md`, pluss tre restfiler som ingen del dekket (`src/features/account/api.ts`, `name.ts` og `src/proxy.ts`): 23 filer, 1 366 linjer lagt til og 8 fjernet. Hvert funn er etterprøvd mot koden på `chore/code-review-epic-3-del-3`, som er `main` (`095e948`).
+
+### Til beslutning
+
+- [x] [Review][Decision] **low: Flere detaljer avviker fra `DESIGN.md` og `EXPERIENCE.md`.** [`src/features/logging/components/session-overview.tsx:43`, `src/shared/ui/dialog.tsx:69`, `src/features/logging/components/exercise-logger.tsx:156`, `src/shared/ui/stepper.tsx`, `src/features/logging/components/finish-form.tsx:106`]
+  - Øvelsesraden i Øktoversikt viser «✓ Ferdig» i dempet farge, ikke `{colors.success}`, og har ingen chevron.
+  - Pop-upens overskrift bruker `text-title`, ikke `{typography.display}`, og øvelsesnavnet på kortet bruker `text-display`, ikke `{typography.title}`.
+  - Feilmeldingen under en stepper har ikke feilikon foran.
+  - Å holde inne − eller + gir ikke raskere endring (EXPERIENCE, stepper).
+  - Notatfeltet har 2 px kant og `p-3`, ikke 1 px kant og `{spacing.4}`.
+  - Fra Acceptance Auditor. Teksten bærer meningen overalt, så ingen av dem er et tilgjengelighetsbrudd.
+  - Valg: (a) rette de som bare er klasser (farge og chevron, ikon, notatfeltet) og la overskriftene og «hold inne» stå, (b) la alt stå og notere det som kjente avvik fra designet, eller (c) utsette.
+  - **Beslutning (Emilie):** (a). Farge og chevron på øvelsesraden, feilikon under stepperen og notatfeltet rettes. Overskriftene og «hold inne» står som kjente avvik fra designet.
+
+### Å rette
+
+- [x] [Review][Patch] **medium: «Sett N logget. Neste!» leses aldri opp etter siste sett i økta.** [`src/features/logging/components/exercise-logger.tsx:120`, `src/features/logging/components/session-overview.tsx`]
+  - Når det ikke er flere øvelser igjen, går kortet til Øktoversikt uten `?logget=N`, og Øktoversikt har ingen `role="status"`. Spec 3.1 krever at meldingen leses opp.
+  - Fra Blind Hunter og Acceptance Auditor.
+  - **Avvist ved gjennomgangen (Emilie):** påvirker ikke brukeropplevelsen. Øktoversikt viser «✓ Ferdig» på alle øvelsene, så det er tydelig at settet er lagret.
+- [x] [Review][Patch] **low: «Avbryt endring» setter ikke stepperne tilbake.** [`src/features/logging/components/exercise-logger.tsx:237`, `:147`]
+  - `edit()` legger det valgte settets verdier i stepperne. «Avbryt endring», og å fjerne et sett mens et annet endres, nullstiller bare `editing`, så neste nye sett starter fra verdiene til settet som ble endret.
+  - Fra Blind Hunter og Edge Case Hunter.
+  - **Avvist ved gjennomgangen (Emilie):** ikke nødvendig å endre. Verdiene står synlig i stepperne og kan justeres før neste sett logges.
+- [x] [Review][Patch] **low: En feil når et sett fjernes, vises ikke når alle sett er logget.** [`src/features/logging/components/exercise-logger.tsx:230`]
+  - Feilmeldingen ligger inne i blokken som bare vises når det er et sett igjen å logge. Etter siste sett blir en feil ved «Fjern» stille.
+  - Fra Edge Case Hunter.
+- [x] [Review][Patch] **low: «Tilbake» fra Uke åpner pop-upen og konfettien igjen.** [`src/features/logging/components/finished-popup.tsx:26`]
+  - «Ferdig» bruker `router.push("/uke")`, så pop-upen ligger i historikken. `router.replace` passer bedre.
+  - Fra Blind Hunter.
+- [x] [Review][Patch] **low: Feilmeldingen for manglende anstrengelse i `finish()` kan aldri vises.** [`src/features/logging/components/finish-form.tsx:45`]
+  - «Fullfør» er `pending` (aria-disabled) til en anstrengelse er valgt, så `finish()` kjører aldri uten. Grenen er død kode. Teksten vises allerede som hint.
+  - Fra Blind Hunter og Edge Case Hunter.
+- [x] [Review][Patch] **low: En kommentar sier at «Fullfør» går til Uke.** [`src/features/logging/components/finish-form.tsx:56`]
+  - Handlingen går til pop-upen `/okt/[slotId]/ferdig` (Story 3.6).
+  - Fra Blind Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **low: README beskriver Epic 3 feil på tre steder.** [`README.md:11`, `:48`, `:90`]
+  - Statuslinja lister «… progresjon fra loggene og forrige og anbefalt vekt og pace pop-up etter økta med konfetti og treningshistorikk og chat …» uten komma.
+  - Avsnittet om **Historikk** inneholder setningene om anstrengelse, låsing, status, midnatt og løpemålet, som hører til **Fullfør økt**.
+  - Demo-avsnittet sier at Uke viser «Forrige / Anbefalt» på øvelsene. Det vises på øvelseskortet.
+  - Fra Blind Hunter, Edge Case Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **medium: Ingen test viser hvilken vekt feltet starter på.** [`src/app/(okt)/okt/[slotId]/[exerciseId]/page.tsx:29-37`]
+  - Rekkefølgen anbefalt → forrige gang → tomt, og at et logget sett vinner, regnes ut i siden. Demo-seeden har lik anbefalt og forrige vekt, og E2E leser aldri startverdien. Å bytte rekkefølgen ville bestått alle testene.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **medium: Ingen test viser «Du klarte X km!» i pop-upen.** [`src/app/(okt)/okt/[slotId]/ferdig/page.tsx:42-48`]
+  - Teksten bygges av `mal`, `isRunningGoalReached` og profilen, med komma i 21,1. Testene stopper ved adressen.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **low: `historyDate` har ingen test.** [`src/features/logging/components/history-view.tsx:49`]
+  - Ukedagen regnes som `(getUTCDay() + 6) % 7`. Å fjerne `+ 6` eller bruke `MONTHS[month]` ville bestått alle testene.
+  - Fra Verification Gap.
+
+### Utsatt
+
+- [x] [Review][Defer] **«Bra jobba, [navn]!» er aldri testet med et navn.** [`src/features/account/name.ts`] — utsatt: kosmetisk, og funksjonen er tre linjer. Demobrukere har tomt navn. Passer i del 4.
+- [x] [Review][Defer] **E2E-testene av pop-upen og konfettien hoppes over på enkelte ukedager.** [`tests/e2e/strength-log.spec.ts:39`, `tests/e2e/run-log.spec.ts:56`] — utsatt: et bevisst valg, og det må til en måte å sette klokka i demo-seeden. Hører til del 4.
+- [x] [Review][Defer] **Meldingen som følger med til neste kort, leses kanskje ikke opp.** [`src/features/logging/components/exercise-logger.tsx:61`] — utsatt, ikke etterprøvd (medium hvis det stemmer): `role="status"` er fylt allerede når kortet vises, og mange skjermlesere leser bare endringer. Må sjekkes med en skjermleser.
+
+### Avvist
+
+**Blind Hunter**
+
+- `false` README sier fortsatt at logging kommer i Epic 3: rettet i Epic 2 del 2c.
+- `low` `(okt)` mangler `loading.tsx`, `not-found.tsx` og `error.tsx`: standardsidene virker.
+- `low` Historikken har egne navn på økter og dager, og datoen mangler år: ingen avvik i dag, og appen har ikke et års historikk.
+- `false` Konfettien kan havne utenfor dialogen: `<dialog>` lager egen stablingskontekst, og Acceptance Auditor bekreftet plasseringen.
+- `false` Diffen har ingen tester: testene ligger i del 4. Hullene Verification Gap fant, er tatt med under «Å rette».
+
+**Edge Case Hunter**
+
+- `low` Pop-upen kan åpnes for en økt fullført for lenge siden: krever at adressen skrives inn.
+- `low` Feiringen av løpemålet vises igjen med `?mal=1`: avvist også i del 1 og 2.
+- `low` Et ekstra trykk rett etter lagring på øvelseskortet kan sende settet på nytt: samme sett lagres én gang (unik nøkkel).
+- `low` Samme for «Fullfør økt» i Løpelogg: én løpetur per økt (unik nøkkel).
+- `low` `?logget=0` leser opp «Sett 0 logget»: krever at adressen skrives inn.
+- `low` + eller − på ugyldig tekst i en stepper gir 0 ± steget: verdien vises og kan rettes.
+- `low` «Ferdig» kan kalle `router.push` to ganger: ikke vist, og begge går til Uke.
+- `false` README sier at treningsflytene kommer senere: rettet i Epic 2 del 2c.
+
+**Acceptance Auditor**
+
+- `low` Feiringen av løpemålet vises igjen: som over.
+- `false` Vektfeltet kan være fylt for en øvelse som aldri er logget: planen får bare vekt fra logger, så en øvelse med vekt har alltid «Forrige».
+
+**Verification Gap**
+
+- `false` Testen av øvelseskortet bruker propen `guide`, som ikke finnes i diffen: den kom med Story 2.7b. Ikke en feil.
+
+### Rettet
+
+| Funn | Rettelse |
+| --- | --- |
+| Opplesning etter siste sett | Avvist av Emilie, se over |
+| «Avbryt endring» | Avvist av Emilie, se over |
+| Feil ved «Fjern» etter siste sett | Feilmeldingen i `exercise-logger.tsx` ligger nå utenfor stepper-blokken og vises så lenge økta er aktiv |
+| «Tilbake» åpner pop-upen igjen | «Ferdig» bruker `router.replace("/uke")` |
+| Død gren i `finish()` | Erstattet med en vakt uten feilmelding; hintet forklarer hvorfor «Fullfør» ikke virker ennå |
+| Utdatert kommentar | Sier nå at handlingen åpner pop-upen (Story 3.6) |
+| README | Komma i statuslinja, setningene om anstrengelse, låsing og status flyttet fra **Historikk** til **Fullfør økt**, og demo-avsnittet sier at øvelseskortet viser «Forrige / Anbefalt» |
+| Startvekten | Ny ren funksjon `startingValues` i `src/features/logging/progress.ts`, brukt av øvelsessiden. Fire nye tester i `tests/engine/logging.test.ts` |
+| «Du klarte X km!» | Ny ren funksjon `goalText` i `src/features/logging/popup.ts`, brukt av `/ferdig`. To nye tester (5 km og 21,1 km; ikke nådd, styrke og uten profil) |
+| `historyDate` | Ny `tests/ui/history-view.test.ts` med tirsdag, søndag og et månedsskifte |
+| Designdetaljer (beslutning) | «✓ Ferdig» i `text-success` og en chevron `›` på øvelsesraden, `ErrorIcon` foran feilmeldingen i stepperen (som i `input-field.tsx`), og notatfeltet med 1 px kant og `p-4` |
+
+**Kontroll:**
+
+- Vitest: 595 bestått, 1 hoppet over, mot Postgres fra `docker compose`.
+- Playwright `strength-log`, `run-log` og `history`, med axe i lys og mørk modus: 18 av 18. Det dekker den nye fargen på «✓ Ferdig» og ikonet i stepperen.
+- `tsc --noEmit`, `npm run lint` og `npm run format:check` er grønne.
+- De nye testene feiler som de skal når koden brytes: byttet rekkefølge i `startingValues`, punktum i stedet for komma i `goalText` og en ukedag uten `+ 6` i `historyDate` gir 5 feilende tester.

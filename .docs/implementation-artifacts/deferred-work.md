@@ -54,3 +54,15 @@
 - source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
   summary: Feilgrenene i loggehandlingene (`unauthorized` og lagringsfeil i `logSetAction`, `removeSetAction`, `saveRunAction` og `finishSessionAction`) kjøres ikke av noen test.
   evidence: Verification Gap fant ingen test som importerer `src/features/logging/actions.ts` uten å mocke den. Omslagene er tynne, og funksjonene under er godt testet. Passer i del 4 (testene), for eksempel i stil med `tests/integration/signed-in-actions.test.ts`.
+
+## Deferred from: code review of Epic 3 del 3 (2026-12-04)
+
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: «Bra jobba, [navn]!» (`getDisplayName`) er aldri testet med et navn.
+  evidence: Demobrukere og integrasjonstestene har tomt navn, og E2E matcher bare `/^Bra jobba/`. Kosmetisk.
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: E2E-testene av pop-upen og konfettien hoppes over onsdag og søndag (styrke) og tirsdag og torsdag (løping).
+  evidence: `tests/e2e/strength-log.spec.ts:39` og `tests/e2e/run-log.spec.ts:56`. Krever en måte å sette klokka i demo-seeden.
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: Ikke etterprøvd (medium hvis det stemmer): «Sett N logget. Neste!» som følger med til neste kort, står i en `role="status"` som er fylt allerede når den vises, og leses kanskje ikke opp.
+  evidence: Må sjekkes med NVDA eller VoiceOver. Rettes eventuelt ved å sette teksten etter at kortet er vist.
