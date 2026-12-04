@@ -216,11 +216,9 @@ test("a session that is not yours, or does not exist, shows «Fant ikke økta»"
   await expect(page.getByRole("heading", { level: 1, name: "Fant ikke økta" })).toBeVisible();
 });
 
-test("Uke works at 320 px and 200 % text without sideways scroll, and without motion", async ({
-  page,
-}) => {
+// Reduced motion is checked for the whole app in theme.spec.ts.
+test("Uke works at 320 px and 200 % text without sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await startDemo(page, "C");
   await page.addStyleTag({ content: "html { font-size: 200%; }" });
 
@@ -243,12 +241,13 @@ test.describe("axe finds no WCAG 2.2 AA violations on Uke and a session", () => 
       await scrollToEnd(page);
       expect((await scan()).violations, `/uke ${theme}`).toEqual([]);
 
-      const session = page.getByRole("link", { name: /Fullkropp/ }).first();
-      if ((await session.count()) > 0) {
-        await session.click();
-        await expect(page.getByRole("heading", { level: 1, name: "Fullkropp" })).toBeVisible();
-        expect((await scan()).violations, `session ${theme}`).toEqual([]);
-      }
+      // The demo has a whole week, so profile A always has a Fullkropp session to open.
+      await page
+        .getByRole("link", { name: /Fullkropp/ })
+        .first()
+        .click();
+      await expect(page.getByRole("heading", { level: 1, name: "Fullkropp" })).toBeVisible();
+      expect((await scan()).violations, `session ${theme}`).toEqual([]);
     });
   }
 });

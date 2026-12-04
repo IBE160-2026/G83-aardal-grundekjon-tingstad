@@ -267,9 +267,14 @@ describe.skipIf(!DATABASE_URL)("finishing onboarding (Story 2.4)", () => {
     const id = await newUser();
     await redirectOf(completeOnboardingAction(STRENGTH));
 
+    const before = await getProfile(id);
+
+    // An existing profile is never overwritten, so the answers are not even read (NFR9).
     expect(await completeOnboarding(id, { nonsense: true }, new Date())).toEqual({
       ok: true,
       data: null,
     });
+    expect(await getProfile(id)).toEqual(before);
+    expect(await rows(id)).toEqual({ profile: 1, program: 1, planWeek: 1, planVersion: 1 });
   });
 });

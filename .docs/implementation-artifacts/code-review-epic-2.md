@@ -152,7 +152,7 @@ Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low`
 Del 2 er om lag 4 985 linjer, så den er delt i to:
 
 - **2a:** kildekoden (`src/features`, `src/app`, `src/shared/ui`, `src/shared/db`), 2 975 linjer.
-- **2b:** testene (`tests/integration`, `tests/e2e`). Ikke gjennomgått ennå.
+- **2b:** testene (`tests/integration`, `tests/e2e`), 1 754 linjer. Se «Del 2b» nederst.
 
 ## Del 2a: funksjoner, UI og database (kildekode)
 
@@ -270,3 +270,113 @@ Del 2 er om lag 4 985 linjer, så den er delt i to:
 - Playwright `onboarding`, `profile-edit`, `uke` og `demo`: 40 bestått. Én axe-test i `demo` feilet én gang og besto da den ble kjørt på nytt (11 av 11).
 - `npm run lint`, `npm run format:check` og `tsc --noEmit` er grønne.
 - Mot den gamle koden feiler de to transaksjonstestene, slik de skal. De andre nye testene dekker oppførsel som allerede var riktig, men som ingen test passet på (funn fra Verification Gap).
+
+## Del 2b: testene
+
+**Resultat:** 1 til beslutning, 8 å rette, 0 utsatt, 32 avvist (etter at like funn fra flere lag er slått sammen). Beslutningen er tatt, og alle 9 funn er rettet på branchen (se «Rettet» under del 2b). Det utsatte funnet fra del 2a er lukket av beslutningen. Diffen er `0ebe801..fdc561e` for `tests/integration` og `tests/e2e`, 12 filer. Hvert funn er etterprøvd mot testene på `chore/code-review-epic-2-del-2b`, som har rettelsene fra del 1 og 2a. Testene er endret mye etter Epic 2 (Story 3.5 la for eksempel inn en hel demouke), så mange funn gjaldt kode som ikke finnes lenger.
+
+### Til beslutning
+
+- [x] [Review][Decision] **medium: Banneret «Ny uke», programkortet i uke 9 og den tomme uka vises ikke i noen test.** [`src/features/plan/components/week-view.tsx:117-121`, `tests/e2e/uke.spec.ts:166-177`]
+  - Integrasjonstestene sjekker flaggene `isNewWeek` og `programCard`, og E2E sjekker bare at banneret og kortet *ikke* vises i uke 1. Ingen test ser at banneret har `role="note"` og teksten, eller at kortet har teksten og de to knappene over telleren (2.5 AC2, 2.7 AC1).
+  - Den tomme første uka («Ukeplanen din kommer mandag.» og ingen teller) er heller ikke testet. Det er det utsatte funnet fra del 2a: regex-en uten `\` er borte, men ingenting har tatt over sjekken.
+  - E2E kan ikke styre klokka til uke 9 eller en tom uke, og banneret vises bare når ingen økt er fullført denne uka (i demoen bare på mandag).
+  - Fra Acceptance Auditor, Verification Gap, Blind Hunter og Edge Case Hunter.
+  - Valg: (a) en Vitest-test som tegner `WeekView` med `react-dom/server` for en uke med banner, en med kort og en tom uke, (b) en betinget E2E-sjekk av banneret i demoen (dekker ikke kortet eller den tomme uka), eller (c) utsette.
+  - **Beslutning (Knut):** (a), en test i Vitest som tegner uka på tjeneren. KI-en anbefalte (a).
+
+### Å rette
+
+- [x] [Review][Patch] **medium: Handlingene i «Rediger profil» og lukking av tipset er ikke testet uten innlogging.** [`src/features/profile/actions.ts`, `src/features/plan/actions.ts:15`]
+  - `previewProfileEditAction`, `saveProfileEditAction` og `dismissWelcomeHintAction` henter brukeren fra økta og avviser uten. Testene kaller funksjonene under med en bruker-id, så sjekken kan fjernes uten at noe feiler. Onboarding og programkortet har slike tester.
+  - Fra Blind Hunter.
+- [x] [Review][Patch] **medium: Ingen test viser at nytt antall økter gir flere økter neste uke.** [`tests/integration/profile-edit.test.ts:125`]
+  - Matrisen i spec 2.6: «3 → 4 sessions on Wednesday … next week 4 sessions». Testen sjekker at profilen lagres og at uka er uendret, men går aldri til neste mandag.
+  - Fra Acceptance Auditor.
+- [x] [Review][Patch] **low: Navnene på to tester lover redusert bevegelse som ingen sjekk ser på.** [`tests/e2e/onboarding.spec.ts:245`, `tests/e2e/uke.spec.ts:226`]
+  - «motion is off with reduced motion» og «without motion» slår på `reducedMotion`, men sjekker bare sideveis rulling. Den globale sjekken er i `theme.spec.ts:148`.
+  - Fra Verification Gap og Acceptance Auditor.
+- [x] [Review][Patch] **low: En rest `page.goto("/profil").catch(() => undefined)` skjuler feil.** [`tests/e2e/onboarding.spec.ts:173`]
+  - Fra Blind Hunter og Edge Case Hunter.
+- [x] [Review][Patch] **low: Axe skanner ikke løpesteget eller feilen under km-feltet.** [`tests/e2e/onboarding.spec.ts:215-240`]
+  - Bare styrkestegene skannes. Løpesteg 2 har det eneste tekstfeltet, og feilen kobles med `aria-describedby`.
+  - Fra Blind Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **low: Testen av `completeOnboarding` for en bruker med profil sjekker ikke at ingenting endres.** [`tests/integration/onboarding.test.ts:266`]
+  - Den sjekker bare svaret `ok`, ikke at profil og rader er som før.
+  - Fra Blind Hunter.
+- [x] [Review][Patch] **low: Feil ved lagring i «Rediger profil» sjekkes bare på kode, ikke på tekst.** [`tests/integration/profile-edit.test.ts:68-87`]
+  - Spec 2.6 AC4: feil kommer tilbake som ren tekst. Testen sjekker `code: "invalid_input"` og `expect.any(String)`.
+  - Fra Acceptance Auditor.
+- [x] [Review][Patch] **low: Axe-skanningen av en økt står bak `if (count > 0)`.** [`tests/e2e/uke.spec.ts:245`]
+  - Demoen har en hel uke siden Story 3.5, så lenken finnes alltid. Forsvinner den, hoppes skanningen stille over.
+  - Fra Verification Gap, Blind Hunter og Edge Case Hunter.
+
+### Avvist
+
+**Rettet eller endret etter Epic 2**
+
+- `false` Regex-en `/^0 av d+ økter$/` kunne aldri feile: linja ble fjernet i Story 3.5 (`c1058aa`). Det som manglet, er tatt med i beslutningen over.
+- `false` Testene av en økt hoppes over fredag–søndag: demoen har en hel uke siden Story 3.5, så det finnes alltid en økt som ikke er i dag.
+- `false` `getByText("2,0 km")` kan treffe flere: testen bruker nå `/^\d+,\d km$/` med `.first()`.
+- `false` Demotesten for sletting antar at demoen ikke har plan: den sjekker nå `DEMO_SEEDED`, med plan og logger.
+- `false` Ingen sjekk av at hver brukertabell slettes: vakttesten i `account-deletion.test.ts:255` feiler for en tabell som mangler i lista.
+- `false` Et ugyldig svar på programkortet er bare testet på skjemaet: `renewal-action.test.ts` (del 2a) tester handlingen med en ugyldig verdi og uten verdi.
+
+**Blind Hunter**
+
+- `false` `registerAction` sender til `/uke`, mens E2E venter `/onboarding`: layouten for appen sender en bruker uten profil videre til `/onboarding` (`src/app/(app)/layout.tsx:16`).
+- `low` Telleren etter onboarding godtar 0–4 økter: integrasjonstesten sjekker at 4 lagres, og motortestene sjekker antallet.
+- `low` Hjelpere er kopiert mellom E2E-filene: ren opprydding.
+- `low` `auth.spec.ts` sjekker ikke innhold i Uke: `uke.spec.ts` gjør det.
+- `low` `FOUR_WEEKS_ON` og «a gap of three weeks»: det er tre uker mellom ukestartene, så navnet er kosmetisk.
+- `low` Dialogen i «Rediger profil» er ikke testet med tastatur: den delte `Dialog` er testet i `account-deletion.spec.ts:30`.
+- `low` «Bekreft» sjekker bare profilen, ikke Uke: planendringen er testet i integrasjonstestene. Spec-oppgaven «Uke shows the new days» er fra før beslutningen om at nytt antall gjelder fra neste uke, så rettelsen er å endre spec-en.
+- `low` Løpesteg 2 er ikke testet uten svar i nettleseren: samme komponent som for styrke, og tjeneren er testet.
+
+**Edge Case Hunter**
+
+- `low` `expectedWeek` leser klokka i testen: kan bare gi feil rundt midnatt.
+- `low` `PROFILES` er skrevet inn for hånd: en endret demoprofil gir en feilende test, ikke en stille feil.
+- `low` `signedIn!` gir TypeError: testen feiler like fullt.
+- `low` Første Tab antar at ingenting kan fokuseres før valgene: testen feiler høyt hvis det endres.
+
+**Acceptance Auditor**
+
+- `false` Overføring fra forrige uke kan ikke skilles fra en ny uke: progresjonstestene (`plan.test.ts:764`, `799`) feiler hvis forrige uke ikke brukes.
+- `false` «Ja, nytt program» sjekker bare at én øvelse er byttet: motortesten `plan.test.ts:688` sjekker at hver øvelse med alternativ byttes.
+- `false` Fokusfellen i dialogen er ikke testet: se over (`account-deletion.spec.ts:30`).
+- `false` Ny lengste løpetur sjekker ingen distanse: testen fra del 1 (`profile-edit.test.ts:190`) sjekker den raske turen.
+- `low` Gym → hjemme sjekker ikke at øvelsene er hjemmeøvelser: validatoren sjekker R5 for omplanlagte uker (del 1).
+- `low` Profilen sjekkes ikke etter «Ja, nytt program»: `chooseRenewal` skriver ikke til profilen.
+- `low` Små onboardingregler (✓ på tallvalget, at et valg ikke går videre, siste steg, tastatur ved 200 %, profilen etter ny innlogging): lite å vinne.
+- `low` Rammen for i dag og dempede hviledager: CSS, rettet i del 2a.
+- `low` Innholdet i «Neste økt» sjekkes ikke: bare dag og navn, og motoren gir øktene.
+- `low` Dobbel innsending gir `ok`, ikke «stale»: den andre finner en uendret profil og gjør ingenting (NFR9). Rettelsen er å endre spec-en.
+- `low` Meldingen ved «stale» avviker fra spec-en: avvist alt i del 2a.
+- `low` Linjene har hele dagnavn, ikke «Tir:»: avvist alt i del 2a.
+- `low` Den tomme uka viser en setning, ikke «0 av 0 økter»: avvist alt i del 2a.
+
+**Verification Gap**
+
+- `low` Navnet på integrasjonstesten for registrering sier ikke at layouten sender videre: kosmetisk.
+
+### Rettet
+
+| Funn | Rettelse |
+| --- | --- |
+| Banner, programkort og tom uke (beslutning D1) | Ny fil `tests/ui/week-view.test.ts` tegner `WeekView` med `react-dom/server`. Den sjekker banneret som merknad over telleren uten knapp, at det forsvinner etter en fullført økt, programkortet med begge svarene (`answer=new` og `answer=continue`) og den tomme første uka uten teller. Handlingene er stubber |
+| Handlinger uten innlogging | Ny fil `tests/integration/signed-in-actions.test.ts`: «Lagre endringer» og «Bekreft» gir `unauthorized` og endrer ingenting, «Bekreft» med innlogging lagrer og går til Uke, og tipset lukkes bare med innlogging |
+| Antall økter neste uke | Testen for nytt antall økter går til neste mandag og sjekker 4 økter |
+| Redusert bevegelse | «motion» er tatt ut av de to testnavnene, og `emulateMedia` er fjernet. En kommentar viser til `theme.spec.ts` |
+| Rest med `.catch` | Linja er fjernet |
+| Axe på løpesteget | Ny axe-test per tema for løpesteg 2 og for feilen under km-feltet |
+| `completeOnboarding` på nytt | Testen sjekker at profilen og radene er som før |
+| Feiltekster i «Rediger profil» | Testen sjekker meldingen for ugyldige svar, og km-feilen både i forhåndsvisningen og ved lagring |
+| `if (count > 0)` | Fjernet. Økta åpnes og skannes alltid |
+
+**Kontroll:**
+
+- Vitest: 566 bestått, 1 hoppet over (som før), mot Postgres fra `docker compose`.
+- Playwright `onboarding`, `uke`, `profile-edit` og `demo`: alle bestått. Axe-testen i `demo.spec.ts` (lys) feiler av og til når testene går i parallell. Det samme skjedde i del 2a. Feilen er `target-size` på et kort under fanelinja, og testen består alene (6 av 6). Den er utenfor Epic 2 og står som et åpent punkt i sesjonsloggen.
+- `npm run lint`, `npm run format:check` og `tsc --noEmit` er grønne.
+- Testene feiler som de skal når koden brytes: tre av de fire testene i `week-view.test.ts` feiler uten banneret, kortet eller den tomme uka. Testen for «Lagre endringer» og «Bekreft» feiler uten sjekken av innlogging.
