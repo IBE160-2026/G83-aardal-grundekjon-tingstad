@@ -1,0 +1,314 @@
+# Prompts — Knut Aardal
+
+Verbatim prompts Knut wrote to Claude Code while working on flexpt. This file is evidence for grading criterion 1, saved prompts and AI sessions. It has two parts:
+
+1. **Up to 2026-12-04 (extracted once):** the prompts that are not quoted in any session log in `.logs/`. They cover the period before 2026-11-30, when the `sesjonslogg` skill began storing prompts verbatim (PR #72), plus a few that were missed later. The sources and method are described below.
+2. **From late 2026-12-04 onwards (appended automatically):** every prompt Knut submits in this project. A `UserPromptSubmit` hook adds them as they are written. The hook only exists on Knut's machine (`.claude/hooks/append-prompt.py`, which is not in the repo because `.claude/` is ignored). `/clear` is included. Other session commands such as `/exit` and `/model` are skipped. These prompts may also appear in the session logs.
+
+**Sources** (on Knut's machine, extracted 2026-12-04):
+- `~/.claude/history.jsonl`: every prompt typed into Claude Code, with project path and pasted text. It is the only source for September and October, because Claude Code deletes full transcripts after 30 days.
+- `~/.claude/projects/C--Users-Knut-sttveitAardal-IBE160-flexpt/*.jsonl`: full session transcripts from 2026-11-09 onwards.
+
+**Method:**
+- Keep only user prompts from sessions run in the flexpt folder. Tool results, system messages and session commands such as `/clear` are left out.
+- Remove duplicates across the two sources.
+- Compare each prompt, normalised for case and punctuation, with the text of every log file in `.logs/`, for all group members. A prompt counts as logged if it appears there.
+- Remove prompts that are not about flexpt: the Claude Code status line setup (2026-09-07), logging in to Claude (2026-10-06), cloning an unrelated repository (2026-10-11) and stray `clear` commands. Also remove the session that produced this file, which is logged in `.logs/knut-aardal/977-2026-12-04-23-23-08-find-unlogged-prompts.md`.
+
+Prompts are quoted exactly as typed, typos included. Times are local (Europe/Oslo).
+
+**Result:** 213 flexpt prompts found, 118 of them unlogged, across 25 sessions.
+
+## 2026-09-17 14:43 — session `d89ad47f-d181-40f0-8753-83b62df5c17d`
+
+> Jeg øsnker å lage en product brief
+
+> Jeg vil la innholdet stå for nå. Kan du pushe dette til github?
+
+> https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad.git
+
+> pushet du nå alle mappene til github? jeg trodde det bare var nødvendig å pushe brief.md?
+
+> Fjern .claude og _bmad, behold bare brief.md
+
+> Jeg ønsker å ferdigstille briefen
+
+## 2026-10-06 15:32 — session `294d32c2-3d64-4e48-8b4e-bb6a360c72b7`
+
+> i want to pull the resent versions from the repository
+
+## 2026-10-06 15:34 — session `0a97b3e1-23f9-42fc-ad7d-5d24812a4b5a`
+
+> i want to pull the latest versions from github
+
+## 2026-10-11 20:25 — session `1dde0175-1519-447f-b4cf-a5c06cf2720e`
+
+> Vi ønsker å lage en oppdatert verjson av brief.md på tilbakemeldingene i tilbakemeldinger-product-brief.md. Treningstypene skal være både styrke og løping. Kun ett treningsmål skal kunne sttes per bruker. Erstatt fireukerspiloten med en brukertest med fire forhåndsdefinerte testprofiler med hvert sitt treningsmål. Videre vil vi flytte equipment og preferred coaching style out of scope. Av eksisterende konkurrerende treningsapper som finnes i dag kan vi konkret nevne CCHatGPT som kan lage tilpassede treningsprogrammer, mend et er vanskelig å oppdatere treningsplanen på en enkel måte i chaten. Andre konkurrenter er Strong  Workouttracker, men denne appen mangler progresjonsforslag og kan kun brukes til styrketrening. Garmin Connect er god på å logge øktene, men kommer ikke med noen konkrete forslag til progresjon eller forslag til nye styrkeøvelser. Appen 90-days kommer med forslag til nye øvelser og forslag til progresjon med et skreddersydd program, men man er låst til et visst antall øverlser eller default lenge på økten. Treningsplanen som genereres skal baseres på et forhåndsbestemt regelsett. Er det andre punkter vi bør vurdere å justerer i briefgen basert på tilbakemeldingene i  tilbakemeldinger-product-brief.md?
+
+> commit changes
+
+> push til github
+
+> pull from repo
+
+## 2026-10-31 12:48 — session `6cbd0ff8-a3e2-49ba-a295-e11fffc456d2`
+
+> it was deleted to create a fresh start. What should we do next? Should we do some more research?
+
+## 2026-10-31 13:06 — session `3bb5c867-7696-4f7e-a69f-5e5e9deabff6`
+
+> Det finnes en sensorveiledning som skal brukes til å evaluere løsningen vi bygger. Hvordan bør vi gå frem slik at disse kravene i sensorveiledningen blir hensyntatt fremover?
+
+> Jeg har nå lagt sensorveiledningen i docs
+
+> git push
+
+> burde jeg commitet før jeg pusher til github?
+
+> jeg ønsker å commite endringene
+
+> legg til en beskrivende melding fro denne commiten
+
+> git push -u origin sensorveiledning
+
+> lag en pull request mot main
+
+> Nå som du har laget to .md filer ut av sensorveiledninge, trenger da pdf-dokumentet å ligge i repoet?
+
+> Hvorfor trenger vi å sette fixed goals? WHa kan eksempler være på fixed goals for løping og styrke?
+
+> hvorfor skal vi unngå mål med dato? Hvordan vet språkmodellen hvor offensiv plan den skal legge opp?
+
+> I PRDen hvordan bør perceived effort (easy, ok, hard) påvirke progresjon på øktene? er dette regler vi bør definere?
+
+> Gjelder fortsatt dine forslag til endringer av reglene for perceived effort?
+
+> Jeg vil at du implementerer de oppdaterte forslagene til regler
+
+> merge branchen med versjonen på main
+
+> hvor stor del av konteksvinduet har jeg brukt nå?
+
+## 2026-11-09 19:19 — session `a4f8a00d-2556-4f19-ae46-8006d047ac67`
+
+> Hva er status for prd-flex-pt.md? Er det noen områder vi bør vurdere å utbedre?
+
+> Kan du stille meg spørsmålene i Huller som vil gi problemer i implementeringen og Huller mot sensorveiledningen (tabell A) så skal jeg svare de ut?
+
+> Er R4 nødvendig eller er dette noe coachen kan definere selv?
+
+> ja, gjør det
+
+> Kan du stille meg de gjenstående punktene som enkeltspørsmål?
+
+> Endre prd versjon til v1.0
+
+## 2026-11-11 21:35 — session `ddc0bd99-ff8c-4feb-91ae-a133aad6c8ea`
+
+> hvordan åpner jeg en branch på github?
+
+> gh browse -b docs/ux-v1
+
+> hva er filstien til key-profil.html?
+
+## 2026-11-18 19:29 — session `a71cb2fa-3479-4802-8950-a680aee87ded`
+
+> Kan du oppsummere kort hvilke valg som har blitt tatt av caroline når arkitekturdokumentet ble opprettet?
+
+## 2026-11-18 20:00 — session `fc587ad5-b644-44d3-8f71-ea8ad87b9b7b`
+
+> yes, go ahead
+
+> 1. Yes. 2. SHould be a separate requirement. 3. Yes
+
+> Hva mener du med  evidence for grading criterion 1?
+
+> Approved
+
+> Approved. 1: decide in story 2.2. 2: option a
+
+> 1. If the session is never finished, the session should auto finish at the end of that same day (at midnight). 2. ok
+
+> can you update the midnight rule in the PRD.md as well?
+
+> 1 yes. 2. yes 3. yes. And, What do you mean by run correct-course afterwards?
+
+> a, and yes update AD-8. c
+
+> yes, commit, push and open the PR
+
+## 2026-11-22 19:16 — session `327e6859-bb16-4be1-9606-60fab19ea964`
+
+> finn impeccable design skill og installer det på min maskin
+
+> Vi ønsker ikke å bruke noen av de nye forslagene, men vi vil beholde dagens design
+
+> VI vil beholde svg-ene i repoet og beholde vurderingen av designforslagene slik at dette logges.
+
+> ja, push og lag PR mot main
+
+## 2026-11-22 19:48 — session `dbddd9db-a5f6-4bda-9504-b98bea1d93ec`
+
+> Jeg vil bruke impeccable polish for å vurdere om vi burde gjøre noen forbedringer av designet
+
+> Anbefaler du at vi lage nettsiden først før vi kjører impeccable polish?
+
+## 2026-11-22 20:07 — session `e0e58375-efea-4a75-aefe-7522bb1457c3`
+
+> yes, start sprint planning
+
+> kan du foreslå hva vi bør gjøre for å løse utfordringen med story 2.2?
+
+> ja, lag PR-en med forslaget
+
+> Start med å pushe denne endringen, og så sjekke for andre punkter vi bør vurdere. Ikke push sprint-planleggingen enda
+
+> ja, legg inn punkt 1, 2, 4 og 5 i PR-en
+
+> Vi forutsetter at man har en stang, bordkant eller lignende for å utføre vertikalt drag også hjemme uten utstyr
+
+> ja, legg inn underteksten i PR-en
+
+> du sa at vi burde vurdere noen knyttet til story 1.7 også?
+
+> jeg angrer, fjern underteksten "Du trenger en stang eller et solid bord for trekkøvelser" i onboardingen, men du kan forutsette at brukeren ahr dette tilgjengelig hjemme
+
+> jeg ønsker å flytte "glemt passord" til versjon 2 da vi ikke ønkser å kjøpe et e-post domene i v1
+
+> Bør vi ikke comitte og puche PR 19 opg PR 20, så skal vi gjøre sprintplanleggingen på nytt?
+
+> PR-ene er godkjent, flett dem, men vent kjør sprintplanleggingen
+
+> pkt 1. ja legg til et unntak i NFR10. pkt. 2 ja, gjør som du foreslår
+
+> kjør sprintplanleggingen, push og lag PR
+
+## 2026-11-22 21:05 — session `0d8dac7e-a3e6-4e2c-8035-962d91301bdc`
+
+> er det nå vi heller kan kjøre goal kommandoen?
+
+## 2026-11-25 20:22 — session `84749ef2-6d17-461f-b8b1-65508844dbbe`
+
+> Henviser oppgaven til navnet "Blind sensur" eller "flexpt"?
+
+> Er det uproblematisk til å bytte navn til "Flex PT" eller flexpt både i gruppenavn og prosjekt navnet?
+
+> Bytt tilbake til main
+
+## 2026-11-25 20:39 — session `b1555252-938a-4f71-acbf-32009f7c1d9a`
+
+> ja, start bmad-build for story 1.1
+
+> how is the implementation going?
+
+> ok, gi beskjed når den er ferdig
+
+> er den ferdig nå?
+
+> burde jegsigne in i Docker?
+
+> ok, gi beskjed når de er ferdige
+
+> ja, push branchen og lag PRen
+
+> er det noe mer vi trenger å ta stilling til under kjøringen av de neste storyene, eller kan vi bruke goalkommandoen for resten av epicsene nå?
+
+> du kan gjøre punkt 7 og sette story 1.1 til done
+
+> ja, push loggen
+
+> slett de lokale branchene
+
+> gjør dette at det blir ryddigere i repoet?
+
+## 2026-11-25 21:37 — session `138331c7-bc7f-4136-b9e9-5b278223e7c1`
+
+> yes, build story 2.1
+
+> can i rather start to build story 1.2? Or would you not recommend this order?
+
+> yes, build story 1.2 here
+
+## 2026-11-25 21:41 — session `ce418808-af72-45bc-9cfa-a44ee87b0d9c`
+
+> build story 1.2
+
+> Foreleser har sagt at: "Alle API-nøkler (API keys) legges i en miljøfil (.env, environment file). Ved kjøring bare lokalt trengs kun en nøkkel til OpenRouter." Er det du spør om relatert til dette?
+
+> gjør som du anbefaler
+
+> hvordan går det med implementeringen?
+
+> 1. Utsett og dokumenter
+
+> ja, sett den til done
+
+> trenger jeg å pushe på nytt nå før jeg clearer?
+
+> ja, slett dem
+
+## 2026-11-25 22:45 — session `7ca8c855-b05a-4dfb-8257-3b415155f34f`
+
+> start bmad-build on story 1.3
+
+> set story 1.3 to done
+
+> git push
+
+## 2026-11-26 08:32 — session `710f24bb-e76c-4e2c-aad6-eb88384ba46c`
+
+> /vmad-help
+
+> build story 1.4
+
+> Hva betyr egentlig dette? 2300 tokens høres ikke mye ut?
+
+> behold hele specen
+
+> ja, push og opprett PR
+
+> ja, lag chore-PR for done
+
+> Hva er best practice hvis jeg vil fortsette å bygge story 1.5? Er det å skrive clear, så bmad-help og så bmad-build story 1.5?
+
+> git checkout main && git pull
+
+## 2026-11-26 09:22 — session `31b8ab68-ad94-4a8e-94cf-bf050fd05034`
+
+> /bmad-build story 1.5
+
+> push and open PR
+
+> yes, open the sprint status PR
+
+> yes, delete them
+
+## 2026-11-26 22:06 — session `2c19743b-9053-4e2f-86f7-ef7f50b366eb`
+
+> finnes det nå to ulike vercel nettsider?
+
+> Hvem eier flex-pt1?
+
+> Når er de to vercelkoblingene opprettet?
+
+> Hvor mange PR-er finnes det?
+
+## 2026-11-30 21:20 — session `b7e934ae-3638-4192-94d8-3e58dd4ce71c`
+
+> Hvordan vurderer du måloppnåelse av kriteriene i sensorveiledningen basert på det vi har laget så langt?
+
+## 2026-12-03 20:52 — session `6b2fe47d-6c8b-4cc3-aa15-7db387f9b016`
+
+> bør jeg nå cleare før jeg fortsetter med 2b? Husker du da hva 2b er?
+
+## 2026-12-04 23:08 — session `18863e82-24d1-40b5-b20e-918b0b72bed5`
+
+> skriv på norks
+
+
+## 2026-12-04 23:39 — session `edd7048d-8d1f-479e-8a43-dc84b200804b`
+
+> Jeg vil at du også skal inkludere "/clear"
+
+> Jeg vil at prompts.md oggå pushes til git slik at emilie og caroline kan se innholdet? bør jeg da flytte dokumentet inn i en anne folder, feks under .docs, eller er ikke det nødvendig?
+
