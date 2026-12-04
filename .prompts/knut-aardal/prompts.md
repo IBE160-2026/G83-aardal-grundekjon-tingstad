@@ -316,3 +316,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > jobber du fortsatt?
 
+> ja, flett nå
+
