@@ -326,3 +326,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, gjør det slik med promptlogg.md
 
+> er det noe jeg trenger å pushe nå?
+
+> flett
+
