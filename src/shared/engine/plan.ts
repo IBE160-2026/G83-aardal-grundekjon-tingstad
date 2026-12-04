@@ -402,7 +402,7 @@ function canonical(value: unknown): string {
 }
 
 function weekdayOf(date: CalendarDate): Weekday {
-  return isoWeekday(date) as Weekday;
+  return isoWeekday(date);
 }
 
 function runSessions(profile: RunningProfile, dates: readonly CalendarDate[]): RunSession[] {
