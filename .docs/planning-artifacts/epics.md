@@ -608,7 +608,7 @@ So that my training stays varied and keeps progressing.
 
 **Given** the program card
 **When** I choose «Ja, nytt program»
-**Then** the engine creates a new program with the same focus and sessions per week, new exercises where the library has alternatives (R5), and logged loads carried over; it becomes current, the week count starts at 1, and the answer `new` is stored on the old program (AD-7)
+**Then** the engine creates a new program with the same focus and sessions per week, new exercises where the library has alternatives (R5); a kept exercise carries its logged load, and a new weighted exercise shows the replaced exercise's last load as guidance until logged (R13 v1.7, Story 2.7b); it becomes current, the week count starts at 1, and the answer `new` is stored on the old program (AD-7)
 
 **Given** the program card
 **When** I choose «Fortsett med dette», or don't answer
@@ -620,7 +620,7 @@ So that my training stays varied and keeps progressing.
 
 **Given** the engine
 **When** Vitest tests run
-**Then** they cover the week-9 trigger, new exercises chosen where alternatives exist and kept where none exist, and loads carried over from log data passed in as plain data
+**Then** they cover the week-9 trigger, new exercises chosen where alternatives exist and kept where none exist, kept exercises carrying their load and new weighted ones getting guidance, from log data passed in as plain data
 **And** choosing twice creates only one new program (NFR9)
 
 ## Epic 3: Log sessions and see progress
