@@ -42,6 +42,26 @@ export function exerciseProgress(
   };
 }
 
+/**
+ * The starting values of the exercise card's steppers (Story 3.5; decision 2026-11-28 for the
+ * empty case). Once a set is logged, the next one starts at its values. Before that the load starts
+ * at the recommended load, else the load from last time, else empty, and the reps at the planned
+ * reps. The load has a decimal comma.
+ */
+export function startingValues(input: {
+  lastSet: { loadKg: number | null; reps: number } | undefined;
+  recommended: number | null;
+  lastTimeLoad: number | null;
+  plannedReps: number;
+}): { load: string; reps: string } {
+  const { lastSet, recommended, lastTimeLoad, plannedReps } = input;
+  const load = lastSet ? lastSet.loadKg : (recommended ?? lastTimeLoad);
+  return {
+    load: load !== null ? String(load).replace(".", ",") : "",
+    reps: String(lastSet?.reps ?? plannedReps),
+  };
+}
+
 /** «○ Ikke startet», «◐ N av M sett» or «✓ Ferdig»: icon and text, never colour alone. */
 export function statusText(progress: ExerciseProgress): { icon: string; text: string } {
   if (progress.status === "done") return { icon: "✓", text: "Ferdig" };
