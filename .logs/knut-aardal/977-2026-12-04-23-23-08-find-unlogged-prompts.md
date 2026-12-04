@@ -29,6 +29,8 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 
 > flett PR-en og git pull
 
+> jobber du fortsatt?
+
 ### Plan
 - Branch `docs/document-prompts` from the updated `origin/main` (PR #86 was already merged). Remove its upstream so a plain `git push` cannot go to `main`.
 - Sources on the machine: Claude Code transcripts in `~/.claude/projects/C--Users-Knut-sttveitAardal-IBE160-flexpt/*.jsonl`, and `~/.claude/history.jsonl` (every typed prompt, with project path and pasted content).
@@ -45,7 +47,10 @@ Create a new branch for documenting prompts. Then find every verbatim prompt Knu
 - Automatic prompt log: a local `UserPromptSubmit` hook (`.claude/settings.local.json` and `.claude/hooks/append-prompt.py`, both git-ignored) appends every new prompt to `prompts.md` under a `## <time> — session` heading per session, quoted verbatim. Session commands such as `/clear` are skipped. Tested on a scratch copy, including multi-line prompts and æøå; the first run garbled æøå until stdin was read as UTF-8. The file intro now describes both parts (`80f46cd`). The hook only writes the file and does not commit it.
 - Correction from Knut: `/clear` should be logged too. It is removed from the hook's skip list, so only commands like `/exit` and `/model` are skipped, and the file intro is updated. The hook was already live in this session. Its first automatic entry was the `/clear` request itself.
 - Location question: `.prompts/` is not git-ignored, so the file can stay where it is. Moving it under `.docs/` is not needed. The branch `docs/document-prompts` is pushed with a PR to `main` so Emilie and Caroline can see it: [PR #87](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/87).
-- CI failed on `npm run format:check`: Prettier wanted to reformat `prompts.md`. `.prompts/` is now in `.prettierignore`, like `.logs/` and `.docs/`. The file is verbatim text and the hook keeps appending to it, so it would fail again otherwise. `npx prettier --check .` passes locally. Then PR #87 was merged into `main`, and `git pull` was run on `main`.
+- CI failed on `npm run format:check`: Prettier wanted to reformat `prompts.md`. `.prompts/` is now in `.prettierignore`, like `.logs/` and `.docs/`. The file is verbatim text and the hook keeps appending to it, so it would fail again otherwise. `npx prettier --check .` passes locally.
+- Knut had already merged PR #87 on GitHub (23:43, `eda6fc9`) before the Prettier fix was pushed. The fix, the latest prompts and this log went in a follow-up PR from `docs/prettier-ignore-prompts`: [PR #88](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/88). All checks were green (lint/format/tests, Playwright, docker compose, Vercel). It was merged (`59f0a1e`) and `git pull` was run on `main`.
+- Hook bug: a background-task notification from the harness was submitted like a prompt, and the hook logged it. The entry is removed from `prompts.md`, and the hook now skips text that starts with `<task-notification`, `<system-reminder` or `[SYSTEM NOTIFICATION`. Tested on a scratch copy.
+- These last log lines and the newest prompts are committed on the local branch `docs/prompt-log-2026-12-04` (not pushed), so `main` stays equal to `origin/main`.
 
 ### Open points
 - The 2026-11-09 transcripts are deleted by Claude Code's 30-day cleanup around 2026-12-09. Export them, or raise `cleanupPeriodDays`, before then.
