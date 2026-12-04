@@ -590,6 +590,20 @@ describe.skipIf(!DATABASE_URL)("the finished-session summary (Story 3.6)", () =>
     });
   });
 
+  it("is null for another day's session and for one finished at midnight (code review Epic 3)", async () => {
+    const { id, slotId, session } = await userWithSession();
+    // Thursday's session, read on Tuesday: not finished, so no popup.
+    const thursday = (await getCurrentWeek(id, TUESDAY))!.sessions[1].slotId;
+    expect(await getFinishedSummary(id, thursday, TUESDAY)).toBeNull();
+
+    // Tuesday's session left open is finished at midnight (FR7), but never gets the popup.
+    const exerciseId = session.exercises[0].exerciseId;
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+    const wednesday = new Date("2026-11-25T10:00:00Z");
+    expect((await getLoggingSession(id, slotId, wednesday))?.status).toBe("finished");
+    expect(await getFinishedSummary(id, slotId, wednesday)).toBeNull();
+  });
+
   it("compares with the previous session of the exercise", async () => {
     const { id, slotId, session } = await userWithSession();
     const exerciseId = session.exercises[0].exerciseId;

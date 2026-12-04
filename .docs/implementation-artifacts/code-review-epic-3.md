@@ -131,3 +131,91 @@ Hvert funn ble etterprøvd i koden før det fikk en dom: `high`, `medium`, `low`
 - Playwright `uke`, `run-log`, `strength-log` og `history`: 28 av 30 besto i første kjøring. De to som feilet (`strength-log.spec.ts`, full økt og axe i mørk modus), besto da filen ble kjørt alene (7 av 7). De berører ikke det som er endret, og feilet bare med mange tester i parallell, slik axe-testen i del 2b av Epic 2.
 - `tsc --noEmit`, `npm run lint` og `npm run format:check` er grønne.
 - Testene feiler som de skal når koden brytes: R8-testen gir 22 kg uten rettelsen, testen for midnatt gir ingen dato uten kallet i `getCurrentWeek`, testen av nytt program feiler med `loads: []`, og testen av `previousRun` feiler uten filteret på løpetype.
+
+## Del 2: logging på tjeneren
+
+**Resultat:** 1 til beslutning, 3 å rette, 1 utsatt, 28 avvist (36 funn fra fire lag, slått sammen der samme feil ga flere funn). Etter gjennomgangen med Emilie er beslutningen tatt (lista beholdes), 2 funn rettet og 1 avvist (se «Rettet» under del 2). Diffen er `fdc561e..7260ce8` for `src/features/logging` uten `components/`, `src/shared/db` uten `migrations/meta/` og `src/seed`: 19 filer, 1 641 linjer lagt til og 4 fjernet. Hvert funn er etterprøvd mot koden på `chore/code-review-epic-3-del-2`, som er `main` (`f0120dd`).
+
+### Til beslutning
+
+- [x] [Review][Decision] **low: Noen av sitatene er ikke egne linjer, og ett passer ikke med appen.** [`src/features/logging/quotes.ts:16`, `:17`, `:21`, `:29`]
+  - Spec 3.6 sier «a fixed list of 24 short, original English lines».
+    - «Done is better than perfect.» er et kjent uttrykk.
+    - «Another brick in a strong wall.» spiller på en Pink Floyd-tittel.
+    - «Steady wins the long run.» ligner ordtaket om skilpadden og haren.
+  - «Keep the streak in your heart.» snakker om streaks, som spec 3.7 utsetter til trinn 2.
+  - Fra Blind Hunter og Acceptance Auditor.
+  - Valg: (a) bytte de fire linjene med egne linjer, (b) beholde lista slik teamet valgte den, eller (c) utsette.
+  - **Beslutning (Emilie):** (b). Lista beholdes slik teamet valgte den. Funnet er avvist.
+
+### Å rette
+
+- [x] [Review][Patch] **medium: Pop-upen «Bra jobba» åpnes for økter som ikke er fullført, og for økter fullført ved midnatt.** [`src/features/logging/summary.ts:35`, `src/features/logging/finish.ts:69`]
+  - `getFinishedSummary` avviser bare når `context.open` er sann. `open` er usann for alle økter som ikke er i dag, fullført eller ikke.
+  - Følgen: `/okt/<en tidligere eller senere økt>/ferdig` viser pop-upen, for eksempel med «0 sett · Ikke fullført». Spec 3.6 sier at bare brukerens egen fullførte økt kommer hit, og at en økt som ble fullført ved midnatt aldri gjør det (FR7).
+  - Fra Edge Case Hunter og Acceptance Auditor.
+- [x] [Review][Patch] **medium: Ingen test viser at «Fullfør» sender til `?mal=1` når løpemålet nås.** [`src/features/logging/actions.ts:75`]
+  - Testene sjekker at `finishSession` gir `goalReached: true`, men ingen kaller `finishSessionAction` og ser adressen. Uten `?mal=1` vises aldri «Du klarte X km!», og alle testene består likevel.
+  - Fra Verification Gap.
+- [x] [Review][Patch] **low: Notatet sjekkes mot 500 tegn før mellomrommene fjernes.** [`src/features/logging/finish.ts:37`]
+  - Et notat på 500 tegn med mellomrom foran eller bak avvises, selv om det som lagres er kortere.
+  - Fra Blind Hunter.
+  - **Avvist ved gjennomgangen (Emilie):** notatfeltet har `maxLength={500}` ([`finish-form.tsx:103`](../../src/features/logging/components/finish-form.tsx)), så nettleseren lar aldri brukeren skrive mer enn 500 tegn. Tjeneren kan bare avvise et notat som er sendt utenom skjemaet. KI-en foreslo først å rette det, men fant feltgrensen da punktet ble gått gjennom.
+
+### Utsatt
+
+- [x] [Review][Defer] **Feilgrenene i loggehandlingene kjøres ikke av noen test.** [`src/features/logging/actions.ts:17-55`] — utsatt: Svarene for innlogget-mangler (`unauthorized`) og lagringsfeil i `logSetAction`, `removeSetAction`, `saveRunAction` og `finishSessionAction` er tynne omslag rundt funksjoner som er godt testet. Passer i del 4 (testene).
+
+### Avvist
+
+**Blind Hunter**
+
+- `false` Diffen har ingen tester: testene ligger i `tests/integration/logging.test.ts`, `tests/engine/logging.test.ts` og `tests/engine/motivation.test.ts` (del 4).
+- `low` `set_log` mangler `CHECK (set_number >= 1)`, og `removeSet` bruker negative nummer et øyeblikk: virker i dag. En slik sjekk er ikke planlagt.
+- `low` Databasen har ikke de samme grensene som valideringen: alle skrivinger går gjennom `validateSet` og `validateRun`, også seeden.
+- `low` `status` og `effort` er vanlige tekstkolonner med casting: verdiene er sikret av CHECK i databasen.
+- `low` Hvert sett laster hele økta på nytt: ytelse, ikke merkbart med dagens datamengde.
+- `low` `loggedBefore` gjentar `previousSets`: ren opprydding.
+- `low` Historikken leser alle logger uten paging: ytelse, ikke merkbart for en bruker i en studentapp.
+- `low` Videresendingen bruker `slotId` fra rå input: `finishSession` har alt validert den som UUID.
+- `false` En ugyldig `slotId` i adressen gir feil fra Postgres: `getSession` sjekker UUID først (`src/features/plan/week.ts:348`), og alle leserne kaller den.
+- `low` Logikk og meldinger er gjentatt i flere filer: ren opprydding.
+- `low` Oppsummeringen gjør de samme spørringene to ganger: ytelse.
+- `false` `getActiveSlotId` velger tilfeldig mellom to påbegynte økter samme dag: en uke har høyst én økt per dag (dagsmønstrene og `move_session` avviser en dag som er tatt, `changes.ts:221`).
+- `low` `api.ts` har `server-only` og eksporterer klientkomponenter: virker, og bygget feiler om en klientkomponent importerer den.
+
+**Edge Case Hunter**
+
+- `low` Feiler `recordFinishedSession` etter at økta er lagret, registreres aldri målet: `recordGoalFromLogs` (del 1) registrerer det når Uke leses.
+- `low` Feiler lesingen etter at et sett er lagret, ser brukeren en feil: settet er lagret, og et nytt forsøk gir samme sett (unik nøkkel).
+- `false` En løpetur uten distanse i planen stopper demo-seeden: alle løpeturer i planen har distanse.
+- `false` En planlagt vekt utenfor 0,5-steget stopper demo-seeden: seeden bruker 20 kg, og progresjonen runder til 0,5 kg.
+- `false` Uke lenker til en tilfeldig av to påbegynte økter samme dag: høyst én økt per dag. Samme funn som hos Blind Hunter.
+- `false` «Forrige» kan komme fra en annen påbegynt økt samme dag: høyst én økt per dag.
+- `low` Fjernes siste sett, står en tom påbegynt logg igjen: økta er fortsatt påbegynt, og Uke viser den som det.
+- `false` `pickQuote` med negativ `random`: bare testene sender inn `random`.
+- `false` Et loggført sett mangler i Øktdetalj hvis øvelsen er fjernet fra planen: en loggført økt endres aldri (AD-8).
+- `low` Påstanden «målet registreres én gang» holder ikke hvis kallet feiler: som det første funnet over.
+
+**Acceptance Auditor**
+
+- `low` Feiringen av løpemålet vises igjen ved ny lasting eller `?mal=1` skrevet for hånd: avvist også i del 1 og i triagen av Story 3.6.
+- `low` «Fullfør» rett etter midnatt på en økt fullført ved midnatt gir «Du kan bare fullføre dagens økt.» og ikke et stille «ok»: sjelden, og meldingen er riktig.
+- `false` Å endre et sett i en ferdig øvelse sender skjermen videre: klienten går bare videre når den ikke endret et sett (`exercise-logger.tsx:118`).
+- `low` «Forrige» er ikke begrenset til økter før denne: gjelder bare når en eldre økt åpnes, ikke dagens logging.
+- `low` Historikken bruker manglende anstrengelse som tegn på midnatt: anstrengelse er påkrevd ved «Fullfør», så det er entydig.
+
+### Rettet
+
+| Funn | Rettelse |
+| --- | --- |
+| Pop-upen for økter som ikke er fullført | `getFinishContext` har et nytt felt, `finished`, som bare er sant når loggen er lagret som fullført med «Fullfør». `getFinishedSummary` krever det, så siden sender brukeren tilbake for en annen dags økt og for en økt fullført ved midnatt. Siden for anstrengelse (`/fullfor`) bruker fortsatt `open`. Ny integrasjonstest i `tests/integration/logging.test.ts` |
+| `?mal=1` uten test | Ny test i `tests/integration/signed-in-actions.test.ts`: en 5 km-løper fullfører 4,0 km (`/ferdig`), så 5,0 km (`/ferdig?mal=1`), og et nytt trykk gir `/ferdig` uten feiring. Klokka låses med `vi.setSystemTime`, fordi handlingen leser den selv |
+| Notatgrensen | Avvist, se over |
+
+**Kontroll:**
+
+- Vitest: 586 bestått, 1 hoppet over, mot Postgres fra `docker compose`.
+- Playwright `strength-log` og `run-log` (fullfører økter og åpner pop-upen): 12 av 12.
+- `tsc --noEmit`, `npm run lint` og `npm run format:check` er grønne.
+- Begge de nye testene feiler som de skal når koden brytes: med den gamle sjekken på `open` gir oppsummeringen en pop-up for torsdagens økt, og uten `?mal=1` får målturen bare `/ferdig`.

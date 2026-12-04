@@ -25,14 +25,17 @@ const STATUS_TEXT = {
   not_completed: "Ikke fullført",
 } as const;
 
-/** The summary of the user's finished session, or null when it is not theirs or not finished. */
+/**
+ * The summary of a session the user finished with «Fullfør», or null when it is not theirs, not
+ * finished, or finished by the midnight rule (Story 3.6, FR7): the popup is not shown then.
+ */
 export async function getFinishedSummary(
   userId: string,
   slotId: string,
   now: Date,
 ): Promise<FinishedSummary | null> {
   const context = await getFinishContext(userId, slotId, now);
-  if (!context || context.open) return null;
+  if (!context?.finished) return null;
   const { session } = context;
 
   if (session.kind === "run") {
