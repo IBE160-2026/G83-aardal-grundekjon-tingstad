@@ -48,6 +48,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-2-7b-r13-load-guidance.md`
   summary: Ingen test går gjennom øvelsessiden (`page.tsx`) og sjekker at «I forrige program: …» faktisk vises i et nytt program.
   evidence: Motor, `getSession` og `ExerciseLogger` er testet hver for seg, men koblingen i `src/app/(okt)/okt/[slotId]/[exerciseId]/page.tsx` er bare to linjer uten test. En E2E-test må føre en bruker til uke 9 med injisert dato. Gjort mindre risikabelt ved at `guide`-propen nå er påkrevd, så en glemt prop gir typefeil.
+  covered_manually: code review of Story 2.7b (2026-12-04) added step 2 to case M6 in [manuell-testplan.md](manuell-testplan.md), which checks the guidance on the real page until an E2E test can reach week 9.
 
 ## Deferred from: code review of Epic 3 del 2 (2026-12-04)
 

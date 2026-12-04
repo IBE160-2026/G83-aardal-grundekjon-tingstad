@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { getProfile } from "@/features/profile/api";
@@ -28,7 +28,11 @@ export const RENEWAL_MESSAGES = {
   unexpected: "Vi fikk ikke lagret valget. Prøv igjen om litt.",
 } as const;
 
-/** The exercise ids of the program's week that contains today, at its current version. */
+/**
+ * The exercise ids of the program's week that contains today, at its current version, in date and
+ * slot order. The order is fixed, because the first one in a pattern with a load guides a new
+ * exercise (R13, Story 2.7b).
+ */
 async function currentExerciseIds(
   tx: Tx,
   userId: string,
@@ -52,7 +56,8 @@ async function currentExerciseIds(
         eq(planWeek.programId, programId),
         eq(planWeek.weekStart, weekStart(today)),
       ),
-    );
+    )
+    .orderBy(asc(versionSession.date), asc(versionSession.sessionSlotId));
   return rows.flatMap((row) => (row.exercises ?? []).map((e) => e.exerciseId));
 }
 
@@ -97,7 +102,8 @@ export async function chooseRenewal(
       profile: engineProfile,
       exercises: getExercises(),
       previousExerciseIds: await currentExerciseIds(tx, userId, current.id, today),
-      // The latest logged load per exercise carries over to a kept exercise (R13, Story 3.4).
+      // The latest logged load per exercise: a kept exercise carries it over (R13, Story 3.4), and a
+      // new one is guided by the old exercise of its pattern (Story 2.7b).
       loads: latestLoads(await programLogs(userId, current.id, today)),
       programStart: today,
       today,

@@ -830,6 +830,25 @@ describe("load guidance from the old program (Story 2.7b, R13)", () => {
     }
   });
 
+  it("gives no guide to a kept exercise that was never logged", () => {
+    // Both weighted squats were used, so each squat slot keeps an old one. Only Goblet_Squat has a
+    // load: a kept, unlogged Barbell_Squat must not be guided by it.
+    const library = exercises.filter(
+      (e) => e.pattern !== "squat" || e.id === "Barbell_Squat" || e.id === "Goblet_Squat",
+    );
+    const renewed = renewWith(
+      ["Goblet_Squat", "Barbell_Squat"],
+      [{ exerciseId: "Goblet_Squat", loadKg: 24 }],
+      library,
+    );
+    const unlogged = renewed.filter((e) => e.pattern === "squat" && e.load === null);
+    expect(unlogged.length).toBeGreaterThan(0);
+    for (const e of unlogged) {
+      expect(e.exerciseId).toBe("Barbell_Squat");
+      expect(e.guide).toBeUndefined();
+    }
+  });
+
   it("gives no guide when the old exercise of the pattern was never logged", () => {
     const renewed = renewWith(
       ["Barbell_Squat", "Romanian_Deadlift"],
