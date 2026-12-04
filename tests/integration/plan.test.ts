@@ -942,6 +942,8 @@ describe.skipIf(!DATABASE_URL)("the next week builds on the logs (Story 3.4)", (
       ["fast_short", 2],
       ["long", 3.5],
     ]);
+    // The run's own page reads it through getSession, from the same stored plan version.
+    expect((await getSession(id, next!.sessions[2].slotId))?.distanceKm).toBe(3.5);
   });
 });
 

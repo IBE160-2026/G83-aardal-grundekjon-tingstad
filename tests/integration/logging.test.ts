@@ -560,7 +560,7 @@ describe.skipIf(!DATABASE_URL)("previous and recommended load (Story 3.5)", () =
     expect(wednesday?.previous[bodyweight.exerciseId]).toEqual({ loadKg: null, reps: 11 });
   });
 
-  it("returns the planned load as the recommended load on the session", async () => {
+  it("has no recommended load in a first week, before anything is logged (R6)", async () => {
     const { session } = await userWithSession();
     // A first week has no planned load yet (R6: until a load is logged).
     expect(session.session.exercises.every((e) => e.load === null)).toBe(true);
