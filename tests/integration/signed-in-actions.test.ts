@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { eq, like } from "drizzle-orm";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
+import { finishSessionAction } from "@/features/logging/actions";
+import { saveRun } from "@/features/logging/api";
 import {
   dismissWelcomeHintAction,
   getCurrentWeek,
@@ -116,5 +118,51 @@ describe.skipIf(!DATABASE_URL)("actions that need a signed-in user", () => {
     session.userId = id;
     await dismissWelcomeHintAction();
     expect(await isHintDismissed(id, WELCOME_HINT)).toBe(true);
+  });
+
+  it("«Fullfør» opens the popup with ?mal=1 only on the run that reaches the running goal (Story 3.6)", async () => {
+    // The action reads the clock itself (AD-13), so only Date is faked; timers stay real for pg.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-11-23T10:00:00Z"));
+      const id = randomUUID();
+      await getDb()
+        .insert(user)
+        .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+      await saveProfile(id, {
+        focus: "running",
+        experience: "beginner",
+        goal: "5k",
+        longestRunKm: 3,
+        sessionsPerWeek: 3,
+      });
+      session.userId = id;
+      const [monday, wednesday] = (await getCurrentWeek(id, new Date()))!.sessions;
+      const finish = (slotId: string) =>
+        finishSessionAction({ slotId, effort: "ok" }).catch((reason: unknown) => reason);
+
+      // Below the 5 km goal: the popup without the goal.
+      await saveRun(id, { slotId: monday.slotId, distance: "4,0", duration: "25:00" }, new Date());
+      expect(((await finish(monday.slotId)) as RedirectError).url).toBe(
+        `/okt/${monday.slotId}/ferdig`,
+      );
+
+      // The run that reaches it: ?mal=1, so the popup celebrates the goal.
+      vi.setSystemTime(new Date(`${wednesday.date}T10:00:00Z`));
+      await saveRun(
+        id,
+        { slotId: wednesday.slotId, distance: "5,0", duration: "30:00" },
+        new Date(),
+      );
+      expect(((await finish(wednesday.slotId)) as RedirectError).url).toBe(
+        `/okt/${wednesday.slotId}/ferdig?mal=1`,
+      );
+      // A second press finishes nothing more: no celebration again.
+      expect(((await finish(wednesday.slotId)) as RedirectError).url).toBe(
+        `/okt/${wednesday.slotId}/ferdig`,
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
