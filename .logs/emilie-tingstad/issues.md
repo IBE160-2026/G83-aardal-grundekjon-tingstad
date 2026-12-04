@@ -42,6 +42,8 @@
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — push grenen feat/story-2.4-onboarding og lag PR
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — finn årsaken til at første plan etter onboarding av og til tar over 5 s under belastning
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — løping lagres med experience beginner siden onboarding ikke spør; revurder i Story 2.6
-- [ ] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — R13: med dagens øvelsesbibliotek beholdes aldri en vektøvelse i et nytt styrkeprogram, så loggede vekter følger i praksis aldri med; gruppa vurderer om det er greit
+- [x] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — R13: med dagens øvelsesbibliotek beholdes aldri en vektøvelse i et nytt styrkeprogram, så loggede vekter følger i praksis aldri med; gruppa vurderer om det er greit (løst 2026-12-04, Story 2.7b: vektveiledning i stedet)
 - [ ] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — Kodegjennomgang av Epic 3 del 2 (logging på tjeneren), del 3 (UI) og del 4 (testene)
 - [ ] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — To tester i strength-log.spec.ts (full økt, axe i mørk) feilet ved parallell kjøring og besto alene
+- [ ] 2026-12-04 [story-2-7b-r13-vektveiledning](985-2026-12-04-11-37-23-story-2-7b-r13-vektveiledning.md) — E2E-test gjennom øvelsessiden som viser «I forrige program» i et nytt program (deferred-work.md)
+- [ ] 2026-12-04 [story-2-7b-r13-vektveiledning](985-2026-12-04-11-37-23-story-2-7b-r13-vektveiledning.md) — avklar om coach-bytte av en øvelse i et nytt program skal beholde vektveiledningen, og test det
