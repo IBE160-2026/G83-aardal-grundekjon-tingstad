@@ -383,3 +383,16 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push og lag pr
 
+
+## 2026-12-06 19:22 — session `c273883a-1f08-4495-ab41-40e423b46dc7`
+
+> Hvordan vurderer du måloppnåelse av kriteriene i sensorveiledningen basert på det vi har laget så langt?
+
+> ja
+
+> push og lag pr
+
+> Kan du gjøre 3. Gjør komprimeringen i kriterium 1 mindre synlig. slik aom du foreslo?
+
+> push og lag pr
+
