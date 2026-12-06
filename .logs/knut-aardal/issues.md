@@ -4,7 +4,7 @@
 - [ ] 2026-10-31 [bmad-status-and-sync](999-2026-10-31-12-44-43-bmad-status-and-sync.md) — `_bmad/config.toml` project_name is "blind_sensur", should probably be "flexpt"
 - [x] 2026-10-31 [bmad-status-and-sync](999-2026-10-31-12-44-43-bmad-status-and-sync.md) — Create a new PRD from the brief (fresh start) (løst 2026-11-09: PRD v0.7 finnes)
 - [x] 2026-10-31 [sensorveiledning-sporbarhet](998-2026-10-31-13-13-50-sensorveiledning-sporbarhet.md) — Kjør `bmad-prd` med brief + lærertilbakemelding + sporbarhetsmatrise (tabell A) som input; ta med seksjonen «Avvik fra brief» (løst 2026-11-09: PRD v0.7 seksjon 7)
-- [ ] 2026-10-31 [sensorveiledning-sporbarhet](998-2026-10-31-13-13-50-sensorveiledning-sporbarhet.md) — Bli enige i gruppa om git-arbeidsflyt (branch + PR per story, GitHub Issues)
+- [x] 2026-10-31 [sensorveiledning-sporbarhet](998-2026-10-31-13-13-50-sensorveiledning-sporbarhet.md) — Bli enige i gruppa om git-arbeidsflyt (branch + PR per story, GitHub Issues) (løst 2026-12-06)
 - [ ] 2026-10-31 [sensorveiledning-sporbarhet](998-2026-10-31-13-13-50-sensorveiledning-sporbarhet.md) — BMAD `project_knowledge` peker på `docs/`, som ikke finnes
 - [x] 2026-10-31 [prd-anstrengelse-progresjon](997-2026-10-31-15-12-16-prd-anstrengelse-progresjon.md) — Gruppa godkjenner PRD v0.5 i PR (særlig R12 og −10 %) (løst 2026-11-09: PR #7 flettet)
 - [x] 2026-10-31 [prd-anstrengelse-progresjon](997-2026-10-31-15-12-16-prd-anstrengelse-progresjon.md) — R4 har kombinerte maler selv om fokus er enten løping eller styrke (løst 2026-11-09: fjernet i PRD v0.7)
@@ -68,3 +68,7 @@
 - [ ] 2026-12-06 [epic-4-retro](970-2026-12-06-19-16-22-epic-4-retro.md) — Decide who provides the Anthropic API key, run the live coach scenarios, commit `coach-live-scenarios.md` and record M8 (retro action 1)
 - [ ] 2026-12-06 [epic-4-retro](970-2026-12-06-19-16-22-epic-4-retro.md) — Run manual case M9 (pain, injury, acute symptoms) in demo mode and record it in `manuell-testplan.md` (retro action 2)
 - [x] 2026-12-06 [epic-4-retro](970-2026-12-06-19-16-22-epic-4-retro.md) — Add the Epic 4 branches and PRs (#58-#64, #69) to the criterion 1 rows in `sensorveiledning-sporbarhet.md` (retro action 3) (løst 2026-12-06: [sporbarhet-epic-2-4-prs](969-2026-12-06-19-20-31-sporbarhet-epic-2-4-prs.md))
+- [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Run the whole manual test plan (M1–M10) and fill in the result table in `manuell-testplan.md` (criteria 2 and 3)
+- [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Install and run the app from a clean clone following only README, before submission (criterion 6)
+- [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Tidy the three `issues.md` files (about 96 open points) so resolved items are closed before submission
+- [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Optional: a few formal GitHub reviews by another group member as extra evidence of collaboration
