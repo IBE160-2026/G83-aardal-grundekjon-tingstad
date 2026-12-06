@@ -66,3 +66,4 @@
 - [x] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Integrasjonstesten «logSets stores nothing when one set is wrong» feiler lokalt (fra PR #102, deferred-work.md); si fra og sjekk CI (løst 2026-12-06: branch fix/story-3.5-logsets-rollback, 3f8cfc7)
 - [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Sjekk at Playwright for coachen (tests/e2e/coach.spec.ts) er grønn i CI på PR-en
 - [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — `logSet` (ett sett) har samme mønster som `logSets` hadde: en avvist logging inne i transaksjonen kan etterlate en tom `session_log`; vurder samme retting
+- [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Merge PR #103 (logSets) før PR #104 (demo-coach), og kjør CI på nytt på #104 etterpå

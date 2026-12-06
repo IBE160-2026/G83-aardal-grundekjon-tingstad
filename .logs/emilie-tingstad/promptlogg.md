@@ -1011,3 +1011,5 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Okei, hva bør jeg gjøre for å fikse logsets? Er det greit å fikse det med engang før vi ordner ny PR?
 
+> Ja, push og opprett begge PR-ene
+

@@ -84,3 +84,21 @@ Forklare hvorfor `DATABASE_URL` «manglet» i testkjøringen, lage en lokal `.en
 
 ### Åpne punkter
 - `logSet` (ett sett) har samme mønster og kan etterlate en tom `session_log` ved avvisning; vurder samme retting.
+
+## 2026-12-06 kl. 22:05 — Emilie Tingstad
+
+### Oppgave
+Pushe begge branchene og opprette PR-ene.
+
+### Prompts
+> Ja, push og opprett begge PR-ene
+
+### Plan
+- Push `fix/story-3.5-logsets-rollback` og `feat/story-4.5-demo-coach-flere-formuleringer`, én PR for hver.
+
+### Resultat
+- PR #103 «Story 3.5: roll back logSets when the sets are rejected» (skal merges først, gjør `main` grønn).
+- PR #104 «Story 4.5: the demo coach understands more phrasings» (kjør CI på nytt etter at #103 er merget).
+
+### Åpne punkter
+- Merge #103 før #104, og kjør CI på nytt på #104 etterpå.
