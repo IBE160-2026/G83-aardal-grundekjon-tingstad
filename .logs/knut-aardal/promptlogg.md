@@ -362,3 +362,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > git push
 
+> /bmad-help
+
+> /bmad-retrospective for epic 2
+
