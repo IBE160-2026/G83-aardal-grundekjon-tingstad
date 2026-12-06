@@ -59,3 +59,7 @@
 - [x] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Vurder å slå på prompt-hooken (scripts/append-prompt.mjs) i .claude/settings.local.json (løst 2026-12-06)
 - [x] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Merge PR #93 (promptlogg), #94 (KI-styring) og #95 (refleksjonsrapport) i den rekkefølgen (løst 2026-12-06)
 - [x] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Start Claude Code på nytt eller kjør /hooks, så prompt-hooken begynner å logge (løst 2026-12-06: hooken logger)
+- [ ] 2026-12-06 [supabase-rls](980-2026-12-06-20-12-20-supabase-rls.md) — Kjør migrering 0012_enable_rls mot Supabase etter merge (sjekk først at tabellene eies av postgres)
+- [ ] 2026-12-06 [supabase-rls](980-2026-12-06-20-12-20-supabase-rls.md) — Vurder å slå av Data API i Supabase (Project Settings → Data API)
+- [ ] 2026-12-06 [supabase-rls](980-2026-12-06-20-12-20-supabase-rls.md) — Motortesten plan-validate («replanned week») går over 30 s når hele samlingen kjører under last
+- [ ] 2026-12-06 [supabase-rls](980-2026-12-06-20-12-20-supabase-rls.md) — Prompt-hooken tar med VS Codes <ide_opened_file>-merknader; si fra til Knut
