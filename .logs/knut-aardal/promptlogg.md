@@ -379,3 +379,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push og lag pr
 
+> Legg Epic 2-, 3- og 4-PR-ene inn i sporbarheten
+
