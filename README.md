@@ -69,17 +69,18 @@ Programmet og første uke lages fra planmotoren når onboarding er ferdig (Story
 
 Planen bruker flere tabeller (`program`, `plan_week`, `plan_version`, `session_slot`, `version_session` og `user_hint`). **Husk å kjøre migreringene mot Supabase før en deploy som trenger dem** (se «Kjør migreringene mot Supabase»), ellers feiler Uke i den publiserte appen. Migreringene etter Epic 1:
 
-| Migrering                        | Story   | Legger til                                                           |
-| -------------------------------- | ------- | -------------------------------------------------------------------- |
-| `0003_plan_tables`               | 2.3     | Tabellene over                                                       |
-| `0004_program_renewal_answer`    | 2.7     | Kolonnen `program.renewal_answer`                                    |
-| `0005_logging_tables`            | 3.1     | Tabellene `session_log` og `set_log`                                 |
-| `0006_run_log`                   | 3.2     | Tabellen `run_log`                                                   |
-| `0007_running_goal_reached`      | 3.3     | Kolonnen `program.running_goal_reached_on`                           |
-| `0008_coach_chat`                | 4.1     | Tabellene `coach_message` og `coach_usage`                           |
-| `0009_coach_proposals`           | 4.2     | Tabellene `change_proposal` og `plan_day_exclusion`                  |
-| `0010_medical_reply`             | 4.4     | Kolonnene `kind`, `swap_exercise` og `swap_answer` i `coach_message` |
-| `0011_reduced_run_full_distance` | 4.2/4.3 | Kolonnen `version_session.full_distance_km`                          |
+| Migrering                        | Story   | Legger til                                                                 |
+| -------------------------------- | ------- | -------------------------------------------------------------------------- |
+| `0003_plan_tables`               | 2.3     | Tabellene over                                                             |
+| `0004_program_renewal_answer`    | 2.7     | Kolonnen `program.renewal_answer`                                          |
+| `0005_logging_tables`            | 3.1     | Tabellene `session_log` og `set_log`                                       |
+| `0006_run_log`                   | 3.2     | Tabellen `run_log`                                                         |
+| `0007_running_goal_reached`      | 3.3     | Kolonnen `program.running_goal_reached_on`                                 |
+| `0008_coach_chat`                | 4.1     | Tabellene `coach_message` og `coach_usage`                                 |
+| `0009_coach_proposals`           | 4.2     | Tabellene `change_proposal` og `plan_day_exclusion`                        |
+| `0010_medical_reply`             | 4.4     | Kolonnene `kind`, `swap_exercise` og `swap_answer` i `coach_message`       |
+| `0011_reduced_run_full_distance` | 4.2/4.3 | Kolonnen `version_session.full_distance_km`                                |
+| `0012_enable_rls`                | –       | Row level security på alle tabellene (se «Kjør migreringene mot Supabase») |
 
 Dagens styrkeøkt logges sett for sett (Story 3.1). Trykk på dagens rad på Uke for å åpne **Øktoversikt**, som viser alle øvelsene med status, uten fanelinja. Velg øvelsene i den rekkefølgen du vil, og logg vekt og repetisjoner med − og + eller ved å skrive. Hvert sett lagres med en gang, så økta åpnes igjen der du var hvis du låser telefonen eller laster siden på nytt, og Uke viser da «Fortsett økta». Et loggført sett kan endres eller fjernes så lenge økta pågår. Bare dagens økt kan logges.
 
@@ -128,6 +129,8 @@ DATABASE_DIRECT_URL="<direkte tilkobling fra Supabase>" npm run db:migrate
 ```
 
 Supabases direkte tilkobling kan være bare IPv6 på gratisplanen. Når den ikke kan nås fra nettverket ditt, bruk _session pooler_-URL-en (port 5432) i stedet; den fungerer for migreringer.
+
+**Row level security.** Appen bruker ikke Supabases Data API, men kobler seg direkte til Postgres som eieren av tabellene. Alle tabellene har likevel row level security uten regler (migrering `0012_enable_rls`), slik at Data API-et (rollene `anon` og `authenticated`) ikke kan lese noe, heller ikke passord-hasher i `account` eller innloggingstokener i `session`. Eieren berøres ikke av RLS, så appen virker som før. En ny tabell må ha `.enableRLS()` i skjemaet; `tests/integration/rls.test.ts` feiler ellers. Data API-et kan også slås helt av i Supabase (Project Settings → Data API), siden appen ikke bruker det.
 
 ### Sjekkliste for første publisering
 
