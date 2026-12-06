@@ -13,14 +13,10 @@ import {
   type PlannedSession,
   type WeekPlan,
 } from "@/shared/engine/plan";
-import type {
-  RunType,
-  SessionsPerWeek,
-  StrengthTemplate,
-  Weekday,
-} from "@/shared/engine/plan-constants";
+import type { RunType, SessionsPerWeek, StrengthTemplate } from "@/shared/engine/plan-constants";
 import { type CalendarDate, isoWeekday, toOsloDate, weekStart } from "@/shared/lib/dates";
 
+import { recordGoalFromLogs } from "./goal";
 import { programLogs, runPaces } from "./history";
 import { getExercises } from "./library";
 import { isRenewalWeek, type SessionView } from "./view";
@@ -52,6 +48,11 @@ export type SessionDetail = SessionView & {
     bodyweight: boolean;
     /** The load stored on the plan for this session: the recommended load (Story 3.5). */
     load: number | null;
+    /**
+     * A new program's guidance (R13, Story 2.7b): the exercise this one took over for, by name,
+     * and the load last lifted in it. Null when there is none, also on older plans.
+     */
+    guide: { name: string; loadKg: number } | null;
   }[];
 };
 
@@ -108,7 +109,7 @@ async function previousWeek(
 
 /** A stored version session in the engine's shape; `nameKey` is the template or the run type. */
 export function toPlannedSession(row: typeof versionSession.$inferSelect): PlannedSession {
-  const weekday = isoWeekday(row.date) as Weekday;
+  const weekday = isoWeekday(row.date);
   if (row.kind === "run") {
     return {
       kind: "run",
@@ -312,6 +313,8 @@ export async function getCurrentWeek(userId: string, now: Date): Promise<Current
   const sessions = rows
     .map(({ session, slotId }) => toSessionView({ ...session, slotId }))
     .sort((a, b) => a.date.localeCompare(b.date));
+  // A run finished by the midnight rule never passed «Fullfør», so the goal is checked here (R14).
+  if (week.focus === "running") await recordGoalFromLogs(userId, week.programId, today);
   const paces =
     week.focus === "running"
       ? await runPaces(
@@ -374,13 +377,17 @@ export async function getSession(userId: string, slotId: string): Promise<Sessio
   if (!row) return null;
 
   const library = getExercises();
+  const nameOf = (id: string) => library.find((e) => e.id === id)?.nameNo ?? id;
   const exercises = (row.session.exercises ?? []).map((planned) => ({
     exerciseId: planned.exerciseId,
-    name: library.find((e) => e.id === planned.exerciseId)?.nameNo ?? planned.exerciseId,
+    name: nameOf(planned.exerciseId),
     sets: planned.sets,
     reps: planned.reps,
     bodyweight: planned.bodyweight,
     load: planned.load ?? null,
+    guide: planned.guide
+      ? { name: nameOf(planned.guide.exerciseId), loadKg: planned.guide.loadKg }
+      : null,
   }));
   return { ...toSessionView({ ...row.session, slotId: row.slotId }), exercises };
 }

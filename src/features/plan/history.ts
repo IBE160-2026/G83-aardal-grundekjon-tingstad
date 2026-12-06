@@ -27,6 +27,7 @@ export async function programLogs(
       kind: versionSession.kind,
       nameKey: versionSession.nameKey,
       exercises: versionSession.exercises,
+      fullDistanceKm: versionSession.fullDistanceKm,
     })
     .from(versionSession)
     .innerJoin(planVersion, eq(planVersion.id, versionSession.planVersionId))
@@ -52,8 +53,8 @@ export async function programLogs(
           date: log.date,
           runType: slot.nameKey as RunType,
           effort: log.effort,
-          // R8 reductions come with Epic 4.
-          reduced: false,
+          // A run reduced by R8 (Story 4.2) keeps its full distance: skipped for R7 and R12.
+          reduced: slot.fullDistanceKm !== null,
           distanceKm: log.distanceKm,
         },
       ];
@@ -64,7 +65,8 @@ export async function programLogs(
         kind: "strength",
         date: log.date,
         effort: log.effort,
-        reduced: false,
+        // A session reduced by R8 (Story 4.2) keeps the full set count: skipped for R6 and R12.
+        reduced: exercises.some((e) => e.fullSets !== undefined),
         exercises: exercises.map((e) => ({
           exerciseId: e.exerciseId,
           plannedSets: e.sets,

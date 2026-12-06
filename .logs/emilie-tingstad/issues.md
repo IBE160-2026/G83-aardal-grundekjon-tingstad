@@ -42,5 +42,16 @@
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — push grenen feat/story-2.4-onboarding og lag PR
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — finn årsaken til at første plan etter onboarding av og til tar over 5 s under belastning
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — løping lagres med experience beginner siden onboarding ikke spør; revurder i Story 2.6
-- [ ] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Knut og Caroline eksporterer egne prompts fra lokale Claude Code-transkripsjoner til `.docs/prompts/`
+- [x] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Knut og Caroline eksporterer egne prompts fra lokale Claude Code-transkripsjoner til `.docs/prompts/` (løst 2026-12-06: begge har promptlogg.md i .logs, PR #90)
 - [ ] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Fyll ut [SPØR]-punktene i `.docs/reflection-report.md` (student-ID, personlige refleksjoner, etikk, 4.2–4.4)
+- [x] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — R13: med dagens øvelsesbibliotek beholdes aldri en vektøvelse i et nytt styrkeprogram, så loggede vekter følger i praksis aldri med; gruppa vurderer om det er greit (løst 2026-12-04, Story 2.7b: vektveiledning i stedet)
+- [x] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — Kodegjennomgang av Epic 3 del 2 (logging på tjeneren), del 3 (UI) og del 4 (testene) (del 2 løst 2026-12-04, del 3–4 videreført under)
+- [ ] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — To tester i strength-log.spec.ts (full økt, axe i mørk) feilet ved parallell kjøring og besto alene
+- [ ] 2026-12-04 [story-2-7b-r13-vektveiledning](985-2026-12-04-11-37-23-story-2-7b-r13-vektveiledning.md) — E2E-test gjennom øvelsessiden som viser «I forrige program» i et nytt program (deferred-work.md)
+- [x] 2026-12-04 [story-2-7b-r13-vektveiledning](985-2026-12-04-11-37-23-story-2-7b-r13-vektveiledning.md) — avklar om coach-bytte av en øvelse i et nytt program skal beholde vektveiledningen, og test det (løst 2026-12-04: beholdes, veiledningen gjelder bevegelsesmønsteret)
+- [x] 2026-12-04 [code-review-epic-3-del-2](984-2026-12-04-12-06-17-code-review-epic-3-del-2.md) — Kodegjennomgang av Epic 3 del 3 (UI) og del 4 (testene) (del 3 løst 2026-12-04, del 4 videreført under)
+- [x] 2026-12-04 [code-review-epic-3-del-2](984-2026-12-04-12-06-17-code-review-epic-3-del-2.md) — Feilgrenene i loggehandlingene (unauthorized og lagringsfeil) har ingen test (deferred-work.md, del 4) (løst 2026-12-04, del 4)
+- [x] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — Kodegjennomgang av Epic 3 del 4 (testene) (løst 2026-12-04)
+- [x] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — «Bra jobba, [navn]!» er aldri testet med et navn (deferred-work.md) (løst 2026-12-04, del 4)
+- [x] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — E2E for pop-upen og konfettien hoppes over på enkelte ukedager (deferred-work.md) (løst 2026-12-04, del 4: UI-tester hver dag)
+- [ ] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — Sjekk med skjermleser om «Sett N logget. Neste!» leses opp på neste kort (deferred-work.md)

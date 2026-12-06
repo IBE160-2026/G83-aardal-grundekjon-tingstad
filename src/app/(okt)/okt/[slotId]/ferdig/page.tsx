@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { getDisplayName } from "@/features/account/api";
-import { FinishedPopup, getFinishedSummary, pickQuote } from "@/features/logging/api";
+import { FinishedPopup, getFinishedSummary, goalText, pickQuote } from "@/features/logging/api";
 import {
   getCurrentWeek,
   isRunningGoalReached,
@@ -11,7 +11,6 @@ import {
 } from "@/features/plan/api";
 import { getProfile } from "@/features/profile/api";
 import { requireUserId } from "@/shared/auth/session";
-import { GOAL_DISTANCE_KM } from "@/shared/engine/plan-constants";
 import { toOsloDate } from "@/shared/lib/dates";
 
 export const metadata: Metadata = { title: "Bra jobba – Flex PT" };
@@ -42,10 +41,6 @@ export default async function FinishedPage({
     mal === "1" ? isRunningGoalReached(userId) : Promise.resolve(false),
   ]);
   const next = week ? nextSession(week.sessions, toOsloDate(now)) : null;
-  const goalKm =
-    reached && profile?.focus === "running"
-      ? String(GOAL_DISTANCE_KM[profile.goal]).replace(".", ",")
-      : null;
 
   return (
     <FinishedPopup
@@ -53,11 +48,7 @@ export default async function FinishedPage({
       summary={summary.summary}
       message={summary.message}
       quote={pickQuote()}
-      goal={
-        goalKm
-          ? `Du klarte ${goalKm} km! Vil du sette et nytt mål? Du finner det under Profil.`
-          : null
-      }
+      goal={goalText(reached, profile)}
       next={next ? nextSessionText(next) : NO_NEXT_SESSION}
     />
   );

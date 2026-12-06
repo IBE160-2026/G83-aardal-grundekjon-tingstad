@@ -41,6 +41,11 @@ export type FinishContext = {
   session: SessionDetail;
   /** True when today's session is not finished yet: the effort screen can be used. */
   open: boolean;
+  /**
+   * True when the user finished the session with «Fullfør»: the popup may open (Story 3.6). A
+   * session finished by the midnight rule never gets the popup (FR7), and one not finished neither.
+   */
+  finished: boolean;
   /** A run needs its distance and time saved before it can be finished. */
   needsRun: boolean;
 };
@@ -67,6 +72,7 @@ export async function getFinishContext(
   return {
     session,
     open: session.date === today && !finished,
+    finished: row?.status === "finished",
     needsRun: session.kind === "run" && !row?.runId,
   };
 }

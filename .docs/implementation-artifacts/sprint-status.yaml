@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 20:09
-last_updated: 11-29-2026 20:30
+last_updated: 12-05-2026 00:48
 project: flexpt
 project_key: NOKEY
 tracking_system: file-system
@@ -42,7 +42,7 @@ development_status:
   1-4-try-the-demo: done
   1-5-delete-my-account: done
   1-6-publish-the-app: done
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
 
   epic-2: done
   2-1-exercise-library: done
@@ -52,6 +52,7 @@ development_status:
   2-5-a-new-week-starts: done
   2-6-edit-my-profile-and-running-goal: done
   2-7-the-8-week-strength-program: done
+  2-7b-r13-load-guidance: done
   epic-2-retrospective: optional
 
   epic-3: done
@@ -72,3 +73,32 @@ development_status:
   4-4-pain-and-injury-get-a-safe-reply: done
   4-5-coach-scenarios-work-in-demo-mode: done
   epic-4-retrospective: optional
+action_items:
+  - id: "epic-1-retro-item-1-move-a-persistent-alert-component-formal"
+    epic: 1
+    action: "Move a persistent alert component (FormAlert pattern) to src/shared/ui
+      and use it in coach-chat.tsx, proposal-card.tsx and swap-offer.tsx"
+    owner: "Knut"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-2-add-a-tests-ui-test-that-renders-deletea"
+    epic: 1
+    action: "Add a tests/ui test that renders DeleteAccountButton on the failure path;
+      mark the Story 1.5 entry in deferred-work.md resolved"
+    owner: "Knut"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-3-mark-the-ci-entry-in-deferred-work-md-re"
+    epic: 1
+    action: "Mark the CI entry in deferred-work.md resolved and tick the manual task
+      in spec-1-6-publish-the-app.md:64"
+    owner: "Knut"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-4-for-stories-touching-production-only-con"
+    epic: 1
+    action: "For stories touching production-only config, test the config choice as
+      a pure function and review with sub-agents"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-05.md"

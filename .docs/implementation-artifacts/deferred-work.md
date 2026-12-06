@@ -44,3 +44,29 @@
   summary: Nothing checks that an empty first week shows «Ingen økter igjen denne uka …» and no counter.
   evidence: The Epic 2 e2e check `getByText(/^0 av d+ økter$/)` was missing its backslash and could never fail. The branch is no longer exercised in `tests/e2e/uke.spec.ts` on `main`, and the weekday cannot be controlled from e2e. Belongs with part 2b (tests). See [code-review-epic-2.md](code-review-epic-2.md).
   resolved: part 2b (2026-12-03), `tests/ui/week-view.test.ts` renders `WeekView` for an empty first week and checks the line and the missing counter.
+
+- source_spec: `.docs/implementation-artifacts/spec-2-7b-r13-load-guidance.md`
+  summary: Ingen test går gjennom øvelsessiden (`page.tsx`) og sjekker at «I forrige program: …» faktisk vises i et nytt program.
+  evidence: Motor, `getSession` og `ExerciseLogger` er testet hver for seg, men koblingen i `src/app/(okt)/okt/[slotId]/[exerciseId]/page.tsx` er bare to linjer uten test. En E2E-test må føre en bruker til uke 9 med injisert dato. Gjort mindre risikabelt ved at `guide`-propen nå er påkrevd, så en glemt prop gir typefeil.
+  covered_manually: code review of Story 2.7b (2026-12-04) added step 2 to case M6 in [manuell-testplan.md](manuell-testplan.md), which checks the guidance on the real page until an E2E test can reach week 9.
+
+## Deferred from: code review of Epic 3 del 2 (2026-12-04)
+
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: Feilgrenene i loggehandlingene (`unauthorized` og lagringsfeil i `logSetAction`, `removeSetAction`, `saveRunAction` og `finishSessionAction`) kjøres ikke av noen test.
+  evidence: Verification Gap fant ingen test som importerer `src/features/logging/actions.ts` uten å mocke den. Omslagene er tynne, og funksjonene under er godt testet. Passer i del 4 (testene), for eksempel i stil med `tests/integration/signed-in-actions.test.ts`.
+  resolved: del 4 (2026-12-04), `tests/integration/signed-in-actions.test.ts` tester `unauthorized` og lagringsmeldingen for alle fire handlingene.
+
+## Deferred from: code review of Epic 3 del 3 (2026-12-04)
+
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: «Bra jobba, [navn]!» (`getDisplayName`) er aldri testet med et navn.
+  evidence: Demobrukere og integrasjonstestene har tomt navn, og E2E matcher bare `/^Bra jobba/`. Kosmetisk.
+  resolved: del 4 (2026-12-04), `tests/integration/auth.test.ts` tester trimmet navn, tomt navn, bare mellomrom og ukjent bruker.
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: E2E-testene av pop-upen og konfettien hoppes over onsdag og søndag (styrke) og tirsdag og torsdag (løping).
+  evidence: `tests/e2e/strength-log.spec.ts:39` og `tests/e2e/run-log.spec.ts:56`. Krever en måte å sette klokka i demo-seeden.
+  resolved: del 4 (2026-12-04), `tests/ui/run-logger.test.ts` og `tests/ui/finished-popup.test.ts` tegner Løpelogg, pop-upen og konfettien hver dag. E2E-testene hoppes fortsatt over de dagene ingen demoprofil har økt.
+- source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
+  summary: Ikke etterprøvd (medium hvis det stemmer): «Sett N logget. Neste!» som følger med til neste kort, står i en `role="status"` som er fylt allerede når den vises, og leses kanskje ikke opp.
+  evidence: Må sjekkes med NVDA eller VoiceOver. Rettes eventuelt ved å sette teksten etter at kortet er vist.

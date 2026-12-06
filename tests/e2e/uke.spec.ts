@@ -124,9 +124,10 @@ test("a session opens from Uke: a strength session lists exercises with sets and
   page,
 }) => {
   const expected = expectedWeek("A");
-  // Today's strength session opens logging (Story 3.1), so open a later one from the plan.
+  // Today's strength session opens logging (Story 3.1), so open another day's session from the
+  // plan: earlier ones (finished by the demo seed) and later ones both open the plan's page.
   const later = expected.sessions.filter((s) => s.date !== toOsloDate(new Date()));
-  test.skip(later.length === 0, "No session after today is left this week for profile A");
+  test.skip(later.length === 0, "Profile A has no session this week other than today's");
   await startDemo(page, "A");
 
   await page.locator('a[href^="/uke/"]').filter({ hasText: "Fullkropp" }).first().click();
@@ -142,9 +143,10 @@ test("a session opens from Uke: a strength session lists exercises with sets and
 
 test("a run shows its type and its distance in km with one decimal", async ({ page }) => {
   const expected = expectedWeek("C");
-  // Today's run opens Løpelogg (Story 3.2), so open a later run from the plan.
+  // Today's run opens Løpelogg (Story 3.2), so open another day's run from the plan, earlier
+  // (finished by the demo seed) or later.
   const later = expected.sessions.filter((s) => s.date !== toOsloDate(new Date()));
-  test.skip(later.length === 0, "No run after today is left this week for profile C");
+  test.skip(later.length === 0, "Profile C has no run this week other than today's");
   await startDemo(page, "C");
   const first = later[0];
   if (first.kind !== "run") throw new Error("profile C plans runs");

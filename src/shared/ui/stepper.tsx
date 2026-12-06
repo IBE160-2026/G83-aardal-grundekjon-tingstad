@@ -2,6 +2,8 @@
 
 import { useId } from "react";
 
+import { ErrorIcon } from "./input-field";
+
 // stepper from DESIGN.md (UX-DR8): − value + on one line. The 56 px buttons keep their size and
 // the value field shrinks first, also at 200 % text. The value can be typed (decimal comma or
 // point). The buttons are labelled «Øk vekt med 0,5 kilo» / «Reduser reps med 1». An error shows
@@ -103,8 +105,9 @@ export function Stepper({
         </button>
       </div>
       {error ? (
-        <p id={errorId} className="text-label text-error">
-          {error}
+        <p id={errorId} className="flex items-start gap-2 text-label text-error">
+          <ErrorIcon />
+          <span>{error}</span>
         </p>
       ) : null}
     </div>

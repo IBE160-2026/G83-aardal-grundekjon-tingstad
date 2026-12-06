@@ -33,6 +33,11 @@ type Props = {
   lastTime: { loadKg: number | null; reps: number } | null;
   /** The load stored on the plan for this session, or null when it has none yet. */
   recommended: number | null;
+  /**
+   * A new program's guidance (R13, Story 2.7b): the old exercise this one took over for and its
+   * last load. Shown only until the exercise is logged (`lastTime` null); never fills the field.
+   */
+  guide: { name: string; loadKg: number } | null;
 };
 
 export function ExerciseLogger({
@@ -45,6 +50,7 @@ export function ExerciseLogger({
   announced,
   lastTime,
   recommended,
+  guide,
 }: Props) {
   const router = useRouter();
   const [load, setLoad] = useState(initialLoad);
@@ -169,6 +175,10 @@ export function ExerciseLogger({
             </>
           ) : null}
         </p>
+      ) : guide && !exercise.bodyweight ? (
+        <p className="text-label text-text">
+          I forrige program: {guide.name}, {formatKg(guide.loadKg)} kg
+        </p>
       ) : null}
 
       {firstTime && active ? (
@@ -217,9 +227,6 @@ export function ExerciseLogger({
             noun="reps"
             error={errors.reps}
           />
-          <p role="alert" className="text-label text-error empty:hidden">
-            {saveError}
-          </p>
           <Button variant="primary" pending={pending} onClick={logSet}>
             {editing !== null ? `Lagre sett ${editing}` : "Logg sett"}
           </Button>
@@ -229,6 +236,13 @@ export function ExerciseLogger({
             </Button>
           ) : null}
         </>
+      ) : null}
+
+      {/* Outside the stepper block, so a failed «Fjern» after the last set is not silent. */}
+      {active ? (
+        <p role="alert" className="text-label text-error empty:hidden">
+          {saveError}
+        </p>
       ) : null}
 
       {exercise.logged.length > 0 ? (

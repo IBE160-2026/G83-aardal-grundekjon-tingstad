@@ -16,12 +16,7 @@ import {
   type PlannedSession,
   type WeekPlan,
 } from "./plan";
-import {
-  PATTERN_FALLBACK,
-  STARTING_VOLUME,
-  TEMPLATE_BODY_PARTS,
-  type Weekday,
-} from "./plan-constants";
+import { PATTERN_FALLBACK, STARTING_VOLUME, TEMPLATE_BODY_PARTS } from "./plan-constants";
 import { MAX_CONSECUTIVE_TRAINING_DAYS } from "./validate";
 
 export const DAY_NAMES = [
@@ -313,7 +308,7 @@ function isLongRun(session: PlannedSession): boolean {
 
 function placeOn(session: PlannedSession, date: CalendarDate) {
   session.date = date;
-  session.weekday = isoWeekday(date) as Weekday;
+  session.weekday = isoWeekday(date);
 }
 
 /**
@@ -334,7 +329,7 @@ function moveToFreeDay(
   for (const date of [...earlier, ...later]) {
     if (date < context.today || state.excluded.has(date)) continue;
     if (state.sessions.some((s) => s.date === date)) continue;
-    const moved = { ...structuredClone(session), date, weekday: isoWeekday(date) as Weekday };
+    const moved = { ...structuredClone(session), date, weekday: isoWeekday(date) };
     if (scheduleProblem([...state.sessions, moved]) === null) {
       state.origin.set(moved, state.origin.get(session) ?? -1);
       state.sessions.push(moved);

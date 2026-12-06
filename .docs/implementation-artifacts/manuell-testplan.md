@@ -76,14 +76,16 @@ Hvorfor manuelt: tester bruker en fast klokke. Her sjekkes overgangen i ekte tid
 - Belastningen bygger på det du loggførte.
 - Forrige ukes økter finnes i Historikk.
 
-### M6 8-ukersprogrammet fornyes (Story 2.7)
+### M6 8-ukersprogrammet fornyes (Story 2.7, 2.7b)
 
 1. I et lokalt miljø setter du startdatoen for programmet til nesten 8 uker tilbake i databasen. Åpne deretter Uke.
+2. (Story 2.7b) Log at least one weighted exercise in the old program first. Answer «Ja, nytt program», open a new weighted exercise in the same movement pattern, log one set, and open it again. This replaces the end-to-end test of the exercise page that was deferred (see `deferred-work.md`).
 
 **Forventet:**
 - Spørsmålet om fornyelse vises én gang.
 - Svaret lagres.
 - Neste uke følger det du valgte.
+- (Story 2.7b) Before the first set, the card shows «I forrige program: <old exercise>, <X> kg» and the weight field is empty. After the first set is logged, the card shows «Forrige / Anbefalt» and the guidance is gone.
 
 ### M7 Profilendring midt i uka (Story 2.6, AD-8)
 

@@ -57,12 +57,22 @@ export type PlannedExercise = {
   bodyweight: boolean;
   /**
    * The load in kg. No load is set before the user has logged the exercise (R6); a new program
-   * carries a logged load over for an exercise it keeps (R13).
+   * carries a logged load over for an exercise it keeps (R13), and only guides a new one (`guide`).
    */
   load: number | null;
+  /**
+   * Set by a new program (R13, Story 2.7b) on a new exercise with load: the exercise of the old
+   * program with the same movement pattern, and the load last lifted in it. Shown as guidance only,
+   * until the exercise is logged; it never sets `load` (R6) and no load is converted between
+   * exercises. Missing on older rows and on every other exercise.
+   */
+  guide?: LoadGuide;
   /** Set while the session is reduced by R8 (Story 4.2): the full set count, copied to the next week. */
   fullSets?: number;
 };
+
+/** The old program's exercise a new exercise takes over for, and its last logged load (R13). */
+export type LoadGuide = { exerciseId: string; loadKg: number };
 
 export type StrengthSession = {
   kind: "strength";
@@ -244,7 +254,7 @@ export type RenewedWeekInput = {
   exercises: readonly Exercise[];
   /** The exercises of the old program's latest week. */
   previousExerciseIds: readonly string[];
-  /** The latest logged load per exercise; always empty until Epic 3. */
+  /** The latest logged load per exercise (`latestLoads`): kept exercises and guidance use it. */
   loads: readonly ExerciseLoad[];
   /** The new program's start, today in Europe/Oslo. */
   programStart: CalendarDate;
@@ -254,7 +264,9 @@ export type RenewedWeekInput = {
 /**
  * The first week of a new strength program after 8 weeks (R13): the same focus and session count,
  * a new exercise in each slot where the library has one the old program did not use, and the old
- * exercise where it has none. A kept exercise brings its logged load along.
+ * exercise where it has none. A kept exercise brings its logged load along. A new exercise with
+ * load starts without one (R6), but gets a `guide`: the first exercise in `previousExerciseIds`
+ * with the same movement pattern and a logged load, with that load (Story 2.7b).
  */
 export function generateRenewedWeek(input: RenewedWeekInput): WeekPlan {
   const { profile, exercises, programStart, today } = input;
@@ -266,9 +278,25 @@ export function generateRenewedWeek(input: RenewedWeekInput): WeekPlan {
   const dates = DAY_PATTERNS[profile.sessionsPerWeek].map((weekday) => addDays(start, weekday - 1));
   const avoid = new Set(input.previousExerciseIds);
   const loads = new Map(input.loads.map((l) => [l.exerciseId, l.loadKg]));
+  const patternOf = new Map(exercises.map((e) => [e.id, e.pattern]));
+  const guideFor = (pattern: MovementPattern): LoadGuide | undefined => {
+    for (const old of input.previousExerciseIds) {
+      const loadKg = loads.get(old);
+      if (patternOf.get(old) === pattern && loadKg !== undefined)
+        return { exerciseId: old, loadKg };
+    }
+    return undefined;
+  };
   const sessions = strengthSessions(profile, exercises, dates, avoid).map((session) => ({
     ...session,
-    exercises: session.exercises.map((e) => ({ ...e, load: loads.get(e.exerciseId) ?? null })),
+    exercises: session.exercises.map((e) => {
+      const load = loads.get(e.exerciseId) ?? null;
+      const guide =
+        load === null && !e.bodyweight && !avoid.has(e.exerciseId)
+          ? guideFor(e.pattern)
+          : undefined;
+      return guide ? { ...e, load, guide } : { ...e, load };
+    }),
   }));
   return {
     weekStart: start,
@@ -402,7 +430,7 @@ function canonical(value: unknown): string {
 }
 
 function weekdayOf(date: CalendarDate): Weekday {
-  return isoWeekday(date) as Weekday;
+  return isoWeekday(date);
 }
 
 function runSessions(profile: RunningProfile, dates: readonly CalendarDate[]): RunSession[] {

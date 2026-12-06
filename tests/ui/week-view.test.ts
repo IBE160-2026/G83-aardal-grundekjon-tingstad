@@ -105,3 +105,35 @@ describe("Uke's banner, program card and empty week", () => {
     expect(html).not.toContain("Neste økt");
   });
 });
+
+describe("Uke's previous pace (Story 3.5)", () => {
+  const EASY = "00000000-0000-4000-8000-000000000011";
+  const LONG = "00000000-0000-4000-8000-000000000012";
+  const RUNNING_WEEK: CurrentWeek = {
+    ...STRENGTH_WEEK,
+    focus: "running",
+    paces: { [EASY]: "6:00" },
+    sessions: [
+      {
+        slotId: EASY,
+        date: "2026-11-30",
+        weekday: 1,
+        kind: "run",
+        nameKey: "easy_short",
+        distanceKm: 2,
+      },
+      { slotId: LONG, date: "2026-12-05", weekday: 6, kind: "run", nameKey: "long", distanceKm: 4 },
+    ],
+  };
+
+  it("shows «Sist: m:ss min/km» on a run with a previous pace, and nothing on one without", () => {
+    const html = render(RUNNING_WEEK);
+
+    expect(html.match(/Sist: /g)).toHaveLength(1);
+    expect(html).toContain("Sist: 6:00 min/km");
+    // The line belongs to the easy short run's row (Monday), not the long run's (Saturday).
+    const sist = html.indexOf("Sist: 6:00");
+    expect(sist).toBeGreaterThan(html.indexOf("Mandag"));
+    expect(sist).toBeLessThan(html.indexOf("Lørdag"));
+  });
+});

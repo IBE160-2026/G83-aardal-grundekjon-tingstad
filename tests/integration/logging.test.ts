@@ -560,7 +560,7 @@ describe.skipIf(!DATABASE_URL)("previous and recommended load (Story 3.5)", () =
     expect(wednesday?.previous[bodyweight.exerciseId]).toEqual({ loadKg: null, reps: 11 });
   });
 
-  it("returns the planned load as the recommended load on the session", async () => {
+  it("has no recommended load in a first week, before anything is logged (R6)", async () => {
     const { session } = await userWithSession();
     // A first week has no planned load yet (R6: until a load is logged).
     expect(session.session.exercises.every((e) => e.load === null)).toBe(true);
@@ -588,6 +588,20 @@ describe.skipIf(!DATABASE_URL)("the finished-session summary (Story 3.6)", () =>
       summary: `${session.exercises.length} øvelser · 1 sett · Delvis fullført`,
       message: "Bra jobba! Du er i gang.",
     });
+  });
+
+  it("is null for another day's session and for one finished at midnight (code review Epic 3)", async () => {
+    const { id, slotId, session } = await userWithSession();
+    // Thursday's session, read on Tuesday: not finished, so no popup.
+    const thursday = (await getCurrentWeek(id, TUESDAY))!.sessions[1].slotId;
+    expect(await getFinishedSummary(id, thursday, TUESDAY)).toBeNull();
+
+    // Tuesday's session left open is finished at midnight (FR7), but never gets the popup.
+    const exerciseId = session.exercises[0].exerciseId;
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+    const wednesday = new Date("2026-11-25T10:00:00Z");
+    expect((await getLoggingSession(id, slotId, wednesday))?.status).toBe("finished");
+    expect(await getFinishedSummary(id, slotId, wednesday)).toBeNull();
   });
 
   it("compares with the previous session of the exercise", async () => {
@@ -631,6 +645,39 @@ describe.skipIf(!DATABASE_URL)("the finished-session summary (Story 3.6)", () =>
       summary: "5,2 km · 31:05 · 5:59 min/km",
       message: "Bra jobba! Du er i gang.",
     });
+  });
+
+  it("compares a run with the previous run of the same type, not another type", async () => {
+    const id = randomUUID();
+    await getDb()
+      .insert(user)
+      .values({ id, name: "", email: `${id.slice(0, 8)}@${DOMAIN}` });
+    await saveProfile(id, {
+      focus: "running",
+      experience: "beginner",
+      goal: "10k",
+      longestRunKm: 3,
+      sessionsPerWeek: 3,
+    });
+    // Week 1: easy short run on Monday (2 km), then the fast short run on Wednesday (3 km).
+    const [monday, wednesday] = (await getCurrentWeek(id, MONDAY))!.sessions;
+    const at = (date: string) => new Date(`${date}T10:00:00Z`);
+    for (const [session, distance] of [
+      [monday, "2,0"],
+      [wednesday, "3,0"],
+    ] as const) {
+      await saveRun(id, { slotId: session.slotId, distance, duration: "15:00" }, at(session.date));
+      await finishSession(id, { slotId: session.slotId, effort: "ok" }, at(session.date));
+    }
+
+    // Next Monday's easy short run is compared with last Monday's 2 km, not Wednesday's 3 km.
+    const next = (await getCurrentWeek(id, at("2026-11-30")))!.sessions[0];
+    expect(next.nameKey).toBe("easy_short");
+    await saveRun(id, { slotId: next.slotId, distance: "2,5", duration: "15:00" }, at(next.date));
+    await finishSession(id, { slotId: next.slotId, effort: "ok" }, at(next.date));
+    expect((await getFinishedSummary(id, next.slotId, at(next.date)))?.message).toBe(
+      "Du løp 0,5 km lenger enn sist. Sterk økt!",
+    );
   });
 });
 
