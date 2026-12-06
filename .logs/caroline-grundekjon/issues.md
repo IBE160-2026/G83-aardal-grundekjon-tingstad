@@ -11,4 +11,5 @@
 - [x] 2026-11-30 [vercel-dublett-frakoblet](990-2026-11-30-13-31-27-vercel-dublett-frakoblet.md) — bekreft ved neste push til main at bare én Vercel-status vises (løst 2026-11-30)
 - [ ] 2026-11-30 [vercel-dublett-frakoblet](990-2026-11-30-13-31-27-vercel-dublett-frakoblet.md) — avgjør om det frakoblede Vercel-prosjektet flex-pt1/aardal-grundekjon-tingstad skal slettes
 - [ ] 2026-12-03 [ki-styring-eksempler](989-2026-12-03-19-51-32-ki-styring-eksempler.md) — hent promptlogg og KI-styring-eksempler for Knut og Emilie fra deres maskiner
-- [ ] 2026-12-06 [prompt-hook](988-2026-12-06-19-11-44-prompt-hook.md) — avgjør om Knut og Emilie også skal ha prompt-hooken (krever deling av .claude/hooks og settings.json)
+- [x] 2026-12-06 [prompt-hook](988-2026-12-06-19-11-44-prompt-hook.md) — avgjør om Knut og Emilie også skal ha prompt-hooken (krever deling av .claude/hooks og settings.json) (løst 2026-12-06)
+- [ ] 2026-12-06 [prompt-hook](988-2026-12-06-19-11-44-prompt-hook.md) — Knut og Emilie må hente main og godta prosjekt-hooken i Claude Code
