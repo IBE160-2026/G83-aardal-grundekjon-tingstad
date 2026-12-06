@@ -57,5 +57,5 @@
 - [ ] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — Sjekk med skjermleser om «Sett N logget. Neste!» leses opp på neste kort (deferred-work.md)
 - [ ] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Avklar med Caroline om åtte migreringspunkter skal lukkes i caroline-grundekjon/issues.md (endringen ligger i stash@{0})
 - [x] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Vurder å slå på prompt-hooken (scripts/append-prompt.mjs) i .claude/settings.local.json (løst 2026-12-06)
-- [ ] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Merge PR #93 (promptlogg), #94 (KI-styring) og #95 (refleksjonsrapport) i den rekkefølgen
-- [ ] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Start Claude Code på nytt eller kjør /hooks, så prompt-hooken begynner å logge
+- [x] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Merge PR #93 (promptlogg), #94 (KI-styring) og #95 (refleksjonsrapport) i den rekkefølgen (løst 2026-12-06)
+- [x] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Start Claude Code på nytt eller kjør /hooks, så prompt-hooken begynner å logge (løst 2026-12-06: hooken logger)

@@ -940,3 +940,5 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Ja, gjerne fikse alle tre. Vi kan sikkert få flyttet over refleksjonsrapporten også så er det enklere for Knut og Caroline og se den.
 
+> alle tre er merget, gjør en ny pull
+
