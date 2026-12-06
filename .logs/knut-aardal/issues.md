@@ -74,3 +74,6 @@
 - [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Optional: a few formal GitHub reviews by another group member as extra evidence of collaboration
 - [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Explain in the reflection report (part 2) why the code came late and which process evidence was written afterwards; `process-timeline.md` has the numbers
 - [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Caroline and Emilie should check the commit and PR links added to their KI-styring files
+- [ ] 2026-12-06 [manual-test-m1-screenshots](967-2026-12-06-20-05-44-manual-test-m1-screenshots.md) — Take the M1 screenshots by hand (7 screens × light/dark) and save them as `.docs/implementation-artifacts/screenshots/m1-<screen>-<theme>.png`
+- [ ] 2026-12-06 [manual-test-m1-screenshots](967-2026-12-06-20-05-44-manual-test-m1-screenshots.md) — M5: log a session Sunday 6 December and check Uke Monday 7 December (new week banner, load, Historikk)
+- [ ] 2026-12-06 [manual-test-m1-screenshots](967-2026-12-06-20-05-44-manual-test-m1-screenshots.md) — Reuse an M1 screenshot in README (criterion 6) and for `[SPØR: skjermbilder av appen?]` in `reflection-report.md`
