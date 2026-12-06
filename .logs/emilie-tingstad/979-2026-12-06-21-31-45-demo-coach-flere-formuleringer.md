@@ -102,3 +102,43 @@ Pushe begge branchene og opprette PR-ene.
 
 ### Åpne punkter
 - Merge #103 før #104, og kjør CI på nytt på #104 etterpå.
+
+## 2026-12-06 kl. 22:40 — Emilie Tingstad
+
+### Oppgave
+Få CI grønn på #104, og kjøre migrering `0012_enable_rls` mot Supabase.
+
+### Prompts
+> Den er godm jeg sier ifra. Er det noen andre kjente feil vi burde fikse nå før vi gjør den manuelle testingen?
+
+> På #104 ble denne rød: "CI / Lint, types, format, unit and integration tests (pull_request)"
+
+> Si fra når CI er grønn
+
+> Hvordan kjører jeg migreringen mot Supabase?
+
+> Fikk denne erroren, kan jeg override den? [git: lokale endringer i promptlogg.md hindrer bytte av branch]
+
+> Skal jeg sende alle tre linjene med en gang eller en om gangen?
+
+> Fikk opp dette etter npm kommandoen og det er en X ved den. [drizzle-kit stoppet etter «Using 'postgres' driver»]
+
+> TypeError: postgres is not a function
+
+> Kobler til db.[prosjekt-ID fjernet].supabase.co:5432 som postgres ...
+> FEIL: ENOTFOUND getaddrinfo ENOTFOUND db.[prosjekt-ID fjernet].supabase.co
+
+> Da tror jeg alt gikk bra. Det var ingen problemer.
+
+### Plan
+- Gikk gjennom åpne punkter og deferred-work for hele gruppa; anbefalte å merge #103/#104 og kjøre 0012 før manuell testing, og å vente med de sjeldne feilene.
+- CI på #104 kjørte før #103 var merget; `main` ble merget inn i branchen (`7789d33`) i stedet for re-run, siden re-run tester den gamle merge-commiten.
+- Migreringen: `promptlogg.md` ble stashet og satt tilbake (ikke overstyrt), så hooken sine prompts ikke gikk tapt.
+- **KI-feil rettet:** testskriptet fra KI (`test-db.cjs`) brukte `require("postgres")` feil (`postgres is not a function`); rettet til `loaded.default ?? loaded`.
+
+### Resultat
+- CI grønn i alle fem jobbene på #104; #103 og #104 er merget.
+- `npm run db:migrate` feilet først i det stille fordi URL-en var Direct connection (bare IPv6, `ENOTFOUND`). Med Session pooler-URL-en (port 5432) gikk migreringen uten feil, ifølge Emilie.
+
+### Åpne punkter
+- Kontroller i SQL Editor at alle tabellene har `tableowner = postgres` og `rowsecurity = true`, og at innlogging og demo virker på flexpt.vercel.app.
