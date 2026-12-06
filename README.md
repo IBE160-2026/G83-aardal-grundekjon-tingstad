@@ -207,6 +207,8 @@ Alt planleggingsarbeid ligger i [`.docs/`](.docs/):
 - [Epics og stories](.docs/planning-artifacts/epics.md) og [sprintstatus](.docs/implementation-artifacts/sprint-status.yaml)
 - [Manuell testplan](.docs/implementation-artifacts/manuell-testplan.md) for det automatiske tester ikke dekker
 - [Sporbarhet mot sensorveiledningen](.docs/sensorveiledning-sporbarhet.md)
+- [Tidslinje for prosessen](.docs/implementation-artifacts/process-timeline.md): fra brief til kode uke for uke, med PR-ene
+- KI-styring: eksempler på KI-forslag vi avviste, presiserte eller rettet, for [Caroline](.docs/implementation-artifacts/ki-styring-caroline.md), [Emilie](.docs/implementation-artifacts/ki-styring-emilie.md) og [Knut](.docs/implementation-artifacts/ki-styring-knut.md)
 - Sesjonslogger fra arbeidet med KI ligger i [`.logs/`](.logs/)
 
 ### BMAD-oppsett
