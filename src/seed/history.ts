@@ -1,6 +1,6 @@
 import "server-only";
 
-import { finishSession, logSet, saveRun } from "@/features/logging/api";
+import { finishSession, logSets, saveRun } from "@/features/logging/api";
 import { ensureCurrentWeek, getCurrentWeek, getSession } from "@/features/plan/api";
 import { addDays, type CalendarDate, toOsloDate, weekStart } from "@/shared/lib/dates";
 import type { ActionResult } from "@/shared/lib/result";
@@ -54,24 +54,19 @@ async function logSession(
   } else {
     const detail = await getSession(userId, session.slotId);
     if (!detail) throw new Error("Demo seed failed: session not found");
-    for (const exercise of detail.exercises) {
+    // Every set of the session in one request: one per set took close to two minutes against
+    // the published database.
+    const sets = detail.exercises.flatMap((exercise) => {
       const load = exercise.bodyweight ? null : (exercise.load ?? DEMO_LOAD_KG);
-      for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
-        ensureOk(
-          await logSet(
-            userId,
-            {
-              slotId: session.slotId,
-              exerciseId: exercise.exerciseId,
-              setNumber,
-              load,
-              reps: exercise.reps,
-            },
-            now,
-          ),
-          "logSet",
-        );
-      }
+      return Array.from({ length: exercise.sets }, (_, i) => ({
+        exerciseId: exercise.exerciseId,
+        setNumber: i + 1,
+        load,
+        reps: exercise.reps,
+      }));
+    });
+    if (sets.length > 0) {
+      ensureOk(await logSets(userId, { slotId: session.slotId, sets }, now), "logSets");
     }
   }
   ensureOk(await finishSession(userId, { slotId: session.slotId, effort: "ok" }, now), "finish");
