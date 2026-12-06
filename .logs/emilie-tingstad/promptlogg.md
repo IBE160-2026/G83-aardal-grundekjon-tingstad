@@ -947,3 +947,61 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Ja, sett i gang med punkt 1–3 og fortell meg hva jeg eventuelt må gjøre selv i Supabase
 
+> Hvordan finner jeg SQL editor?
+
+> det står postgres på alle radene
+
+> #101 er merget, gjør en ny pull
+
+> Jeg fikk opp dette: 
+>
+> <pasted_content id="0c11">
+> DATABASE_DIRECT_URL=<postgresql://postgres.[prosjekt-ID fjernet]:[[passord fjernet]
+> ]@aws-0-eu-central-1.pooler.supabase.com:5432/postgres : The term 'DATABASE_DIRECT
+> _URL=<postgresql://postgres.[prosjekt-ID fjernet]:[[passord fjernet]]@aws-0-eu-cen
+> tral-1.pooler.supabase.com:5432/postgres' is not recognized as the name of a cmdlet
+> , function, script file, or operable program. Check the spelling of the name, or if
+>  a path was included, verify that the path is correct and try again.
+> At line:1 char:1
+> + DATABASE_DIRECT_URL="<postgresql://postgres.[prosjekt-ID fjernet]:[IBE ...
+> + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+>     + CategoryInfo          : ObjectNotFound: (DATABASE_DIRECT...m:5432/postgres:S 
+>    tring) [], CommandNotFoundException
+>     + FullyQualifiedErrorId : CommandNotFoundException
+> </pasted_content id="0c11">
+
+
+## 2026-12-06 20:36 — session `922572e0-0da2-4301-a1fc-ea30730390e2`
+
+> Hei, jeg måtte bytte passord på supabase. Hvilke environmental variables i vercel må jeg oppdatere og med hvilke datafelt fra supabase?
+
+> Skal jeg fjerne [] disse før og etter passordet?
+
+> Da er det oppdatert. Det fungerer ikke å bruke demoversjonen av appen. Når man trykker på en av brukerne skjer det ingenting, men det kommer heller ikke opp i Vercel under logs at man har prøvd og feilet, så jeg har ikke en feilkode der.
+
+> Har deployet på nytt. Database-url har transaction pooler. Ser ingenting om at Supabase er på pause, da regner jeg med at resten av appen ikke ville fungert heller. Demo versjonen krever ingen passord så burde ikke være det.
+
+> Aha, fant ut at demobrukerne fungerer men man må vente rundt 1 min før man faktisk får komme seg inn på dem. Er det noe grunn til at det skal ta så lang tid og kan vi forbedre det?
+
+> Supabase er i eu-central-1, lag punkt 2 også. Tenker det hjelper litt slik at man ikke blir så utålmodig og tror det ikke fungerer. Nå ser jeg at historikken går flere uker bak i tid. Er det nødvendig? Kan den f.eks. bare inkludere 1 uke med historikk f.eks., max 5 økter?
+
+> Du trenger ikke å lage den pop-upen med at demoen er på vei, nå som det går såpass raskt. Men jeg synes appen generelt er litt treg. Er det noe vi kan gjøre med det?
+
+> Punkt 1 er allerede gjort. Det hjalp en del men fortsatt litt tregheter. Men det er overlevbart da. Videre kan vi se på coachen i demoversjonen. Kan vi koble til API-en vår i demoversjonen også, og få en AI til å være coach eller må vi lage forhåndslagde svar her? Er den føringen fra sensorveiledningen eller noen tilbakemeldinger?
+
+> Men hva mener med at sensor skal få appen til å kjøre ved å følge readme? Hun vil vel få den til å fungere selv om vi har inn KIen her i coachen?
+
+> Okei, da bør vi nok lage demosvar ja. Burde vi legge inn disse som en MD fil?
+
+> Min opplevelse nå er at coachen i demo nesten aldri har et svar, så sensor vil bare få opp svar om hun følger veldig nøyaktig det i readme, og jeg føler det trekker ned litt funksjonaliteten når det er så få ting man kan sende inn. Noen avklaringsspørsmål jeg har:
+>
+> På den med tom for energi, må brukeren skrive det nøyaktig eller funker den også om brukeren sier de er sliten i dag?
+>
+> På den med torsdag til søndag, funker den også dersom man sier at man skal borte i helga?
+
+> Ja, sett i gang med alle tre punktene. På den med hjemme så vil jeg også at man kan si at man er på reise og ikke har tilgang til treningssenter. Da kan f.eks. coachen spørre hvilke dager dette gjelder, også kan brukeren svare også fikser coachen da hjemmeøvelser de dagene. De nye scenarionene var også fine.
+
+> Okei, la oss gjøre det litt enklere å heller la bytt til hjemmeøvelser være for hele uka. Det går fint.
+
+> Hei, jeg så dette i prosessen mens du jobbet nå: "Integrasjonstestene ble hoppet over fordi DATABASE_URL mangler. Den lokale databasen kjører, så jeg kjører dem mot den.". Hva menes med at den mangler?
+

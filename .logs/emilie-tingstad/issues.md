@@ -63,3 +63,5 @@
 - [ ] 2026-12-06 [supabase-rls](980-2026-12-06-20-12-20-supabase-rls.md) — Vurder å slå av Data API i Supabase (Project Settings → Data API)
 - [ ] 2026-12-06 [supabase-rls](980-2026-12-06-20-12-20-supabase-rls.md) — Motortesten plan-validate («replanned week») går over 30 s når hele samlingen kjører under last
 - [ ] 2026-12-06 [supabase-rls](980-2026-12-06-20-12-20-supabase-rls.md) — Prompt-hooken tar med VS Codes <ide_opened_file>-merknader; si fra til Knut
+- [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Integrasjonstesten «logSets stores nothing when one set is wrong» feiler lokalt (fra PR #102, deferred-work.md); si fra og sjekk CI
+- [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Sjekk at Playwright for coachen (tests/e2e/coach.spec.ts) er grønn i CI på PR-en
