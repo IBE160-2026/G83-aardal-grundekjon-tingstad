@@ -268,7 +268,12 @@ describe("choosing the provider (AD-9)", () => {
     vi.stubEnv("COACH_MODE", "live");
     const provider = getCoachProvider({ isDemo: true });
     expect(provider.kind).toBe("demo");
-    expect(await provider.reply(REQUEST)).toEqual({ ok: true, reply: DEMO_REPLY, changes: [] });
+    // A message with no recording, so the answer is the fixed demo reply.
+    expect(await provider.reply({ ...REQUEST, message: "Hei" })).toEqual({
+      ok: true,
+      reply: DEMO_REPLY,
+      changes: [],
+    });
   });
 
   it("other users get the provider set by COACH_MODE, Demo when unset", () => {

@@ -1,7 +1,16 @@
 {
   "scenario": "C9",
   "description": "Tidsbegrenset økt: ett sett færre per øvelse (eller 25 % kortere løpetur), bare den økta (R8).",
-  "keywords": [["40 min"], ["dårlig tid"], ["lite tid"]],
+  "keywords": [
+    ["0 min"],
+    ["5 min"],
+    ["minutter"],
+    ["dårlig tid"],
+    ["lite tid"],
+    ["travelt"],
+    ["kort økt"],
+    ["kortere økt"]
+  ],
   "reply": "Greit! Her er et forslag:",
   "changes": [{ "type": "reduce_session", "reason": "time" }]
 }

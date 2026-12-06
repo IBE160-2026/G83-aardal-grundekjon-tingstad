@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { demoProvider } from "@/shared/coach-provider/demo";
 import type { CoachRequest } from "@/shared/coach-provider/types";
-import { applyChanges } from "@/shared/engine/changes";
+import { applyChanges, CHANGE_REASONS } from "@/shared/engine/changes";
 import { exerciseLibrarySchema } from "@/shared/engine/exercise";
 import {
   generateFirstWeek,
@@ -24,7 +24,9 @@ const { exercises } = exerciseLibrarySchema.parse(
 );
 
 const MONDAY = "2026-11-23";
+const WEDNESDAY = "2026-11-25";
 const THURSDAY = "2026-11-26";
+const SATURDAY = "2026-11-28";
 
 // Appendix B.
 const A: EngineProfile = {
@@ -97,6 +99,56 @@ describe("Appendix C scenarios in demo mode", () => {
     expect(strength(after).every((s) => s.exercises.every((e) => home.has(e.exerciseId)))).toBe(
       true,
     );
+  });
+
+  it.each(["Jeg er sliten i dag", "Orker ikke i dag", "Jeg er i dårlig form"])(
+    "D: «%s» → today's run 25 %% shorter",
+    async (message) => {
+      const { after } = await scenario(D, message);
+      expect(runs(after).find((r) => r.date === MONDAY)!.distanceKm).toBe(5.6);
+    },
+  );
+
+  it.each(["Jeg er borte i helga", "Borte hele weekenden"])(
+    "D: «%s» → no sessions Saturday and Sunday, at most one moved earlier",
+    async (message) => {
+      const { before, after } = await scenario(D, message);
+      expect(after.sessions.every((s) => s.date < SATURDAY)).toBe(true);
+      const kept = before.sessions.filter((s) => s.date < SATURDAY).length;
+      expect(after.sessions.length - kept).toBeLessThanOrEqual(1);
+    },
+  );
+
+  it("D: «Jeg er borte onsdag og torsdag» → no sessions those days", async () => {
+    const { after } = await scenario(D, "Jeg er borte onsdag og torsdag");
+    expect(after.sessions.some((s) => s.date === WEDNESDAY || s.date === THURSDAY)).toBe(false);
+  });
+
+  it.each([
+    "Jeg er på reise og har ikke tilgang til treningssenter",
+    "Jeg reiser bort denne uka",
+    "Trener hjemme denne uka",
+  ])("B: «%s» → every exercise a home exercise, same session count", async (message) => {
+    const { before, after } = await scenario(B, message);
+    expect(after.sessions).toHaveLength(before.sessions.length);
+    const home = new Set(exercises.filter((e) => e.location === "both").map((e) => e.id));
+    expect(strength(after).every((s) => s.exercises.every((e) => home.has(e.exerciseId)))).toBe(
+      true,
+    );
+  });
+
+  it("D: «Jeg er på reise» → the engine explains that it only applies to strength", async () => {
+    const week = generateFirstWeek({ profile: D, exercises, programStart: MONDAY, today: MONDAY });
+    const reply = await demoProvider.reply({ message: "Jeg er på reise" } as CoachRequest);
+    if (!reply.ok) throw new Error("the Demo provider failed");
+    const result = applyChanges(week, reply.changes, {
+      profile: D,
+      exercises,
+      today: MONDAY,
+      loggedDates: [],
+      excludedDates: [],
+    });
+    expect(result).toEqual({ ok: false, reason: CHANGE_REASONS.strengthOnly });
   });
 
   it("C9: «Må bli ferdig på 40 min i dag» → one set fewer in the next session", async () => {

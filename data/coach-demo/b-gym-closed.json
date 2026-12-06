@@ -1,7 +1,14 @@
 {
   "scenario": "B-home",
   "description": "Profil B: treningssenteret er stengt, trening hjemme uten utstyr. Øvelsene byttes til kroppsvekt, like mange økter (vedlegg C).",
-  "keywords": [["senteret er stengt"], ["uten utstyr"], ["trene hjemme"]],
+  "keywords": [
+    ["senteret er stengt"],
+    ["uten utstyr"],
+    ["ingen utstyr"],
+    ["har ikke utstyr"],
+    ["ikke på senteret"],
+    ["hjemme"]
+  ],
   "reply": "Greit! Da trener vi hjemme med egen kroppsvekt. Her er et forslag:",
   "changes": [{ "type": "swap_to_bodyweight" }]
 }

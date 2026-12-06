@@ -1,7 +1,18 @@
 {
   "scenario": "D-energy",
-  "description": "Profil D er helt tom for energi i dag: dagens økt 25 % kortere (vedlegg C, R8).",
-  "keywords": [["tom for energi"], ["ingen energi"], ["lite energi"]],
+  "description": "Lite energi i dag: dagens økt 25 % kortere, eller ett sett færre per øvelse (vedlegg C for profil D, R8).",
+  "keywords": [
+    ["tom for energi"],
+    ["ingen energi"],
+    ["lite energi"],
+    ["sliten"],
+    ["trøtt"],
+    ["utslitt"],
+    ["orker ikke"],
+    ["dårlig form"],
+    ["meg slapp"],
+    ["er slapp"]
+  ],
   "reply": "Takk for at du sier fra. Her er et forslag:",
   "changes": [{ "type": "reduce_session", "reason": "energy" }]
 }

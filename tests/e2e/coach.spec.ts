@@ -5,7 +5,7 @@ import { expect, type Page, test } from "@playwright/test";
 // tests need no API key; the Live provider's failures are covered in tests/coach.
 
 const DEMO_REPLY =
-  "I demomodus svarer coachen med innspilte svar, og denne meldingen har ikke noe innspilt svar. Planen din er uendret.";
+  "I demomodus svarer coachen med innspilte svar, og denne meldingen har ikke noe innspilt svar. Planen din er uendret. Prøv for eksempel «Jeg er sliten i dag», «Jeg er borte i helga», «Jeg har bare 30 minutter i dag» eller «Jeg er på reise uten treningssenter».";
 
 async function startDemo(page: Page, key: "B" | "D" = "B") {
   await page.goto("/logg-inn");
@@ -27,16 +27,16 @@ test("a demo user sends a message and gets the recorded demo reply", async ({ pa
   await startDemo(page);
   await openCoach(page);
 
-  await page.getByLabel("Melding til coachen").fill("Jeg er sliten i dag");
+  await page.getByLabel("Melding til coachen").fill("Hva synes du om knebøy?");
   await page.getByRole("button", { name: "Send" }).click();
 
-  await expect(chatLog(page).getByText("Jeg er sliten i dag")).toBeVisible();
+  await expect(chatLog(page).getByText("Hva synes du om knebøy?")).toBeVisible();
   await expect(chatLog(page).getByText(DEMO_REPLY)).toBeVisible();
   await expect(page.getByLabel("Melding til coachen")).toHaveValue("");
 
   // The chat is stored: it is still there after a reload.
   await page.reload();
-  await expect(chatLog(page).getByText("Jeg er sliten i dag")).toBeVisible();
+  await expect(chatLog(page).getByText("Hva synes du om knebøy?")).toBeVisible();
   await expect(chatLog(page).getByText(DEMO_REPLY)).toBeVisible();
 });
 

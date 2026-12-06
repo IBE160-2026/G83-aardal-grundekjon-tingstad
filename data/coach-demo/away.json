@@ -1,0 +1,10 @@
+{
+  "scenario": "away",
+  "description": "Brukeren er borte noen dager: ingen økter de dagene som står i meldingen, høyst én flyttet tidligere (vedlegg C, «Jeg er borte torsdag til søndag»). «Helga» er lørdag og søndag. Uten dager ber coachen om dem.",
+  "keywords": [["borte"], ["bortreist"]],
+  "reply": "Så fint at du sier fra! Her er et forslag:",
+  "changes": [],
+  "daysFromMessage": {
+    "ask": "Hvilke dager er du borte? Skriv dagene i samme melding, for eksempel «Jeg er borte torsdag og fredag» eller «Jeg er borte i helga»."
+  }
+}
