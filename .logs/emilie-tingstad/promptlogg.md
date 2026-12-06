@@ -1005,3 +1005,9 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Hei, jeg så dette i prosessen mens du jobbet nå: "Integrasjonstestene ble hoppet over fordi DATABASE_URL mangler. Den lokale databasen kjører, så jeg kjører dem mot den.". Hva menes med at den mangler?
 
+> Burde jeg få fikset den .env filen da?
+
+> Ja, opprett fila for meg
+
+> Okei, hva bør jeg gjøre for å fikse logsets? Er det greit å fikse det med engang før vi ordner ny PR?
+
