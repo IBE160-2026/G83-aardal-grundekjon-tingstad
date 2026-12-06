@@ -368,3 +368,8 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push og lag pr
 
+
+## 2026-12-06 19:02 — session `e9693e3f-3075-4353-9d87-3a3c8223cb33`
+
+> /bmad-retrospective for epic 3
+
