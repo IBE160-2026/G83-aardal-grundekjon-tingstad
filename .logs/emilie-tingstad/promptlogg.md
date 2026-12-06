@@ -774,3 +774,169 @@
 > </pasted_content id="5cdb">
 
 
+
+---
+
+## Del 2: prompts etter arkivet (hentet ut 06.12.2026)
+
+Arkivet over slutter 30.11.2026 kl. 20:09 UTC. Denne delen har alle promptene mine fra og med 03.12.2026, hentet ut 06.12.2026 med samme metode: bare meldinger jeg skrev selv i Claude Code-transkripsjonene på denne maskinen (`~/.claude/projects/`). Svar fra Claude, verktøyutdata, systemvarsler, meldinger til underagenter og VS Code-merknader om åpne filer er ikke med. Det fantes ingen økter mellom 30.11 kl. 20:09 og 03.12.
+
+Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Promptene står også ordrett i sesjonsloggene som økta skrev. Tidspunkt er norsk tid (Europe/Oslo), og formatet er det samme som hooken `scripts/append-prompt.mjs` bruker. Fra og med 06.12.2026 legger hooken til nye prompts nederst automatisk (se [`.logs/README.md`](../README.md)).
+
+## 2026-12-03 19:27 — session `e94b1b43-754e-46b7-9e89-8f04dbbea860`
+
+> Se filen reflection-report-template.md
+>
+> Vi skal lage en ny fil basert på denne malen som skal være vår refleksjonsrapport rundt faget og arbeidet vi har gjort. Bruk templaten jeg har lastet opp i docs og sensorveiledningen som er lastet opp. Vi ønsker gjerne at du hjelper oss med å lage et førsteutkast til denne. Fyll inn de tingene du allerede vet godt, og spør oss et og et spørsmål rundt ting du ikke er sikker på eller trenger avklaringer på.
+
+> For arbeidsmetodikk er det fint å legge til følgende:
+> - De første møtene var fysiske hvor vi hadde idémyldring for å komme frem til app ideen. Her tok vi opptak av møte vårt, slik at vi kunne laste det opp i etterkant og få oppsummert hele diskusjonen vår til en konkret idé. Etter vi brukte KI til dette gikk vi gjennom forslaget og justerte det slik at det ble likt som det vi hadde sett for oss. 
+> - Vi har hatt jevnlige møter hvor vi har møttes ukentlig for å følge opp arbeidet rundt faget og se om det er noe nytt vi bør ha gjort basert på ting som har blitt gått gjennom på forelesning. De siste ukene i november og desember har disse møtene skjedd oftere da det har vært mer å gjøre. 
+> - I november startet vi å fordele oppgavene mer mellom oss istedenfor å gjøre alt sammen i plenum. Dette ble gjort for å spare tid rundt byggingen av appen, da selve byggingen krever mye ventetid og ikke ble gjort effektivt når vi gjorde alt samlet på en PC. 
+> - Møtene har i stor grad foregått på teams, i tillegg til en gruppechat på messenger for jevn kommunikasjon mellom møter. 
+>
+> For fase 2.4 Utviklingsfaser:
+> - Vi har ikke spesifikt lagret alle promptene. Vi lastet opp sensorveiledingen tidligere, og trudde claude automatisk da ville passe på at disse promptene ble registrert, og at dette gjerne ville komme i sesjonsloggene, evt at sesjonsloggene var nok. Dette innså vi først at var et krav etter vi så på malen for refleksjonrapporten som vi først så på den 30.november. Her ser vi at man ikke alltid burde stole på at Claude fikser alt for oss, og at vi burde ha fulgt opp dette tydeligere. Knut fikset deretter at prompter også skal bli lagret. Vil du dobbeltsjekke nå at disse promptene blir lagret? og har du tilgang til tidligere prompts vi har hatt sammen?
+
+> ja, få ut mine prompts fra transkipsjonen
+
+> før vi går videre med rapporten, kan vi gjøre en pull og deretter pushe det nye arbeidet vi har gjort her?
+
+> Prøv på nytt å pushe endringene fra denne sesjonen og oppdater sesjonsloggen
+
+> Prøv på nytt å pushe endringene fra denne sesjonen og oppdater sesjonsloggen
+
+> er det mulig å legge promptsene per sesjon inn i sesjonsloggen?
+
+> vi lar de være i sin egen fil, så bare glem det. Vi vil ikke at sensor skal tro vi har endret noe på sesjonsloggene.
+
+> Videre for refleksjonsrapporten:
+> 3.2 
+> En oppstartsutfordring for oss var at ingen av oss hadde jobbet med GIT før, så det tok litt tid før vi lærte oss hvordan man skulle bruke git pull, push og om vi skulle bruke PR eller ikke. Vi fikk en del hjelp av claude med å forstå dette bedre. 
+>
+> Annet enn det så møttes vi også jevnlig i starten, men hadde ikke så mye å jobbe videre med og vi var usikre på om vi skulle gå videre med BMAD rammeverket på egenhånd, før det ble gått gjennom i forelesning. Vi valgte å avvente til det ble gått gjennom, da ingen av oss har teknisk bakgrunn og tenkte at den ekstra veiledning ville komme godt med. Dette førte til at mye av arbeidet ble gjort i november, som gjorde denne perioden mer stressende enn vi hadde tenkt på forhånd. Vi fordelte derfor selve builden mellom oss for å få det gjort så raskt som mulig, da vi var redde for å ikke gjøre ferdig appen innen tiden og rette opp feilmeldinger som kommer, og få gjort nok testing. Dette gjorde at vi ikke fikk så god tid til builden som ønskelig, og at vi derfor lot claude gjorde mer av jobben enn vi originalt tenkte, da vi egentlig ønsket å være med delaktig i prosessen for å lære mer. 
+> - En annen utfordring var at vi alle er i fulltidsjobb og det ikke alltid er like enkelt å finne tid for å diskutere med unntak av våre faste søndagsmøter. Dette gjorde også at det dermed ble enklere å fordele oppgaver mellom oss og jobbe med det hver for oss etter jobb.
+
+> For kapittel 4:
+> 4.1
+> Effektivitet og produktivitet:
+> - Prosessen har definitivt gått mye raskere pga. AI. Det meste av byggingen ble gjort på under en uke, og grunnet vår mangel på programmeringskompetanse hadde vi aldri klart å bygge dette på så kort tid selv. 
+>
+> Læring og forståelse:
+> - BMAD-metoden var veldig interessant å lære, og at det var veldig kult at man delte opp prosessen i siloer, og at man kan tweake på en feature om gangen. Det gjør det enklere å endre på en og en ting. 
+> - Var også en veldig akademisk og enkel metode å følge, og den gjorde at vi klarte å forstå prosessen og hva vi holdt på med, selv om man ikke forstår alt det tekniske bak. Dette gjorde at vi klarte å ta stilling til avklaringsspørsmål og issues som dukket opp underveis. Den var også en veldig god støttepartner i hvert steg av prosessen. 
+> - Rundt det tekniske så har vi lært litt mer om API-nøkler og hvordan man kan koble disse opp i ulike systemer som vi ikke har jobbet med før, i tillegg til bruk av GitHub, VScode og Claude code. 
+> - BMAD Partymode var veldig gøy å bruke, da claude skrev på en så muntlig og menneskelig måte. Måten de kommuniserte med hverandre skapte en dypere forståelse for ulike perspektiver og ulike måter å se på appen på.  Her fikk man en dypere forståelse for ulike perspektiver fra f.eks. UX-agenter eller arkitektur-agenter.
+>
+> Kvalitet på koden:
+> - AI-en har belyst for oss hvor de premissene og forutsetningene vi har lagt frem går i mot hverandre, og hvor det er "hull" i PRDen og i reglene vi har lagd. Det er mange spørsmål og sammenhenger vi ikke selv tenkte på, som AI-en belyste for oss. I blant føler vi også at dette har gått litt vel langt, og problematiserer ting vi ikke nødvendigvis har følt er nødvendig å adressere, altså type situasjoner som er svært usannsynelig at vil inntreffe. Dette gjør prosessen mer tidkrevende, men øker samtidig presisjonen og kvaliteten på koden og brukeropplevelsen dersom noe skulle skje. 
+>
+> 4.2
+> Man lærer seg jo ikke å programmere alene, og dersom AI-en svikter, så har vi ikke nødvendig kompetanse for å fikse problemene selv. Dette skaper en avhengighet til AI-en som kan være problematisk. 
+>
+> Vi var veldig bevisste på å ikke alltid velge de alternativene som AI-en alltid foreslo. Vi leste godt gjennom alternativene den kom med og spørsmålene, og diskuterte ofte sammen om hva vi tror vil være det beste forslaget. I de tilfellene hvor man skulle ta stilling til mer tekniske alternativer så endte vi ofte opp med å gå for AI-en sitt forslag, spesielt i tilfeller hvor vi ikke har så stor kunnskap rundt de ulike alternativene og hva som skiller dem. Det kan fort bli en slags fallgruve at Claude alltid har en anbefaling, og at det er veldig lett å bare gå for det den anbefaler. 
+>
+> Vi opplever ikke at AI har begrenset kreativiteten vår, selv om den til tider har prøvd å få oss til å velge andre ting enn vi ønsket, f.eks. å ha konfetti i appen. 
+>
+> Mtp avhengighet og forståelse så må vi dessverre si at vi er svært avhengig av KIen for å skulle forstå all koden som har blitt lagd og dersom vi vil videreutvikle appen videre. Men vi føler samtidig at dette er litt av poenget med faget, Faget har gitt oss tilstrekkelig teknisk kompetanse til å forstå hva som gjøres, selv om vi ikke har kompetansen til å skrive det selv. Vi har lært mye om prosessen rundt apputvikling, hvilke steg man må gjennom for å bygge det, arbeidet rundt UX og slikt. Det har vært veldig spennende. 
+>
+> Vi har også lært mer om svakhetene til AI, f.eks. rundt kontekstvindu, være bevisst på tokenbruk, følge med på når AIen sin kvalitet begynner å bli dårligere i en chat og vite mer om når man bør cleare kontekstvindu.
+>
+> 4.3
+> Uten KI så måtte vi lært oss både hvordan backend programmering og frontend programmering fungerte, lære oss programmeringsspråkene og lære oss å faktisk gjøre alle stegene i BMAD selv og mestre disse verktøyene. Dette er fort det man lærer i løpet av en hel bachelor i programmering, og hadde dermed ikke klart å programmere en app i det hele tatt. Dermed ville sluttresultatet ikke vært et fullstendig program. Selv dersom vi hadde kunnet alt dette, så hadde det nok oppstått veldig mange flere feil i testene og bugs som vi ikke selv hadde forutsett, da AIen hjalp oss med å tette disse hullene og se på hvilke regler og slikt vi hadde som var selvmotsigende. 
+>
+> 4.4
+> Vi har lært oss BMAD-metoden og hvordan vi skal samarbeide med KI for å klare å programmere en app. For vår del var KI helt essensielt og har vært en utrolig nyttig og kul samarbeidspartner. Vi føler med dette kurset at vi har fått gått mye forbi "vibe-koding" og faktisk blitt kjent med hva som skjer under panseret når man skal lage en app. Det har gitt oss mye mer forståelse for programmering.
+
+> veldig fint, lag en branch på dette så knut og caroline får tilgang
+
+
+## 2026-12-04 09:33 — session `464ed066-d539-458d-896d-2b02800d4dd6`
+
+> Hei! gjør en ny pull fra main
+
+> Jeg ser at jeg manglet å gjøre en PR av den siste jobbingen til Knut. Han har også gjort en code review på epic 2, del 2b. Gjør en ny pull og deretter start code review for del 2c.
+
+> ja, start gjennomgangen
+
+> Alle disse funnene ser ut som det er ganske quick fixes med enkle rettelser, så du kan gjerne rette alle nå
+
+> ja
+
+> Fint. La oss starte å se på code review for epic 3. Jeg ser for meg at den må deles opp i flere biter, da den er ganske stor. Har du et forslag til hvordan vi best kan dele den opp?
+
+> Den er god, jeg er enig i resonnementet ditt. Start på del 1.
+
+> Ja
+
+> 1, og rett alle funnene
+
+> Supert, jeg liker rettelsene. Jeg syns det er litt dumt at vekter til nytt program ikke kommer med. Hvordan kan vi fikse dette?
+>
+> Jeg skjønte ikke helt hva du mente med "Testen av «selvrapportert lengste tur» kunne aldri teste det den lovet".
+
+> 1. Jeg syns alternativ C var fin. Vi ønsker nye øvelser, men man vil gjerne få den guidingen på hvilken vekt man bør starte på.
+> 2. Men for løpeturen så baserer vel programmet seg på den selvrapporterte lengste turen når den lager planen?
+
+> ja, gjør begge deler
+
+> Godkjenn og fortsett
+
+> Hva mener du med at den beholder veiledningen? Mener du den veiledningen om vekt fra tidligere?
+
+> Ja, det er ikke noe problem. Denne veiledningen er jo for bevegelsesmønsteret, og er jo bare en veiledning, ikke et krav om ny vekt. Du kan pushe PR
+
+> supert. da er alt merget. La oss gå videre til neste del,
+
+> Okei, la oss først fikse den PR'en
+
+> #82 er merget, start del 2
+
+> Ja, start gjennomgangen
+
+> 2
+
+> Gå gjennom dem ett og ett
+
+> 1
+
+> Det ser bra ut. Push og lag PR
+
+> #83 er merget, start del 3
+
+> Ja, start gjennomgangen
+
+> Rette det som bare krever å bytte klasser: farge og pil, ikon og notatfeltet. Overskriftene og «hold inne» får stå.
+
+> Gå gjennom dem ett og ett
+
+> 1. Dette tenker jeg ikke påvirker brukeropplevelsen noe, så det kan vi bare la være. 
+> 2. Det er ikke nødvendig å endre på. 
+> 3. Ja, følg forslaget ditt
+> 4. Ja, følg forslaget ditt. 
+> 5. Ja, følg forslaget ditt. 
+> 6. Ja, følg forslaget ditt. 
+> 7. Ja, fiks disse småfeilene i readme
+> 8. Ja, følg forslaget ditt. 
+> 9. Ja, følg forslaget ditt. 
+> 10. Ja, følg forslaget ditt. 
+> 11. Ja, følg forslaget ditt.
+
+> prøv igjen nå
+
+> Ja
+
+> #84 er merget, start del 4
+
+> Ja, start gjennomgangen
+
+> Du kan rette alle feilene
+
+> ja
+
+> Supert. Knut har gjort litt nye oppdateringer. Gjør en ny pull.
+
+> Okei, jeg fikk også denne meldingen av knut: "Her er det fint om emilie laster opp sin prompt historikk på samme måte som en promptlog.md fil under .logs. Hvis dere også ber om å slå på hooks på deres maskiner for å autolagre prompts så vil dette skje av seg selv fremover. Emilie bør også opprette en KI-styringsfil som dokumenterer hvordan du har styrt AI-en.". Er grunnen til at han fikk opp denne feilet at mine endringer ligger på egen branch fra da vi startet å jobbe med refleksjonsoppgaven?
+
+> Ja, gjerne fikse alle tre. Vi kan sikkert få flyttet over refleksjonsrapporten også så er det enklere for Knut og Caroline og se den.
+
