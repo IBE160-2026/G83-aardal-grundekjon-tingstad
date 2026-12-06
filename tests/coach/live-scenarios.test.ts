@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { sessionName } from "@/features/plan/view";
-import { DEMO_RECORDINGS, matchRecording } from "@/shared/coach-provider/demo";
+import { DEMO_RECORDINGS, demoProvider } from "@/shared/coach-provider/demo";
 import { createLiveProvider, DEFAULT_COACH_MODEL } from "@/shared/coach-provider/live";
 import type { CoachPlanSession, CoachRequest } from "@/shared/coach-provider/types";
 import { applyChanges } from "@/shared/engine/changes";
@@ -100,7 +100,8 @@ describe.skipIf(!RUN)("Appendix C scenarios against the live model (Story 4.5)",
     const rows: string[] = [];
     for (const { profile, name, message } of SCENARIOS) {
       const reply = await provider.reply(requestFor(profile, message));
-      const recorded = matchRecording(message);
+      // The demo reply, not the recording: «borte» takes its days from the message.
+      const recorded = await demoProvider.reply(requestFor(profile, message));
       if (!reply.ok) {
         rows.push(`| ${name} | ${message} | feil: ${reply.reason} | — | nei |`);
         continue;
@@ -113,7 +114,8 @@ describe.skipIf(!RUN)("Appendix C scenarios against the live model (Story 4.5)",
         loggedDates: [],
         excludedDates: [],
       });
-      const same = JSON.stringify(reply.changes) === JSON.stringify(recorded?.changes ?? []);
+      const same =
+        JSON.stringify(reply.changes) === JSON.stringify(recorded.ok ? recorded.changes : []);
       const outcome = result.ok
         ? `${result.week.sessions.length} økter, endrede dager: ${result.days.map((d) => d.date).join(", ")}`
         : `regelbrudd: ${result.reason}`;

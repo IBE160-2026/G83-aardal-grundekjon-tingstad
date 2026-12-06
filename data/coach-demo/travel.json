@@ -1,0 +1,7 @@
+{
+  "scenario": "travel",
+  "description": "Brukeren er på reise uten treningssenter: øvelsene byttes til kroppsvekt hele uka, like mange økter (som B hjemme).",
+  "keywords": [["på reise"], ["reiser"], ["ikke tilgang"], ["hotell"]],
+  "reply": "God tur! Da trener du med egen kroppsvekt mens du er borte. Her er et forslag:",
+  "changes": [{ "type": "swap_to_bodyweight" }]
+}

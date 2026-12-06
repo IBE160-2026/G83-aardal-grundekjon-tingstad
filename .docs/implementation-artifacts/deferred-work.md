@@ -70,3 +70,6 @@
 - source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
   summary: Ikke etterprøvd (medium hvis det stemmer): «Sett N logget. Neste!» som følger med til neste kort, står i en `role="status"` som er fylt allerede når den vises, og leses kanskje ikke opp.
   evidence: Må sjekkes med NVDA eller VoiceOver. Rettes eventuelt ved å sette teksten etter at kortet er vist.
+- source_spec: `.docs/implementation-artifacts/spec-4-5b-demo-coach-understands-more.md`
+  summary: Integrasjonstesten «logSets stores nothing when one set is wrong» feiler: en avvist `logSets` legger igjen en rad i `session_log`.
+  evidence: Funnet 2026-12-06 mot compose-databasen (`tests/integration/logging.test.ts:296`, venter `[]`, får én rad). `logSets` kom med PR #102 og berøres ikke av Story 4.5 (del 2). Ikke etterprøvd mot `main` alene, og ikke sjekket om CI kjørte testen.

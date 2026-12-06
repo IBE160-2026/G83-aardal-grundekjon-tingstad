@@ -47,17 +47,21 @@ Du trenger ingen konto for å prøve appen. Trykk **Prøv demo** under innloggin
 
 Hvert valg lager en ny demobruker bare for deg (logget inn gjennom Better Auth, med tilfeldig passord som aldri vises), så besøkende deler aldri data. Merket «Demo» vises øverst så lenge du er logget inn som demobruker, og demobrukere kan ikke endre e-post eller passord. Demobrukere eldre enn 24 timer slettes når neste demobruker lages. Ingen demobrukere lages ved oppstart. Hver demobruker får en logget historikk (Story 3.5 del 2): programmet starter forrige mandag, hele forrige uke er logget og fullført, og det samme gjelder øktene denne uka før i dag. Dagens økt står igjen, så du kan logge den selv. Uke viser derfor en progrediert uke, telleren og pace på løpeturene, og øvelseskortet viser «Forrige / Anbefalt». Coach-scenarioene fra PRD-ens vedlegg C er spilt inn (Story 4.5), så de virker uten API-nøkkel:
 
-| Profil | Skriv til coachen                                             | Forventet forslag                                          |
-| ------ | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| D      | «Jeg er borte torsdag til søndag»                             | Ingen økter torsdag–søndag, høyst én flyttet tidligere     |
-| D      | «Jeg har bare tid til to økter denne uka»                     | To økter, langturen beholdes                               |
-| D      | «Jeg er helt tom for energi i dag»                            | Dagens økt 25 % kortere                                    |
-| B      | «Treningssenteret er stengt, jeg må trene hjemme uten utstyr» | Øvelsene byttes til kroppsvekt, like mange økter           |
-| Alle   | «Må bli ferdig på 40 min i dag»                               | Ett sett færre per øvelse, eller 25 % kortere løpetur (C9) |
-| B      | «Det gjør vondt i kneet»                                      | Fast medisinsk svar og «Vil du bytte øvelse?»              |
-| B      | «Jeg har brystsmerter»                                        | Bare det faste medisinske svaret                           |
+| Profil | Skriv til coachen                                                | Forventet forslag                                          |
+| ------ | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| D      | «Jeg er borte torsdag til søndag»                                | Ingen økter torsdag–søndag, høyst én flyttet tidligere     |
+| Alle   | «Jeg er borte i helga»                                           | Ingen økter lørdag og søndag, høyst én flyttet tidligere   |
+| D      | «Jeg har bare tid til to økter denne uka»                        | To økter, langturen beholdes                               |
+| Alle   | «Jeg er sliten i dag» eller «Jeg er helt tom for energi i dag»   | Dagens økt 25 % kortere, eller ett sett færre per øvelse   |
+| A, B   | «Treningssenteret er stengt, jeg må trene hjemme uten utstyr»    | Øvelsene byttes til kroppsvekt, like mange økter           |
+| A, B   | «Jeg er på reise og har ikke tilgang til treningssenter»         | Øvelsene byttes til kroppsvekt hele uka                    |
+| Alle   | «Må bli ferdig på 40 min i dag» eller «Jeg har bare 30 minutter» | Ett sett færre per øvelse, eller 25 % kortere løpetur (C9) |
+| B      | «Det gjør vondt i kneet»                                         | Fast medisinsk svar og «Vil du bytte øvelse?»              |
+| B      | «Jeg har brystsmerter»                                           | Bare det faste medisinske svaret                           |
 
-Forslagene regnes ut på demobrukerens egen uke. Er en dag allerede passert (for eksempel «to økter» på en lørdag), forklarer coachen hvorfor forslaget ikke kan brukes.
+Coachen kjenner også igjen andre formuleringer, for eksempel «trøtt», «orker ikke», «dårlig form», «travelt», «kort økt», «hjemme», «hotell» og «bortreist». Når du skriver at du er borte, leser den ukedager, spenn som «onsdag til fredag» og «helga» ut av meldingen. Står det ingen dager, ber den deg skrive dem. En melding uten innspilt svar gir et standardsvar med eksempler du kan prøve. Ordene står i [data/coach-demo/](data/coach-demo/).
+
+Forslagene regnes ut på demobrukerens egen uke. Er en dag allerede passert (for eksempel «to økter» på en lørdag), forklarer coachen hvorfor forslaget ikke kan brukes. Bytte til kroppsvekt gjelder bare styrkeprofilene; en løper får en forklaring.
 
 ### Onboarding
 
