@@ -1050,3 +1050,5 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Da tror jeg alt gikk bra. Det var ingen problemer.
 
+> Push den og lag en PR
+
