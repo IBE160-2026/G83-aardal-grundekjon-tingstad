@@ -10,6 +10,8 @@ Knut asked for an assessment of how well the project meets the criteria in the g
 
 > ja [på spørsmålet om å oppdatere sporbarhetsfila: tomme statusceller og utdaterte «gjenstår Emilie»-punkter]
 
+> push og lag pr
+
 ### Plan
 - Read the grading guide and `.docs/sensorveiledning-sporbarhet.md`.
 - Gather evidence: commits per author and week, large commits, tracked junk, test folders, README sections, PR reviews and comments, manual test plan results, open points in `issues.md`.
@@ -24,6 +26,8 @@ Traceability file updated on branch `docs/sporbarhet-status-update` (commit 2d4b
 - «Jevn commit-historikk»: was empty; now states the numbers and explains why the history is dense at the end.
 - «Samarbeid over tid»: was empty; commits and merged PRs per member.
 - «Lagrede prompts» and «KI-forslag … avvist eller rettet»: Emilie's prompt log and `ki-styring-emilie.md` (15 examples) are in place, so «Gjenstår/Remaining: Emilie» is replaced.
+
+Pushed and opened [PR #100](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/100).
 
 Closed in issues.md: the 2026-10-31 point about agreeing on a git workflow (branch + PR per story is followed in Epics 2–4).
 
