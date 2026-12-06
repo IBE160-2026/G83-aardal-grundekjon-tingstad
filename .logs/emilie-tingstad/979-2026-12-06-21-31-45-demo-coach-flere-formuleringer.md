@@ -57,3 +57,30 @@
 ### Åpne punkter
 - Integrasjonstesten «logSets stores nothing when one set is wrong» feiler lokalt (fra PR #102, ført i `deferred-work.md`); si fra til den som laget PR #102 og sjekk CI.
 - Sjekk at Playwright-testen for coachen (`tests/e2e/coach.spec.ts`) er grønn i CI på PR-en.
+
+## 2026-12-06 kl. 21:58 — Emilie Tingstad
+
+### Oppgave
+Forklare hvorfor `DATABASE_URL` «manglet» i testkjøringen, lage en lokal `.env`, og rette den feilende `logSets`-testen før PR-en for demo-coachen.
+
+### Prompts
+> Hei, jeg så dette i prosessen mens du jobbet nå: "Integrasjonstestene ble hoppet over fordi DATABASE_URL mangler. Den lokale databasen kjører, så jeg kjører dem mot den.". Hva menes med at den mangler?
+
+> Burde jeg få fikset den .env filen da?
+
+> Ja, opprett fila for meg
+
+> Okei, hva bør jeg gjøre for å fikse logsets? Er det greit å fikse det med engang før vi ordner ny PR?
+
+### Plan
+- `.env` laget fra `.env.example` med tilfeldig `BETTER_AUTH_SECRET` (git-ignorert, ikke committet).
+- `gh pr checks 102` viste at CI-jobben med integrasjonstestene var rød på PR #102 før merge, så `main` er rød.
+- Retting i egen branch fra `main` (én branch per story): `fix/story-3.5-logsets-rollback`.
+
+### Resultat
+- `.env` finnes lokalt; `npm test` kjører nå integrasjonstestene uten ekstra oppsett.
+- `logSets` (`src/features/logging/log.ts`) lagret `session_log` og returnerte så en feil inne i transaksjonen, uten rollback. En avvisning kaster nå en intern `Rejected`-feil som ruller tilbake transaksjonen og blir til feilresultatet utenfor. Commit `3f8cfc7` på `fix/story-3.5-logsets-rollback`. Lint, format, typesjekk og hele Vitest (621 bestått, integrasjon inkludert) grønne.
+- Ikke pushet, ingen PR ennå.
+
+### Åpne punkter
+- `logSet` (ett sett) har samme mønster og kan etterlate en tom `session_log` ved avvisning; vurder samme retting.
