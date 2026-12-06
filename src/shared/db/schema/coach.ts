@@ -66,7 +66,7 @@ export const coachMessage = pgTable(
     ),
     index("coach_message_user_created_idx").on(table.userId, table.createdAt),
   ],
-);
+).enableRLS();
 
 /** Messages a user has sent to the coach per Europe/Oslo day (AD-9: the daily limit). */
 export const coachUsage = pgTable(
@@ -82,7 +82,7 @@ export const coachUsage = pgTable(
     primaryKey({ columns: [table.userId, table.day] }),
     check("coach_usage_count_valid", sql`${table.count} >= 0`),
   ],
-);
+).enableRLS();
 
 /**
  * A change proposal (Story 4.2, AD-10), owned by `coach`: one per coach reply that carried plan
@@ -116,4 +116,4 @@ export const changeProposal = pgTable(
     ),
     index("change_proposal_user_idx").on(table.userId),
   ],
-);
+).enableRLS();

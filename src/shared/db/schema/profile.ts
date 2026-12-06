@@ -39,4 +39,4 @@ export const profile = pgTable(
   (table) => [
     check("profile_sessions_per_week_check", sql`${table.sessionsPerWeek} between 2 and 5`),
   ],
-);
+).enableRLS();

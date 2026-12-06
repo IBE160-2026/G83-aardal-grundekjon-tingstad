@@ -56,7 +56,7 @@ export const program = pgTable(
       sql`${table.renewalAnswer} IS NULL OR ${table.renewalAnswer} IN ('new', 'continue')`,
     ),
   ],
-);
+).enableRLS();
 
 export const planWeek = pgTable(
   "plan_week",
@@ -74,7 +74,7 @@ export const planWeek = pgTable(
   },
   // One plan week per program and Monday: this key makes week creation idempotent (AD-7).
   (table) => [unique("plan_week_program_week_start").on(table.programId, table.weekStart)],
-);
+).enableRLS();
 
 export const planVersion = pgTable(
   "plan_version",
@@ -88,7 +88,7 @@ export const planVersion = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [unique("plan_version_week_version").on(table.planWeekId, table.version)],
-);
+).enableRLS();
 
 /** A planned session with an id that stays the same in every version of its week (AD-8). */
 export const sessionSlot = pgTable(
@@ -102,7 +102,7 @@ export const sessionSlot = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("session_slot_week_idx").on(table.planWeekId)],
-);
+).enableRLS();
 
 /** What a slot contains in one version: day, type, exercises or distance. Never edited. */
 export const versionSession = pgTable(
@@ -126,7 +126,7 @@ export const versionSession = pgTable(
     fullDistanceKm: doublePrecision("full_distance_km"),
   },
   (table) => [primaryKey({ columns: [table.planVersionId, table.sessionSlotId] })],
-);
+).enableRLS();
 
 /** Hints a user has closed (UX-DR12), so the welcome card does not come back. */
 export const userHint = pgTable(
@@ -137,7 +137,7 @@ export const userHint = pgTable(
     dismissedAt: timestamp("dismissed_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.hintKey] })],
-);
+).enableRLS();
 
 /**
  * A day the user has told the coach they cannot train (Story 4.2, R9), owned by `plan` (AD-3).
@@ -151,4 +151,4 @@ export const planDayExclusion = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.date] })],
-);
+).enableRLS();
