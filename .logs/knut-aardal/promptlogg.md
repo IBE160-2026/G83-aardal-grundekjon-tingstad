@@ -392,3 +392,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push og lag pr
 
+> Kan du gjøre 3. Gjør komprimeringen i kriterium 1 mindre synlig. slik aom du foreslo?
+

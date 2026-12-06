@@ -72,3 +72,5 @@
 - [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Install and run the app from a clean clone following only README, before submission (criterion 6)
 - [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Tidy the three `issues.md` files (about 96 open points) so resolved items are closed before submission
 - [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Optional: a few formal GitHub reviews by another group member as extra evidence of collaboration
+- [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Explain in the reflection report (part 2) why the code came late and which process evidence was written afterwards; `process-timeline.md` has the numbers
+- [ ] 2026-12-06 [sensorveiledning-vurdering](968-2026-12-06-19-30-59-sensorveiledning-vurdering.md) — Caroline and Emilie should check the commit and PR links added to their KI-styring files
