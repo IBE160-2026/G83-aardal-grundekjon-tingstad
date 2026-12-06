@@ -62,3 +62,6 @@
 - [ ] 2026-12-05 [epic-1-retro](974-2026-12-05-00-48-30-epic-1-retro.md) — Decide whether rate limiting stays out of v1, now that the Epic 4 coach limit shares the root cause
 - [ ] 2026-12-06 [epic-2-retro](972-2026-12-06-18-57-28-epic-2-retro.md) — Team decision on a longest run lowered after the week's last easy run: cap at the R7 limit or use the starting distance; implement with an engine test (retro action 1)
 - [ ] 2026-12-06 [epic-2-retro](972-2026-12-06-18-57-28-epic-2-retro.md) — Add the Epic 2 branches and PRs (#39-#46, #51, #65, #81/#82, #86) to the criterion 1 rows in `sensorveiledning-sporbarhet.md` (retro action 2)
+- [ ] 2026-12-06 [epic-3-retro](971-2026-12-06-19-09-43-epic-3-retro.md) — Keep one copy of the session, weekday, status and effort labels and use it in `history-view.tsx`, `summary.ts` and `finish-form.tsx` (retro action 1)
+- [ ] 2026-12-06 [epic-3-retro](971-2026-12-06-19-09-43-epic-3-retro.md) — Update spec 3.3 and the Story 3.3 criteria in `epics.md`: a saved run finished at midnight also reaches the running goal (retro action 3)
+- [ ] 2026-12-06 [epic-3-retro](971-2026-12-06-19-09-43-epic-3-retro.md) — Add the Epic 3 branches and PRs (#47-#57, #80, #83-#85) to the criterion 1 rows in `sensorveiledning-sporbarhet.md` (retro action 4)

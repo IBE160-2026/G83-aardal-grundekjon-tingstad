@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 20:09
-last_updated: 12-06-2026 18:57
+last_updated: 12-06-2026 19:09
 project: flexpt
 project_key: NOKEY
 tracking_system: file-system
@@ -64,7 +64,7 @@ development_status:
   3-6-the-finished-session-popup: done
   3-7-training-history: done
   3-8-confetti-when-a-session-is-finished-should-have: done
-  epic-3-retrospective: optional
+  epic-3-retrospective: done
 
   epic-4: done
   4-1-talk-to-the-coach: done
@@ -133,3 +133,41 @@ action_items:
     owner: "Team"
     status: open
     ref: ".docs/implementation-artifacts/epic-2-retro-2026-12-06.md"
+  - id: "epic-3-retro-item-9-keep-one-copy-of-the-session-weekday-sta"
+    epic: 3
+    action: "Keep one copy of the session, weekday, status and effort labels (export
+      them through plan/api.ts or shared) and use it in history-view.tsx, summary.ts
+      and finish-form.tsx"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-06.md"
+  - id: "epic-3-retro-item-10-check-with-nvda-whether-sett-n-logget-ne"
+    epic: 3
+    action: "Check with NVDA whether «Sett N logget. Neste!» is announced on the next
+      exercise card; fix it if not, and resolve the deferred-work.md entry"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-06.md"
+  - id: "epic-3-retro-item-11-update-spec-3-3-and-the-story-3-3-criter"
+    epic: 3
+    action: "Update spec 3.3 and the Story 3.3 criteria in epics.md: a saved run finished
+      at midnight also reaches the running goal (recordGoalFromLogs, review decision
+      D1)"
+    owner: "Knut"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-06.md"
+  - id: "epic-3-retro-item-12-add-the-epic-3-branches-and-prs-47-57-80"
+    epic: 3
+    action: "Add the Epic 3 branches and PRs (#47-#57, #80, #83-#85) to the criterion
+      1 rows in sensorveiledning-sporbarhet.md, together with Epic 2 item 6"
+    owner: "Knut"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-06.md"
+  - id: "epic-3-retro-item-13-merge-a-pr-only-when-its-ci-is-green-and"
+    epic: 3
+    action: "Merge a PR only when its CI is green, and target main directly; if a
+      stack is unavoidable, delete each base branch after its merge so GitHub retargets
+      the next PR"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-06.md"
