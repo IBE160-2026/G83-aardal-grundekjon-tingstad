@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, gt, inArray, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { getSession, type SessionDetail } from "@/features/plan/api";
@@ -208,6 +208,25 @@ async function checkTarget(
   return ok({ session, exercise });
 }
 
+type SetValues = { loadKg: number | null; reps: number };
+
+/** Checks one set against its planned exercise: the set number and the load and reps. */
+function checkSet(
+  exercise: SessionDetail["exercises"][number],
+  input: { setNumber: number; load: string | number | null; reps: string | number },
+): ActionResult<SetValues> {
+  if (input.setNumber > exercise.sets) return fail("invalid_input", LOG_MESSAGES.invalidSet);
+  const valid = validateSet(input, exercise.bodyweight);
+  if (!valid.ok) {
+    const message = valid.errors.load ?? valid.errors.reps ?? LOG_MESSAGES.invalidSet;
+    return fail("invalid_input", message, {
+      ...(valid.errors.load ? { load: valid.errors.load } : {}),
+      ...(valid.errors.reps ? { reps: valid.errors.reps } : {}),
+    });
+  }
+  return ok(valid.values);
+}
+
 /**
  * Logs one set (or changes a logged one: same exercise and set number). The first set starts the
  * session log. Sending the same request twice stores one row (NFR9).
@@ -225,15 +244,8 @@ export async function logSet(
   const target = await checkTarget(userId, slotId, exerciseId, today);
   if (!target.ok) return target;
   const { exercise } = target.data;
-  if (setNumber > exercise.sets) return fail("invalid_input", LOG_MESSAGES.invalidSet);
-  const valid = validateSet(parsed.data, exercise.bodyweight);
-  if (!valid.ok) {
-    const message = valid.errors.load ?? valid.errors.reps ?? LOG_MESSAGES.invalidSet;
-    return fail("invalid_input", message, {
-      ...(valid.errors.load ? { load: valid.errors.load } : {}),
-      ...(valid.errors.reps ? { reps: valid.errors.reps } : {}),
-    });
-  }
+  const valid = checkSet(exercise, parsed.data);
+  if (!valid.ok) return valid;
 
   const result = await getDb().transaction(async (tx) => {
     await tx
@@ -276,12 +288,12 @@ export async function logSet(
         sessionLogId: log.id,
         exerciseId,
         setNumber,
-        loadKg: valid.values.loadKg,
-        reps: valid.values.reps,
+        loadKg: valid.data.loadKg,
+        reps: valid.data.reps,
       })
       .onConflictDoUpdate({
         target: [setLog.sessionLogId, setLog.exerciseId, setLog.setNumber],
-        set: { loadKg: valid.values.loadKg, reps: valid.values.reps },
+        set: { loadKg: valid.data.loadKg, reps: valid.data.reps },
       });
     return ok(null);
   });
@@ -292,6 +304,93 @@ export async function logSet(
   const current = progress.find((p) => p.exerciseId === exerciseId);
   if (!current || current.status !== "done") return ok({ setNumber });
   return ok({ setNumber, next: nextExerciseId(progress, exerciseId) });
+}
+
+const logSetsSchema = z.strictObject({
+  slotId: z.uuid(),
+  sets: z
+    .array(logSetSchema.omit({ slotId: true }))
+    .min(1)
+    .max(200),
+});
+
+/**
+ * Logs several sets of one session in a single transaction, with the same rules as `logSet`:
+ * only today's session, never a finished one, every set valid for its exercise and no gaps in
+ * the set numbers. Nothing is stored when one set is wrong. A logged set with the same exercise
+ * and set number is changed. Built for the demo history (Story 3.5 del 2), where one request
+ * per set took close to two minutes against the published database.
+ */
+export async function logSets(
+  userId: string,
+  input: unknown,
+  now: Date,
+): Promise<ActionResult<{ count: number }>> {
+  const parsed = logSetsSchema.safeParse(input);
+  if (!parsed.success) return fail("invalid_input", LOG_MESSAGES.invalidSet);
+  const { slotId, sets } = parsed.data;
+  const today = toOsloDate(now);
+
+  const session = await getSession(userId, slotId);
+  if (!session || session.kind !== "strength") return fail("not_found", LOG_MESSAGES.notFound);
+  if (session.date !== today) return fail("not_today", LOG_MESSAGES.notToday);
+
+  const rows: (SetValues & { exerciseId: string; setNumber: number })[] = [];
+  const seen = new Set<string>();
+  for (const set of sets) {
+    const exercise = session.exercises.find((e) => e.exerciseId === set.exerciseId);
+    if (!exercise) return fail("not_found", LOG_MESSAGES.notFound);
+    const key = `${set.exerciseId}#${set.setNumber}`;
+    if (seen.has(key)) return fail("invalid_input", LOG_MESSAGES.invalidSet);
+    seen.add(key);
+    const valid = checkSet(exercise, set);
+    if (!valid.ok) return valid;
+    rows.push({ exerciseId: set.exerciseId, setNumber: set.setNumber, ...valid.data });
+  }
+
+  return getDb().transaction(async (tx) => {
+    await tx
+      .insert(sessionLog)
+      .values({ userId, sessionSlotId: slotId, startedOn: today })
+      .onConflictDoNothing();
+    const [log] = await tx
+      .select()
+      .from(sessionLog)
+      .where(and(eq(sessionLog.userId, userId), eq(sessionLog.sessionSlotId, slotId)))
+      .limit(1)
+      .for("update");
+    if (!log) return fail<{ count: number }>("not_found", LOG_MESSAGES.notFound);
+    if (
+      effectiveLogStatus({ status: log.status as LogStatus, startedOn: log.startedOn }, today) ===
+      "finished"
+    ) {
+      return fail<{ count: number }>("finished", LOG_MESSAGES.finished);
+    }
+
+    // No gaps: taken in order, each set is a logged one (an edit) or the next one.
+    const existing = await tx
+      .select({ exerciseId: setLog.exerciseId, setNumber: setLog.setNumber })
+      .from(setLog)
+      .where(and(eq(setLog.userId, userId), eq(setLog.sessionLogId, log.id)));
+    const count = new Map<string, number>();
+    for (const row of existing) count.set(row.exerciseId, (count.get(row.exerciseId) ?? 0) + 1);
+    for (const row of [...rows].sort((a, b) => a.setNumber - b.setNumber)) {
+      const logged = count.get(row.exerciseId) ?? 0;
+      if (row.setNumber > logged + 1) {
+        return fail<{ count: number }>("invalid_input", LOG_MESSAGES.invalidSet);
+      }
+      count.set(row.exerciseId, Math.max(logged, row.setNumber));
+    }
+
+    await tx
+      .insert(setLog)
+      .values(rows.map((row) => ({ userId, sessionLogId: log.id, ...row })))
+      .onConflictDoUpdate({
+        target: [setLog.sessionLogId, setLog.exerciseId, setLog.setNumber],
+        set: { loadKg: sql`excluded.load_kg`, reps: sql`excluded.reps` },
+      });
+    return ok({ count: rows.length });
+  });
 }
 
 /** Removes a logged set; the later sets of the exercise move down one number. */

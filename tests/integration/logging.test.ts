@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { getActiveSlotId, getLoggingSession, getRunSession } from "@/features/logging/api";
 import { finishSession, getFinishContext, getFinishedSlotIds } from "@/features/logging/finish";
-import { logSet, removeSet } from "@/features/logging/log";
+import { logSet, logSets, removeSet } from "@/features/logging/log";
 import { saveRun } from "@/features/logging/run";
 import { getHistory, getHistoryDetail } from "@/features/logging/journal";
 import { getFinishedSummary } from "@/features/logging/summary";
@@ -238,6 +238,108 @@ describe.skipIf(!DATABASE_URL)("logging a strength session (Story 3.1)", () => {
     const week = await getCurrentWeek(id, THURSDAY);
     const thursday = await getLoggingSession(id, week!.sessions[1].slotId, THURSDAY);
     expect(thursday?.firstTime).not.toContain(exerciseId);
+  });
+});
+
+// Story 3.5 del 2: the demo history logs a whole session's sets in one request, with the same
+// rules as logSet. One request per set took close to two minutes against the published database.
+describe.skipIf(!DATABASE_URL)("logging several sets at once (logSets)", () => {
+  afterAll(async () => {
+    await getDb()
+      .delete(user)
+      .where(like(user.email, `%@${DOMAIN}`));
+  });
+
+  const allSets = (session: Awaited<ReturnType<typeof userWithSession>>["session"]) =>
+    session.exercises.flatMap((e) =>
+      Array.from({ length: e.sets }, (_, i) => ({
+        exerciseId: e.exerciseId,
+        setNumber: i + 1,
+        load: e.bodyweight ? null : 20,
+        reps: 10,
+      })),
+    );
+
+  it("logs every set of the session in one call, and the same call twice stores them once", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const sets = allSets(session);
+
+    expect(await logSets(id, { slotId, sets }, TUESDAY)).toEqual({
+      ok: true,
+      data: { count: sets.length },
+    });
+    expect(await logSets(id, { slotId, sets }, TUESDAY)).toMatchObject({ ok: true });
+
+    expect(await setsOf(id)).toHaveLength(sets.length);
+    const after = await getLoggingSession(id, slotId, TUESDAY);
+    expect(after?.status).toBe("in_progress");
+    expect(after?.exercises.every((e) => e.status === "done")).toBe(true);
+  });
+
+  it("changes a logged set and continues after the sets logged one by one", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const exerciseId = session.exercises[0].exerciseId;
+    await logSet(id, { slotId, exerciseId, setNumber: 1, load: 20, reps: 10 }, TUESDAY);
+
+    const sets = [
+      { exerciseId, setNumber: 1, load: 25, reps: 8 },
+      { exerciseId, setNumber: 2, load: 25, reps: 7 },
+    ];
+    expect((await logSets(id, { slotId, sets }, TUESDAY)).ok).toBe(true);
+    const stored = (await setsOf(id)).sort((a, b) => a.setNumber - b.setNumber);
+    expect(stored.map((s) => [s.setNumber, s.loadKg, s.reps])).toEqual([
+      [1, 25, 8],
+      [2, 25, 7],
+    ]);
+  });
+
+  it("stores nothing when one set is wrong: a gap, a repeat, a bad value or a set too many", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const first = session.exercises[0];
+    const set = (setNumber: number, extra: object = {}) => ({
+      exerciseId: first.exerciseId,
+      setNumber,
+      load: 20,
+      reps: 10,
+      ...extra,
+    });
+
+    for (const sets of [
+      [set(1), set(3)],
+      [set(1), set(1)],
+      [set(1), set(2, { reps: "-1" })],
+      [set(first.sets + 1)],
+    ]) {
+      expect(await logSets(id, { slotId, sets }, TUESDAY)).toMatchObject({
+        ok: false,
+        code: "invalid_input",
+      });
+    }
+    expect(await logSets(id, { slotId, sets: [] }, TUESDAY)).toMatchObject({ ok: false });
+    expect(await setsOf(id)).toEqual([]);
+    expect(await getDb().select().from(sessionLog).where(eq(sessionLog.userId, id))).toEqual([]);
+  });
+
+  it("logs only today's own session, and never a finished one", async () => {
+    const { id, slotId, session } = await userWithSession();
+    const sets = allSets(session);
+    expect(await logSets(id, { slotId, sets }, THURSDAY)).toMatchObject({
+      ok: false,
+      code: "not_today",
+    });
+    const other = await userWithSession();
+    expect(await logSets(other.id, { slotId, sets }, TUESDAY)).toMatchObject({
+      ok: false,
+      code: "not_found",
+    });
+
+    await logSets(id, { slotId, sets: sets.slice(0, 1) }, TUESDAY);
+    await getDb().update(sessionLog).set({ status: "finished" }).where(eq(sessionLog.userId, id));
+    expect(await logSets(id, { slotId, sets }, TUESDAY)).toMatchObject({
+      ok: false,
+      code: "finished",
+    });
+    expect(await setsOf(id)).toHaveLength(1);
   });
 });
 
