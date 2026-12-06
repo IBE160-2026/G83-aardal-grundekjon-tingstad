@@ -53,3 +53,5 @@
 - [x] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — «Bra jobba, [navn]!» er aldri testet med et navn (deferred-work.md) (løst 2026-12-04, del 4)
 - [x] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — E2E for pop-upen og konfettien hoppes over på enkelte ukedager (deferred-work.md) (løst 2026-12-04, del 4: UI-tester hver dag)
 - [ ] 2026-12-04 [code-review-epic-3-del-3](983-2026-12-04-12-43-33-code-review-epic-3-del-3.md) — Sjekk med skjermleser om «Sett N logget. Neste!» leses opp på neste kort (deferred-work.md)
+- [ ] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Avklar med Caroline om åtte migreringspunkter skal lukkes i caroline-grundekjon/issues.md (endringen ligger i stash@{0})
+- [ ] 2026-12-06 [pull-knuts-loggoppdateringer](981-2026-12-06-16-25-26-pull-knuts-loggoppdateringer.md) — Vurder å slå på prompt-hooken (scripts/append-prompt.mjs) i .claude/settings.local.json
