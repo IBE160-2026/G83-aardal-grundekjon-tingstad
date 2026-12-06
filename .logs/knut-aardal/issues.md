@@ -65,3 +65,6 @@
 - [ ] 2026-12-06 [epic-3-retro](971-2026-12-06-19-09-43-epic-3-retro.md) — Keep one copy of the session, weekday, status and effort labels and use it in `history-view.tsx`, `summary.ts` and `finish-form.tsx` (retro action 1)
 - [ ] 2026-12-06 [epic-3-retro](971-2026-12-06-19-09-43-epic-3-retro.md) — Update spec 3.3 and the Story 3.3 criteria in `epics.md`: a saved run finished at midnight also reaches the running goal (retro action 3)
 - [ ] 2026-12-06 [epic-3-retro](971-2026-12-06-19-09-43-epic-3-retro.md) — Add the Epic 3 branches and PRs (#47-#57, #80, #83-#85) to the criterion 1 rows in `sensorveiledning-sporbarhet.md` (retro action 4)
+- [ ] 2026-12-06 [epic-4-retro](970-2026-12-06-19-16-22-epic-4-retro.md) — Decide who provides the Anthropic API key, run the live coach scenarios, commit `coach-live-scenarios.md` and record M8 (retro action 1)
+- [ ] 2026-12-06 [epic-4-retro](970-2026-12-06-19-16-22-epic-4-retro.md) — Run manual case M9 (pain, injury, acute symptoms) in demo mode and record it in `manuell-testplan.md` (retro action 2)
+- [ ] 2026-12-06 [epic-4-retro](970-2026-12-06-19-16-22-epic-4-retro.md) — Add the Epic 4 branches and PRs (#58-#64, #69) to the criterion 1 rows in `sensorveiledning-sporbarhet.md` (retro action 3)
