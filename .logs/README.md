@@ -5,7 +5,7 @@ Evidence for grading criterion 1 (traceable AI use: saved prompts and AI session
 | Member | Folder | Prompt log |
 | --- | --- | --- |
 | Caroline Grundekjøn | [`caroline-grundekjon/`](caroline-grundekjon/) | [`promptlogg.md`](caroline-grundekjon/promptlogg.md) |
-| Emilie Tingstad | [`emilie-tingstad/`](emilie-tingstad/) | `promptlogg.md`: not yet created |
+| Emilie Tingstad | [`emilie-tingstad/`](emilie-tingstad/) | [`promptlogg.md`](emilie-tingstad/promptlogg.md) |
 | Knut Aardal | [`knut-aardal/`](knut-aardal/) | [`promptlogg.md`](knut-aardal/promptlogg.md) |
 
 ## What is in a folder
