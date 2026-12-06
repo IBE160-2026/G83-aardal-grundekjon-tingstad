@@ -47,7 +47,10 @@ playwright-report/
 
 # BMAD: local tooling, not tracked in this repo
 _bmad/
-.claude/
+.claude/*
+# Delt med gruppen: prompt-arkivering via hook (settings.local.json forblir privat)
+!.claude/hooks/
+!.claude/settings.json
 # Copies the BMAD installer writes for other agents (Codex and others)
 .agents/
 AGENTS.md
