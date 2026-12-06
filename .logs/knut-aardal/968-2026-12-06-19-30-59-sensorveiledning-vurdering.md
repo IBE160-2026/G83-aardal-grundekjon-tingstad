@@ -14,6 +14,8 @@ Knut asked for an assessment of how well the project meets the criteria in the g
 
 > Kan du gjøre 3. Gjør komprimeringen i kriterium 1 mindre synlig. slik aom du foreslo?
 
+> push og lag pr [etter punkt 3; alt var allerede pushet til PR #100]
+
 ### Plan
 - Read the grading guide and `.docs/sensorveiledning-sporbarhet.md`.
 - Gather evidence: commits per author and week, large commits, tracked junk, test folders, README sections, PR reviews and comments, manual test plan results, open points in `issues.md`.
