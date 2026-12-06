@@ -377,3 +377,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > /bmad-retrospective for epic 4
 
+> push og lag pr
+
