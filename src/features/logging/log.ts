@@ -348,49 +348,62 @@ export async function logSets(
     rows.push({ exerciseId: set.exerciseId, setNumber: set.setNumber, ...valid.data });
   }
 
-  return getDb().transaction(async (tx) => {
-    await tx
-      .insert(sessionLog)
-      .values({ userId, sessionSlotId: slotId, startedOn: today })
-      .onConflictDoNothing();
-    const [log] = await tx
-      .select()
-      .from(sessionLog)
-      .where(and(eq(sessionLog.userId, userId), eq(sessionLog.sessionSlotId, slotId)))
-      .limit(1)
-      .for("update");
-    if (!log) return fail<{ count: number }>("not_found", LOG_MESSAGES.notFound);
-    if (
-      effectiveLogStatus({ status: log.status as LogStatus, startedOn: log.startedOn }, today) ===
-      "finished"
-    ) {
-      return fail<{ count: number }>("finished", LOG_MESSAGES.finished);
-    }
-
-    // No gaps: taken in order, each set is a logged one (an edit) or the next one.
-    const existing = await tx
-      .select({ exerciseId: setLog.exerciseId, setNumber: setLog.setNumber })
-      .from(setLog)
-      .where(and(eq(setLog.userId, userId), eq(setLog.sessionLogId, log.id)));
-    const count = new Map<string, number>();
-    for (const row of existing) count.set(row.exerciseId, (count.get(row.exerciseId) ?? 0) + 1);
-    for (const row of [...rows].sort((a, b) => a.setNumber - b.setNumber)) {
-      const logged = count.get(row.exerciseId) ?? 0;
-      if (row.setNumber > logged + 1) {
-        return fail<{ count: number }>("invalid_input", LOG_MESSAGES.invalidSet);
+  try {
+    return await getDb().transaction(async (tx) => {
+      await tx
+        .insert(sessionLog)
+        .values({ userId, sessionSlotId: slotId, startedOn: today })
+        .onConflictDoNothing();
+      const [log] = await tx
+        .select()
+        .from(sessionLog)
+        .where(and(eq(sessionLog.userId, userId), eq(sessionLog.sessionSlotId, slotId)))
+        .limit(1)
+        .for("update");
+      if (!log) throw new Rejected(fail("not_found", LOG_MESSAGES.notFound));
+      if (
+        effectiveLogStatus({ status: log.status as LogStatus, startedOn: log.startedOn }, today) ===
+        "finished"
+      ) {
+        throw new Rejected(fail("finished", LOG_MESSAGES.finished));
       }
-      count.set(row.exerciseId, Math.max(logged, row.setNumber));
-    }
 
-    await tx
-      .insert(setLog)
-      .values(rows.map((row) => ({ userId, sessionLogId: log.id, ...row })))
-      .onConflictDoUpdate({
-        target: [setLog.sessionLogId, setLog.exerciseId, setLog.setNumber],
-        set: { loadKg: sql`excluded.load_kg`, reps: sql`excluded.reps` },
-      });
-    return ok({ count: rows.length });
-  });
+      // No gaps: taken in order, each set is a logged one (an edit) or the next one.
+      const existing = await tx
+        .select({ exerciseId: setLog.exerciseId, setNumber: setLog.setNumber })
+        .from(setLog)
+        .where(and(eq(setLog.userId, userId), eq(setLog.sessionLogId, log.id)));
+      const count = new Map<string, number>();
+      for (const row of existing) count.set(row.exerciseId, (count.get(row.exerciseId) ?? 0) + 1);
+      for (const row of [...rows].sort((a, b) => a.setNumber - b.setNumber)) {
+        const logged = count.get(row.exerciseId) ?? 0;
+        if (row.setNumber > logged + 1) {
+          throw new Rejected(fail("invalid_input", LOG_MESSAGES.invalidSet));
+        }
+        count.set(row.exerciseId, Math.max(logged, row.setNumber));
+      }
+
+      await tx
+        .insert(setLog)
+        .values(rows.map((row) => ({ userId, sessionLogId: log.id, ...row })))
+        .onConflictDoUpdate({
+          target: [setLog.sessionLogId, setLog.exerciseId, setLog.setNumber],
+          set: { loadKg: sql`excluded.load_kg`, reps: sql`excluded.reps` },
+        });
+      return ok({ count: rows.length });
+    });
+  } catch (error) {
+    // A rejected request rolls the transaction back, so the session log it opened is gone too.
+    if (error instanceof Rejected) return error.result;
+    throw error;
+  }
+}
+
+/** Thrown inside a transaction to roll it back and give the caller a failed result. */
+class Rejected extends Error {
+  constructor(readonly result: ActionResult<never>) {
+    super(result.ok ? "rejected" : result.message);
+  }
 }
 
 /** Removes a logged set; the later sets of the exercise move down one number. */
