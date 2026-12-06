@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 20:09
-last_updated: 12-06-2026 19:09
+last_updated: 12-06-2026 19:15
 project: flexpt
 project_key: NOKEY
 tracking_system: file-system
@@ -72,7 +72,7 @@ development_status:
   4-3-approve-or-reject-a-proposal: done
   4-4-pain-and-injury-get-a-safe-reply: done
   4-5-coach-scenarios-work-in-demo-mode: done
-  epic-4-retrospective: optional
+  epic-4-retrospective: done
 action_items:
   - id: "epic-1-retro-item-1-move-a-persistent-alert-component-formal"
     epic: 1
@@ -171,3 +171,32 @@ action_items:
     owner: "Team"
     status: open
     ref: ".docs/implementation-artifacts/epic-3-retro-2026-12-06.md"
+  - id: "epic-4-retro-item-14-decide-who-provides-the-anthropic-api-ke"
+    epic: 4
+    action: "Decide who provides the Anthropic API key; then run tests/coach/live-scenarios.test.ts
+      with COACH_LIVE_SCENARIOS=1, commit coach-live-scenarios.md with date and model
+      id, and record M8 in manuell-testplan.md"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-06.md"
+  - id: "epic-4-retro-item-15-run-manual-case-m9-pain-injury-and-acute"
+    epic: 4
+    action: "Run manual case M9 (pain, injury and acute symptoms) in demo mode and
+      record the result in manuell-testplan.md"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-06.md"
+  - id: "epic-4-retro-item-16-add-the-epic-4-branches-and-prs-58-64-69"
+    epic: 4
+    action: "Add the Epic 4 branches and PRs (#58-#64, #69) to the criterion 1 rows
+      in sensorveiledning-sporbarhet.md, together with the Epic 2 and Epic 3 items"
+    owner: "Knut"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-06.md"
+  - id: "epic-4-retro-item-17-when-a-story-stores-state-another-epic-r"
+    epic: 4
+    action: "When a story stores state another epic reads (such as an R8 reduction),
+      add one test in the reading code that uses the stored state"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-4-retro-2026-12-06.md"
