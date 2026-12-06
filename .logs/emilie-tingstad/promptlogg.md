@@ -940,3 +940,10 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Ja, gjerne fikse alle tre. Vi kan sikkert få flyttet over refleksjonsrapporten også så er det enklere for Knut og Caroline og se den.
 
+> alle tre er merget, gjør en ny pull
+
+> <ide_opened_file>The user opened the file c:\Users\HP\OneDrive - Høgskolen i Molde\Dokumenter\IBE130\G83-aardal-grundekjon-tingstad\.logs\emilie-tingstad\promptlogg.md in the IDE. This may or may not be related to the current task.</ide_opened_file>
+> Jeg har fått feilmeldingen "RLS disabled in public" på flere ulike biter på Supabase, blant annet public.session, public.user, public.profile, public.account og flere. I tillegg hat vi "sensitive columns exposed" på public.account og public.session
+
+> Ja, sett i gang med punkt 1–3 og fortell meg hva jeg eventuelt må gjøre selv i Supabase
+

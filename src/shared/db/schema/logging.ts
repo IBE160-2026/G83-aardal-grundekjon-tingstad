@@ -51,7 +51,7 @@ export const sessionLog = pgTable(
     ),
     index("session_log_user_idx").on(table.userId),
   ],
-);
+).enableRLS();
 
 /** One logged set: load (null for bodyweight) and reps, numbered from 1 per exercise. */
 export const setLog = pgTable(
@@ -75,7 +75,7 @@ export const setLog = pgTable(
     check("set_log_load_valid", sql`${table.loadKg} IS NULL OR ${table.loadKg} >= 0`),
     index("set_log_user_exercise_idx").on(table.userId, table.exerciseId),
   ],
-);
+).enableRLS();
 
 /** The logged run of a session (Story 3.2): distance in km with one decimal and time in seconds. */
 export const runLog = pgTable(
@@ -96,4 +96,4 @@ export const runLog = pgTable(
     check("run_log_duration_valid", sql`${table.durationSeconds} > 0`),
     index("run_log_user_idx").on(table.userId),
   ],
-);
+).enableRLS();

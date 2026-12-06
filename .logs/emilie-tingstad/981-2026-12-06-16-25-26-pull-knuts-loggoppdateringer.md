@@ -50,3 +50,23 @@ Knut ba om tre ting: at Emilie laster opp prompthistorikken sin som `promptlogg.
 - Merge #93, #94 og #95 i den rekkefølgen.
 - Start Claude Code på nytt (eller kjør `/hooks`), så hooken begynner å logge.
 - Fyll ut [SPØR]-punktene i refleksjonsrapporten (står allerede i `issues.md`).
+
+## 2026-12-06 kl. 17:18 — Emilie Tingstad
+
+### Oppgave
+Pull etter at PR #93, #94 og #95 var merget.
+
+### Prompts
+> alle tre er merget, gjør en ny pull
+
+### Plan
+- Prompt-hooken hadde allerede lagt prompten til i `promptlogg.md` på `docs/promptlogg-emilie`, så endringen ble lagt til side med `git stash`, `main` pullet, og endringen lagt tilbake.
+
+### Resultat
+- `main` står på `603d180` (PR #95). Promptloggen, `ki-styring-emilie.md` og refleksjonsrapporten ligger på `main`.
+- Hooken virker: den la «alle tre er merget, gjør en ny pull» til nederst i `promptlogg.md`, under økta `464ed066`.
+- `issues.md` kom gjennom merge-ene uten konflikter. Punktene om å merge PR-ene og om å slå på hooken er lukket.
+- Loggen, `issues.md` og `promptlogg.md` er committet på branchen `docs/logg-2026-12-06-pull`, ikke på `main`.
+
+### Åpne punkter
+Ingen nye.
