@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-22-2026 20:09
-last_updated: 12-05-2026 00:48
+last_updated: 12-06-2026 18:57
 project: flexpt
 project_key: NOKEY
 tracking_system: file-system
@@ -53,7 +53,7 @@ development_status:
   2-6-edit-my-profile-and-running-goal: done
   2-7-the-8-week-strength-program: done
   2-7b-r13-load-guidance: done
-  epic-2-retrospective: optional
+  epic-2-retrospective: done
 
   epic-3: done
   3-1-log-a-strength-session: done
@@ -102,3 +102,34 @@ action_items:
     owner: "Team"
     status: open
     ref: ".docs/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-2-retro-item-5-decide-how-next-week-handles-a-longest-r"
+    epic: 2
+    action: "Decide how next week handles a longest run lowered after the week's last
+      easy run (cap at the R7 limit or use the starting distance), implement it with
+      an engine test and resolve the deferred-work.md entry"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-2-retro-2026-12-06.md"
+  - id: "epic-2-retro-item-6-add-the-epic-2-branches-and-prs-39-46-51"
+    epic: 2
+    action: "Add the Epic 2 branches and PRs (#39-#46, #51, #65, #81/#82, #86) to
+      the criterion 1 rows in sensorveiledning-sporbarhet.md"
+    owner: "Knut"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-2-retro-2026-12-06.md"
+  - id: "epic-2-retro-item-7-when-a-story-adds-new-state-logs-a-new-p"
+    epic: 2
+    action: "When a story adds new state (logs, a new program, coach changes), list
+      the earlier code that writes the same weeks or sessions and add one test where
+      both meet"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-2-retro-2026-12-06.md"
+  - id: "epic-2-retro-item-8-when-an-acceptance-test-relies-on-a-spec"
+    epic: 2
+    action: "When an acceptance test relies on a special case (such as no alternative
+      in the library), check that real data can produce it; otherwise test the path
+      real users take"
+    owner: "Team"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-2-retro-2026-12-06.md"

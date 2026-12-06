@@ -55,8 +55,10 @@
 - [ ] 2026-12-04 [find-unlogged-prompts](977-2026-12-04-23-23-08-find-unlogged-prompts.md) — Export the 2026-11-09 transcripts or raise `cleanupPeriodDays` before Claude Code's 30-day cleanup deletes them (~2026-12-09)
 - [ ] 2026-12-05 [unify-prompt-logs](976-2026-12-05-00-10-00-unify-prompt-logs.md) — Emilie and Caroline turn on the prompt hook in their own `.claude/settings.local.json` (see `.logs/README.md`)
 - [ ] 2026-12-05 [unify-prompt-logs](976-2026-12-05-00-10-00-unify-prompt-logs.md) — Extract Emilie's older prompts into `.logs/emilie-tingstad/promptlogg.md`
-- [ ] 2026-12-05 [ki-styring-knut](975-2026-12-05-00-38-35-ki-styring-knut.md) — Write `ki-styring-emilie.md` from Emilie's session logs and code review parts (criterion 1)
+- [x] 2026-12-05 [ki-styring-knut](975-2026-12-05-00-38-35-ki-styring-knut.md) — Write `ki-styring-emilie.md` from Emilie's session logs and code review parts (criterion 1) (løst 2026-12-06, skrevet av Emilie i PR #94)
 - [ ] 2026-12-05 [epic-1-retro](974-2026-12-05-00-48-30-epic-1-retro.md) — Move a persistent alert component to `src/shared/ui` and use it in `coach-chat.tsx`, `proposal-card.tsx` and `swap-offer.tsx` (retro action 1)
 - [ ] 2026-12-05 [epic-1-retro](974-2026-12-05-00-48-30-epic-1-retro.md) — Add a `tests/ui` test for `DeleteAccountButton` on the failure path, and mark the Story 1.5 entry in `deferred-work.md` resolved (retro action 2)
 - [ ] 2026-12-05 [epic-1-retro](974-2026-12-05-00-48-30-epic-1-retro.md) — Mark the CI entry in `deferred-work.md` resolved and tick the manual task in `spec-1-6-publish-the-app.md:64` (retro action 3)
 - [ ] 2026-12-05 [epic-1-retro](974-2026-12-05-00-48-30-epic-1-retro.md) — Decide whether rate limiting stays out of v1, now that the Epic 4 coach limit shares the root cause
+- [ ] 2026-12-06 [epic-2-retro](972-2026-12-06-18-57-28-epic-2-retro.md) — Team decision on a longest run lowered after the week's last easy run: cap at the R7 limit or use the starting distance; implement with an engine test (retro action 1)
+- [ ] 2026-12-06 [epic-2-retro](972-2026-12-06-18-57-28-epic-2-retro.md) — Add the Epic 2 branches and PRs (#39-#46, #51, #65, #81/#82, #86) to the criterion 1 rows in `sensorveiledning-sporbarhet.md` (retro action 2)

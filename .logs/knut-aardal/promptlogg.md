@@ -360,3 +360,11 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > git pull
 
+> git push
+
+> /bmad-help
+
+> /bmad-retrospective for epic 2
+
+> push og lag pr
+
