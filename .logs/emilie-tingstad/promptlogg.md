@@ -1013,3 +1013,42 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Ja, push og opprett begge PR-ene
 
+> Den er godm jeg sier ifra. Er det noen andre kjente feil vi burde fikse nå før vi gjør den manuelle testingen?
+
+> På #104 ble denne rød: "CI / Lint, types, format, unit and integration tests (pull_request)"
+
+> Si fra når CI er grønn
+
+> Hvordan kjører jeg migreringen mot Supabase?
+
+> Fikk denne erroren, kan jeg override den? 
+>
+> <pasted_content id="1063">
+> error: Your local changes to the following files would be overwritten by checkout:
+>         .logs/emilie-tingstad/promptlogg.md
+> Please commit your changes or stash them before you switch branches.
+> Aborting
+> </pasted_content id="1063">
+
+> Skal jeg sende alle tre linjene med en gang eller en om gangen?
+
+> Fikk opp dette etter npm kommandoen og det er en X ved den. 
+>
+> <pasted_content id="1063">
+> > flex-pt@0.1.0 db:migrate
+> > drizzle-kit migrate
+>
+> No config path provided, using default 'drizzle.config.ts'
+> Reading config file 'C:\Users\HP\OneDrive - Høgskolen i Molde\Dokumenter\IBE130\G83-aardal-grundekjon-tingstad\drizzle.config.ts'
+> Using 'postgres' driver for database querying
+> </pasted_content id="1063">
+
+> TypeError: postgres is not a function
+
+> Kobler til db.ciqhibcppbvdabxzwvxu.supabase.co:5432 som postgres ...
+> FEIL: ENOTFOUND getaddrinfo ENOTFOUND db.ciqhibcppbvdabxzwvxu.supabase.co
+
+> Da tror jeg alt gikk bra. Det var ingen problemer.
+
+> Push den og lag en PR
+
