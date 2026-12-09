@@ -29,8 +29,9 @@ Appen er publisert på <https://flexpt.vercel.app/>. Alle fire epics (konto og s
 
 **Oppgavefordeling.** Vi jobbet story for story. Hver story fikk en egen branch, commits og pull request med story-ID i navnet (for eksempel `feat/story-2.1-ovelsesbibliotek`). Sesjonsloggene i `.logs/` viser denne fordelingen:
 - Knut: epics og stories, sprint planning, Epic 1 (prosjektskjelett, innlogging, tema, demo, slett konto), kodegjennomgang av Epic 1 og 2, retrospektiver for alle fire epics, prosesstidslinjen og hooken som lagrer prompts automatisk.
-- Caroline: PRD v1.1, arkitektur, Epic 3 og 4 (logging, progresjon, coach), kodegjennomgang av Epic 4, repo-opprydding og raskere oppstart av demoen.
-- Emilie: PRD-avklaringer og vedlegg, UX-dokumentene (DESIGN.md, EXPERIENCE.md, mockups, wireframes), publisering (Story 1.6), øvelsesbibliotek, planmotor, ukeplan og onboarding (Epic 2), kodegjennomgang av Epic 3, Story 2.7b, row level security i Supabase og flere formuleringer i demo-coachen.
+- Caroline: PRD v1.1, arkitektur, Story 2.5–2.7 og Epic 3 og 4 (ny uke, profil, 8-ukersprogram, logging, progresjon, coach), manuell testplan, kodegjennomgang av Epic 4, repo-opprydding og raskere oppstart av demoen.
+- Emilie: PRD-avklaringer og vedlegg, UX-dokumentene (DESIGN.md, EXPERIENCE.md, mockups, wireframes), publisering (Story 1.6), Story 2.1–2.4 (øvelsesbibliotek, planmotor, ukeplan og onboarding), kodegjennomgang av Epic 3, Story 2.7b, row level security i Supabase og flere formuleringer i demo-coachen.
+- Sammen: den manuelle gjennomgangen av [testplanen](implementation-artifacts/manuell-testplan.md), der vi fordelte punktene mellom oss.
 
 **Møter og samarbeid.**
 - De første møtene var fysiske og brukt til idémyldring for å finne appideen. Vi tok opp møtet, lastet opptaket opp i etterkant og lot KI oppsummere diskusjonen til en konkret idé. Deretter gikk vi gjennom forslaget og justerte det til det vi hadde sett for oss (resultatet ble product briefen).
