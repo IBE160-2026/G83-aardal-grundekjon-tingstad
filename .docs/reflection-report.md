@@ -7,11 +7,11 @@
 **Gruppenavn:** G83 (aardal-grundekjon-tingstad)
 
 **Gruppemedlemmer:**
-- Knut Aardal - [SPØR: student-ID/e-post]
-- Caroline Boman Grundekjøn - [SPØR: student-ID/e-post]
-- Emilie Tingstad - [SPØR: student-ID/e-post]
+- Knut Aardal - 261470 / knut.o.aardal@himolde.no
+- Caroline Boman Grundekjøn - 261341 / caroline.b.grundekjon@himolde.no
+- Emilie Tingstad - 251609 / emilie.s.tingstad@himolde.no
 
-**Dato:** [SPØR: dato for innlevering]
+**Dato:** 14.12.2026
 
 ---
 
@@ -23,7 +23,7 @@ Vi har laget **Flex PT**, en mobil-først webapp som fungerer som en digital per
 
 Hovedmålet var å løse et problem vi fant i product brief: faste treningsprogram tåler dårlig at uka endrer seg, og løping og styrke planlegges ofte i ulike apper. Det vi ville vise, var at planen kan justeres gjennom samtale uten at KI-en får bestemme tallene. Modellen leverer bare ord (dager og øvelsesnavn), og motoren avgjør hva som er trygt og realistisk. Smerte og symptomer fanges i kode og får et fast svar som aldri går til modellen.
 
-Appen er publisert på <https://flexpt.vercel.app/>. Alle fire epics (konto og skall, plan, logging og progresjon, coach) er bygget, til sammen 26 stories. Glemt passord (FR18) flyttet vi bevisst til versjon 2, fordi vi ikke ville kjøpe et avsenderdomene for e-post (PRD §6).
+Appen er publisert på <https://flexpt.vercel.app/>. Alle fire epics (konto og skall, plan, logging og progresjon, coach) er bygget, til sammen 26 stories. I tillegg kom Story 2.7b (vektveiledning når brukeren starter et nytt program, PRD v1.7) etter at kodegjennomgangen av Epic 3 viste at loggede vekter ikke fulgte med til neste program. Glemt passord (FR18) flyttet vi bevisst til versjon 2, fordi vi ikke ville kjøpe et avsenderdomene for e-post (PRD §6).
 
 ### 2.2 Arbeidsmetodikk
 
