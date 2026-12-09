@@ -247,9 +247,9 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 5. Les kravene selv. KI gjør det den blir bedt om, ikke det vi tror den forstår av seg selv, slik vi erfarte med prompt-lagringen (se 2.4).
 
 ### 7.2 Hva ville dere gjort annerledes?
-- Tekniske valg: [SPØR: Er det noen tekniske valg dere ville gjort annerledes?]
+- Tekniske valg: Om arkitekturvalgene burde vært annerledes, er vanskelig for oss å ha en informert mening om. Det tekniske valget vi ville endret, er å sette opp automatisk prompt-lagring (hooken vi fikk på plass i desember) fra første dag.
 - Bruk av KI: lese vurderingskriteriene (sensorveiledning og refleksjonsmal) selv og sette opp prompt-lagring fra dag én, i stedet for å anta at KI tar seg av det. Kjøre kodegjennomgang og retrospektiv rett etter hver epic, ikke samlet i desember. Da kunne lærdommene fra én epic ha forhindret de samme feilene i den neste, for eksempel komponenter som ble laget på nytt i hver story (se 6.1).
-- Samarbeid og organisering: lese hverandres PR-er også mens vi bygde stories, slik vi gjorde med PRD-en i starten. Det var trolig der det var viktigst, både for å fange feil og for å vite hva de andre hadde bygget (se 2.2). [SPØR: Ville dere startet tidligere i stedet for å vente på BMAD-gjennomgangen i forelesning (se 3.2)?]
+- Samarbeid og organisering: lese hverandres PR-er også mens vi bygde stories, slik vi gjorde med PRD-en i starten. Det var trolig der det var viktigst, både for å fange feil og for å vite hva de andre hadde bygget (se 2.2). Vi ville også startet tidligere. BMAD var så lett å følge at vi i etterpåklokskapens lys godt kunne prøvd oss fram på egen hånd etter tilbakemeldingen på PRD-en, selv om foreleseren ikke hadde kommet til de neste stegene ennå (se 3.2). Da hadde vi fått tid til å gjøre hver epic grundigere, med gjennomgang og retrospektiv før vi gikk videre, og kanskje rukket en versjon 2 av appen.
 
 ### 7.3 Anbefalinger
 - Bruk en strukturert metode som BMAD, og skriv krav og spec før KI skriver kode.
