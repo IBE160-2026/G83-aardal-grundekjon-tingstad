@@ -149,14 +149,15 @@ Hvordan vi håndterte det: vi lot ikke KI godkjenne sitt eget arbeid. Vi brukte 
 
 **Kvalitet på koden:**
 - KI viste oss hvor premissene våre gikk imot hverandre, og hvor det var hull i PRD-en og i reglene vi hadde laget. Den tok opp mange spørsmål og sammenhenger vi ikke hadde tenkt på selv. Et eksempel er hva som skjer med en økt som er startet, men aldri fullført, som ble til regelen om automatisk fullføring ved midnatt (AD-8).
+- KI forbedret også designet vårt når vi utfordret det. Knut spurte om ukemalen (R4) var nødvendig, eller om coachen kunne bestemme den selv. KI begrunnet hvorfor den må ligge i kode: den kan testes og valideres, og den følger prinsippet om at modellen ikke bestemmer tallene. Regelen ble beholdt, men forenklet.
 - Noen ganger gikk dette for langt, og KI problematiserte situasjoner som er svært usannsynlige og som vi ikke syntes trengte å løses. Det gjorde prosessen mer tidkrevende, men det økte presisjonen og gjorde både koden og brukeropplevelsen mer robust hvis noe uventet skulle skje.
 - Tester og tilgjengelighet kom med fra første story, for eksempel axe-sjekk i begge tema, 320 px bredde, 200 % tekst og tastaturnavigasjon. Uten KI hadde vi neppe skrevet like mange tester.
 
 ### 4.2 Begrensninger og ulemper
 
 **Kvalitet og pålitelighet:**
-- KI skrev feil som så riktige ut: meldinger som ble stående som `pending`, tapt løpedistanse og smerteord som ga falske treff (se 3.1). Feilene ble funnet gjennom kodegjennomgang, ikke fordi KI selv varslet om dem.
-- Kodegjennomgangen kunne også ta feil. I Story 1.1 var 3 av 20 funn feil.
+- KI skrev feil som så riktige ut (se 3.1 og 3.3). De ble funnet gjennom kodegjennomgang, ikke fordi KI selv varslet om dem.
+- Kodegjennomgangen kunne også ta feil eller gi mye støy. I Epic 1 ble 34 av 42 funn avvist etter at vi hadde etterprøvd dem i koden.
 - Vi lærte også om svakhetene til KI: kontekstvinduet har en grense, tokenbruken må følges med på, og kvaliteten i en chat blir dårligere etter hvert. Da bør man tømme konteksten og starte en ny økt.
 
 **Avhengighet og forståelse:**
@@ -166,7 +167,8 @@ Hvordan vi håndterte det: vi lot ikke KI godkjenne sitt eget arbeid. Vi brukte 
 
 **Kreativitet og problemløsning:**
 - Vi var bevisste på ikke å velge det KI foreslo hver gang. Vi leste alternativene og spørsmålene grundig og diskuterte ofte sammen hva som var best (se eksemplene i 3.3).
-- Ved mer tekniske valg endte vi ofte med KI sitt forslag, særlig når vi ikke visste nok om alternativene og forskjellene mellom dem. Det kan fort bli en fallgruve at Claude alltid har en anbefaling, for det er lett bare å velge den.
+- Ved mer tekniske valg endte vi ofte med KI sitt forslag, særlig når vi ikke visste nok om alternativene og forskjellene mellom dem. Det kan fort bli en fallgruve at Claude alltid har en anbefaling, for det er lett bare å velge den. Vi prøvde å motvirke det ved å be om forklaring før vi bestemte oss, for eksempel «Hva anbefaler du? jeg forstår ikke helt pros and cons ved disse to valgene» og «kan du skrive dette svaret på norsk?».
+- Der vi hadde egen kunnskap, overstyrte vi KI. Knut byttet ut fire av KI-ens progresjonsregler med egne. Emilie rettet hjemmeøktene til kroppsvektøvelser fordi brukeren ikke har manualer hjemme, og justerte vanskelighetsgraden på øvelsene. Fem nye designretninger fra Impeccable avviste vi og beholdt vårt eget design.
 - Vi opplever ikke at KI har begrenset kreativiteten vår, selv om den til tider prøvde å få oss til å velge noe annet enn vi ønsket, for eksempel rundt konfetti i appen. Der holdt vi fast på det vi ville ha.
 
 ### 4.3 Sammenligning: Med og uten KI
@@ -178,7 +180,7 @@ Hvordan vi håndterte det: vi lot ikke KI godkjenne sitt eget arbeid. Vi brukte 
 
 ### 4.4 Samlet vurdering
 
-For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner. Vi har lært BMAD-metoden og hvordan vi kan samarbeide med KI for å lage en app. Gjennom kurset føler vi at vi har kommet langt forbi «vibe-koding», og at vi har blitt kjent med hva som skjer under panseret når man lager en app. Det har gitt oss mye mer forståelse for programmering. KI ble likevel bare en netto fordel fordi vi styrte den: med planleggingsdokumenter, en spec per story, tester og uavhengig kodegjennomgang. Uten det hadde feilene i 3.1 havnet i appen vi leverte.
+For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner. Vi har lært BMAD-metoden og hvordan vi kan samarbeide med KI for å lage en app. Gjennom kurset føler vi at vi har kommet langt forbi «vibe-koding», og at vi har blitt kjent med hva som skjer under panseret når man lager en app. Det har gitt oss mye mer forståelse for programmering. KI ble likevel bare en netto fordel fordi vi styrte den: med planleggingsdokumenter, en spec per story, tester og uavhengig kodegjennomgang. Uten det hadde feilene i 3.1 havnet i appen vi leverte. Den viktigste lærdommen er derfor at KI gjør det den blir bedt om, ikke det vi tror den forstår av seg selv. Krav, tester og gjennomgang må vi stå for selv.
 
 ---
 
