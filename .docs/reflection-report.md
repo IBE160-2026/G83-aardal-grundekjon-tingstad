@@ -222,10 +222,12 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 ### 6.1 Kodekvalitet og vedlikehold
 - Arkitekturen ligger i tydelige mapper (`src/features/*`, `src/shared/*`) med lint-regler som håndhever grensene. Den samlede review-en fant duplisert tekst mellom klient og server (samlet i `text.ts`), men ingen død kode.
 - Feil i KI-kode var vanskeligst å finne når den var logisk, ikke syntaktisk (samtidighet, grensetilfeller). Der hjalp bare tester og uavhengig review.
+- KI gjentok seg selv på tvers av stories. Retrospektivene fant blant annet fire håndskrevne kopier av samme varselkomponent i Epic 2. Hver story ble bygget med god kontekst, men uten oversikt over hva tidligere stories allerede hadde laget. Det gjør vedlikehold dyrere over tid.
+- Kjente begrensninger etter retrospektivene: innlogging og coachmeldinger har ingen felles grense for antall forsøk, regelen for neste uke når lengste løpetur senkes er ikke avgjort, skjermleseropplesningen av «Sett N logget» er ikke testet på ekte telefon, og live-scenarioene for coachen med ekte API-nøkkel er ikke dokumentert. Alle står i retrospektivene og i `deferred-work.md`.
 - [SPØR: Er KI-koden like forståelig som kode dere ville skrevet selv?]
 
 ### 6.2 Standarder og beste praksis
-- KI fulgte ikke alltid beste praksis uten at vi ba om det. Eksempler: versjonene i arkitekturen (3.1), kildebruken for treningsvolumet (3.3), og en purity-regel som slapp gjennom `fs`, `http` og `Date.now()` (rettet i Story 1.1).
+- KI fulgte ikke alltid beste praksis uten at vi ba om det. Eksempler: versjonene i arkitekturen (3.1), kildebruken for treningsvolumet (3.3), og en purity-regel som slapp gjennom `fs`, `http` og `Date.now()` (rettet i Story 1.1). KI foreslo også Better Auths innebygde `/delete-user`, som ikke passet med UX-dialogen for sletting, og den oppdaget ikke at tabellene i Supabase manglet row level security (se 5.5).
 - Konsekvens: vi validerer KI-forslag mot dokumentasjon, registeret (`npm view`) og tester.
 
 ### 6.3 Fremtidig utvikling
