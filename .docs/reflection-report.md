@@ -189,21 +189,26 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 ### 5.1 Ansvar og eierskap
 - Vi er ansvarlige for koden vi leverer, også der KI skrev den. Vi sikret kvaliteten med tester, CI og review, og vi avviste og rettet forslag (se 3.3).
 - Appen gir treningsråd. Derfor har vi satt kjøreregler i kode: smerte og akutte symptomer får et fast svar som aldri går til modellen, og en plan kan bare endres gjennom regelmotoren.
-- Kilder og opphav: KI brukte ACSM 2009 som kilde for noe kilden ikke dekker (se 3.3), og i kodegjennomgangen av Epic 3 påpekte KI at noen av de 24 motivasjonssitatene i appen, som «Done is better than perfect», er kjente uttrykk og ikke våre egne linjer. Vi valgte å beholde dem. [SPØR: Hva mener dere om opphavsrett til KI-generert kode og til sitatene?]
+- Kilder og opphav: KI brukte ACSM 2009 som kilde for noe kilden ikke dekker (se 3.3), og i kodegjennomgangen av Epic 3 påpekte KI at noen av de 24 motivasjonssitatene i appen, som «Done is better than perfect», er kjente uttrykk og ikke våre egne linjer. Vi valgte å beholde dem. De er uttrykk som ikke kan knyttes til bestemte personer, så vi så ikke på opphavsrett som et problem her.
+- Eierskap: Vi mener vi eier koden. Ideene, kravene og valgene er våre, og de er grunnlaget for alt Claude skrev. Samtidig hadde vi ikke klart å skrive koden uten Claude, og Claude hadde ikke kunnet lage denne appen uten oss. Vi ser det som et samarbeid der begge parter var nødvendige, men der ansvaret ligger hos oss.
 
 ### 5.2 Transparens
 - Vi dokumenterte KI-bidraget gjennom sesjonslogger per økt, `Co-Authored-By`-linjer på commits og PR-beskrivelser med merket «Generated with Claude Code».
 - Vi passet på at dokumentasjonen ikke ble endret i etterkant. Da Claude foreslo å legge promptene inn i de gamle sesjonsloggene, sa Emilie nei: «Vi vil ikke at sensor skal tro vi har endret noe på sesjonsloggene.» Da loggene ble samlet i én mappe per person, krevde Knut at de bare ble flyttet: «Jeg ønsker ikke at selve loggene blir redigert.» Flyttingen vises som rene navneendringer i git.
-- [SPØR: Hvilke konsekvenser tror dere det har å ikke være åpen om KI-bruk i en studiesammenheng og i arbeidslivet?]
+- Å skjule KI-bruk er en risiko for troverdigheten. Det handler om forventninger: vet mottakeren at mye er laget med KI, forventer de ikke at avsenderen kan stå inne for hver detalj. Blir arbeidet presentert som eget, forventer de at avsenderen kan forklare alt. Det er svært uheldig ikke å kunne svare på hvorfor man har kommet fram til et svar fordi KI laget det, og enda verre hvis man har skjult at KI ble brukt. Slik fungerer det i jobbene våre, og det samme gjelder på studiet.
 
 ### 5.3 Påvirkning på læring og kompetanse
-- [SPØR: Hvilke ferdigheter risikerer dere å ikke utvikle? Hvordan balanserer dere effektivitet og læring?]
+- Vi lærte ikke å skrive eller lese kode, og vi er avhengige av KI for å videreutvikle appen (se 4.2). Under tidspresset i november valgte vi framdrift framfor læring.
+- Til gjengjeld lærte vi mye om testing, både automatiske og manuelle tester, og vi forstår nå hva man tester og hvorfor. Vi lærte BMAD-metoden, hva som skjer bak en app, prosessen fra idé til ferdig produkt og de ulike rollene i et utviklingsteam. Balansen for oss ble å forstå og styre prosessen, selv om vi ikke kan programmere den selv.
 
 ### 5.4 Arbeidsmarkedet
-- [SPØR: Egne refleksjoner om roller, karriere og hva som blir viktigere. Utkast: spesifikasjon, testing og kritisk review blir viktigere, ren koding blir mindre sentralt.]
+- Vi jobber som konsulenter og analytikere og ser allerede hvor mye mer produktive vi blir med KI. En verdivurdering som før tok tre arbeidsdager, kan nå lages på én til to timer.
+- Kritisk tenkning og fagkunnskap blir viktigere, og det blir et krav å kunne bruke KI-verktøyene effektivt. Oppgaver som nyutdannede typisk har gjort, som å finpusse presentasjoner til de er perfekte, blir mindre viktige.
+- Når så mange oppgaver blir tatt over av KI, tror vi mellommenneskelige ferdigheter som kommunikasjon, endringsledelse og motivasjon blir enda viktigere.
 
 ### 5.5 Datasikkerhet og personvern
 - Vi delte kode, planleggingsdokumenter og testprofiler (fiktive) med Claude Code. Vi delte ikke personopplysninger fra ekte brukere.
+- Vi valgte bevisst å ikke be om sensitive opplysninger som navn, vekt, høyde eller fødselsdato. Ved registrering ber appen bare om e-post og passord. Da slapp vi utfordringer med personvern, og i dette prosjektet ville vi ikke gjort det annerledes.
 - Appen sender bare meldingen, ukeplanen og fem treningsfelt til språkmodellen (AD-12), aldri navn, e-post, notater eller historikk. Meldingstekst skrives aldri til loggen. En test sjekker feltene.
 - Hemmeligheter ligger ikke i repoet. `.env` er ignorert, vi har `.env.example`, og vi søkte hele historikken (464 commits) etter nøkler og tokens.
 - Promptloggene inneholdt ting som ikke skulle i repoet. Før vi la dem inn, fjernet vi blant annet Supabase-prosjekt-ID, en personlig Vercel-adresse og et sesjonstoken.
