@@ -121,13 +121,14 @@ Eksempler fra sesjonsloggene (der vi noterte hver avvisning og retting):
 - **Teknologivalg vi ikke delte.** Claude anbefalte SQLite lokalt og Turso publisert, og Neon for publisering. Vi valgte PostgreSQL og Supabase. Claude anbefalte Opus som coach, vi valgte Haiku 5.5 for kostnad.
 - **Regler KI foreslo som vi byttet.** Claude ville regne et sett som gjennomført bare med minst like mange repetisjoner som planlagt. Vi valgte minst 1 repetisjon og skrev konsekvensen inn i R6. Claude foreslo at en startet økt kunne fullføres resten av uka. Vi valgte automatisk fullføring ved midnatt (AD-8).
 - **For mye på en gang og feil rekkefølge.** Claude samlet sju spørsmål i én melding (vi ba om ett om gangen) og startet arkitekturen før PRD-en var oppdatert (vi stoppet og ba om PRD først).
-- **Selvkorrigering.** Claude foreslo å slette `technology.md` fordi den beskriver et annet prosjekt, men rettet seg selv: fila er foreleserens referansestack og står som input i arkitekturen.
-- **Overdrevent mange presiseringer.** Claude foreslo seks presiseringer til Story 1.7 (glemt passord). Vi valgte å flytte hele storyen til versjon 2 i stedet.
+- **KI gjorde mer i Git enn vi ba om.** Da Knut ba om å pushe briefen, pushet Claude også den lokale BMAD- og Claude-installasjonen. Den la PRD-endringer rett på `main` uten PR, tolket «gjør en pull request så jeg får siste versjon» som at den skulle lage og pushe en PR (#43), og prøvde å merge PR #7 uten review. Vi stoppet det og fikk det rettet hver gang («hvorfor har du pushet noe?»).
+- **KI sjekket ikke at arbeidet faktisk var ferdig.** Claude avsluttet en økt mens CI på PR #56 fortsatt kjørte, og CI viste seg å være rød. Etter at Caroline sa «du må følge med på CI», ventet vi på grønn CI før hver merge resten av prosjektet.
+- **Tester som så riktige ut, men ikke testet det de lovet.** En test av «selvrapportert lengste tur» testet en reserveverdi i progresjonen som aldri slår til, ikke det planen faktisk bruker. En akseptansetest i Epic 2 bygde på et spesialtilfelle som de ekte øvelsesdataene aldri gir. Begge ble funnet i kodegjennomgangen og skrevet om til det de faktisk kan vise.
 - **Kodegjennomgang med falske funn.** I Story 1.1 ga 20 funn 6 rettinger, 3 funn som viste seg å være feil da vi kjørte dem (blant annet at `@/`-alias skulle omgå modulgrensene), 10 små funn avvist og 1 utsatt.
 
 - **KI gjorde ikke det vi antok den ville gjøre av seg selv.** Vi trodde Claude ville ta vare på promptene våre fordi vi hadde lastet opp sensorveiledningen. Den gjorde ikke det. Loggene ble referater. Vi oppdaget det først 30. november, og Knut rettet skillen. Lærdommen er at KI gjør det den blir bedt om og ikke alltid det vi tenker at den burde forstå, så krav må sjekkes og følges opp av oss.
 
-Hvordan vi håndterte det: vi lot ikke KI godkjenne sitt eget arbeid. Vi brukte uavhengige gjennomganger, kjørte tester mot påstander, og dokumenterte hver avgjørelse. [SPØR: Er det noe dere vil legge til, for eksempel hallusinerte pakker, kode som så riktig ut men feilet, eller at KI ble tregere i lange økter?]
+Hvordan vi håndterte det: vi lot ikke KI godkjenne sitt eget arbeid. Vi brukte uavhengige gjennomganger, kjørte tester mot påstander, og dokumenterte hver avgjørelse i sesjonsloggene og KI-styringsfilene.
 
 ---
 
