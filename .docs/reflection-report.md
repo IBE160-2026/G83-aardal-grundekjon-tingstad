@@ -189,10 +189,11 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 ### 5.1 Ansvar og eierskap
 - Vi er ansvarlige for koden vi leverer, også der KI skrev den. Vi sikret kvaliteten med tester, CI og review, og vi avviste og rettet forslag (se 3.3).
 - Appen gir treningsråd. Derfor har vi satt kjøreregler i kode: smerte og akutte symptomer får et fast svar som aldri går til modellen, og en plan kan bare endres gjennom regelmotoren.
-- [SPØR: Hva mener dere om opphavsrett til KI-generert kode, og om kilder KI bruker?]
+- Kilder og opphav: KI brukte ACSM 2009 som kilde for noe kilden ikke dekker (se 3.3), og i kodegjennomgangen av Epic 3 påpekte KI at noen av de 24 motivasjonssitatene i appen, som «Done is better than perfect», er kjente uttrykk og ikke våre egne linjer. Vi valgte å beholde dem. [SPØR: Hva mener dere om opphavsrett til KI-generert kode og til sitatene?]
 
 ### 5.2 Transparens
 - Vi dokumenterte KI-bidraget gjennom sesjonslogger per økt, `Co-Authored-By`-linjer på commits og PR-beskrivelser med merket «Generated with Claude Code».
+- Vi passet på at dokumentasjonen ikke ble endret i etterkant. Da Claude foreslo å legge promptene inn i de gamle sesjonsloggene, sa Emilie nei: «Vi vil ikke at sensor skal tro vi har endret noe på sesjonsloggene.» Da loggene ble samlet i én mappe per person, krevde Knut at de bare ble flyttet: «Jeg ønsker ikke at selve loggene blir redigert.» Flyttingen vises som rene navneendringer i git.
 - [SPØR: Hvilke konsekvenser tror dere det har å ikke være åpen om KI-bruk i en studiesammenheng og i arbeidslivet?]
 
 ### 5.3 Påvirkning på læring og kompetanse
@@ -205,7 +206,9 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 - Vi delte kode, planleggingsdokumenter og testprofiler (fiktive) med Claude Code. Vi delte ikke personopplysninger fra ekte brukere.
 - Appen sender bare meldingen, ukeplanen og fem treningsfelt til språkmodellen (AD-12), aldri navn, e-post, notater eller historikk. Meldingstekst skrives aldri til loggen. En test sjekker feltene.
 - Hemmeligheter ligger ikke i repoet. `.env` er ignorert, vi har `.env.example`, og vi søkte hele historikken (464 commits) etter nøkler og tokens.
-- Risikoer vi er kjent med: innlogging har ingen grense for antall forsøk i v1 (dokumentert i README og `deferred-work.md`), og KI-verktøy ser koden i prosjektmappen. [SPØR: noe mer om dataene dere delte, for eksempel om e-postadresser i git-historikken?]
+- Promptloggene inneholdt ting som ikke skulle i repoet. Før vi la dem inn, fjernet vi blant annet Supabase-prosjekt-ID, en personlig Vercel-adresse og et sesjonstoken.
+- KI fant ikke alle sikkerhetshull. Verken arkitekturen eller kodegjennomgangene fra KI oppdaget at tabellene manglet row level security, så Supabase sitt Data API kunne lese dem. Det var Supabase sin egen sikkerhetsrådgiver som varslet. En test viste at en rolle uten eierskap kunne lese alle radene i `account`. Vi slo på RLS for alle 18 tabeller og la inn en test som feiler hvis en ny tabell mangler det (PR #101).
+- Risikoer vi er kjent med: innlogging har ingen grense for antall forsøk i v1 (dokumentert i README og `deferred-work.md`), og KI-verktøy ser koden i prosjektmappen.
 
 ---
 
