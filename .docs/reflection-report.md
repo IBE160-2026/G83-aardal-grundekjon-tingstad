@@ -224,14 +224,16 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 - Feil i KI-kode var vanskeligst å finne når den var logisk, ikke syntaktisk (samtidighet, grensetilfeller). Der hjalp bare tester og uavhengig review.
 - KI gjentok seg selv på tvers av stories. Retrospektivene fant blant annet fire håndskrevne kopier av samme varselkomponent i Epic 2. Hver story ble bygget med god kontekst, men uten oversikt over hva tidligere stories allerede hadde laget. Det gjør vedlikehold dyrere over tid.
 - Kjente begrensninger etter retrospektivene: innlogging og coachmeldinger har ingen felles grense for antall forsøk, regelen for neste uke når lengste løpetur senkes er ikke avgjort, skjermleseropplesningen av «Sett N logget» er ikke testet på ekte telefon, og live-scenarioene for coachen med ekte API-nøkkel er ikke dokumentert. Alle står i retrospektivene og i `deferred-work.md`.
-- [SPØR: Er KI-koden like forståelig som kode dere ville skrevet selv?]
+- Om KI-koden er like forståelig som kode skrevet av mennesker, er vanskelig for oss å vurdere, siden vi ikke kan lese kode. Det er i seg selv et vedlikeholdsproblem: vi må stole på at tester, lint-regler og KI-gjennomganger fanger det vi ikke selv kan se.
 
 ### 6.2 Standarder og beste praksis
 - KI fulgte ikke alltid beste praksis uten at vi ba om det. Eksempler: versjonene i arkitekturen (3.1), kildebruken for treningsvolumet (3.3), og en purity-regel som slapp gjennom `fs`, `http` og `Date.now()` (rettet i Story 1.1). KI foreslo også Better Auths innebygde `/delete-user`, som ikke passet med UX-dialogen for sletting, og den oppdaget ikke at tabellene i Supabase manglet row level security (se 5.5).
 - Konsekvens: vi validerer KI-forslag mot dokumentasjon, registeret (`npm view`) og tester.
 
 ### 6.3 Fremtidig utvikling
-- [SPØR: Egne vurderinger. Utkast: spec-drevet utvikling og automatisk review blir normalen; ferdigheter som problemformulering, testdesign og kritisk lesing blir viktigere.]
+- Vi tror mye mer kode vil bli generert gjennom såkalt «vibe-koding». Når volumet blir så stort og mange uten kodeerfaring lager programvare, tror vi kvaliteten vil lide. KI kan også ta snarveier i koden for å gi brukeren et raskt resultat, og feil er mye vanskeligere å rette når man ikke forstår koden.
+- Pensumboken peker på det samme: «Research from Bain & Company found that "results haven't lived up to the hype," while a Fastly study revealed that over 95% of developers spent extra time fixing AI-generated code — potentially negating the initial productivity gains» (Pettersen & Rekdal, 2026). Vår erfaring med kodegjennomgangene (3.1 og 6.1) passer med dette.
+- Derfor tror vi ferdighetene rundt koden blir viktigere: å formulere krav, teste, vurdere KI-forslag kritisk og ha fagkunnskap om det man lager (se 5.4). Vi vil anbefale andre å bruke en strukturert metode som BMAD i stedet for å vibe-kode.
 
 ---
 
@@ -273,6 +275,7 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 - Kvalitetssikring: [kodegjennomgang Epic 4](implementation-artifacts/code-review-epic-4.md), [manuell testplan](implementation-artifacts/manuell-testplan.md), [repo-hygiene](implementation-artifacts/repo-hygiene-2026-11-29.md)
 - Sporbarhet mot sensorveiledningen: [sensorveiledning-sporbarhet.md](sensorveiledning-sporbarhet.md)
 - Sesjonslogger: `.logs/`
+- Kilde: Pettersen, B.-I. & Rekdal, P. K. (2026). *Agentic Programming with Claude Code*.
 - [SPØR: skjermbilder av appen?]
 
 ---
