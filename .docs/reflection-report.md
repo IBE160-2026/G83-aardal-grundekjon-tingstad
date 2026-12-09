@@ -27,10 +27,10 @@ Appen er publisert på <https://flexpt.vercel.app/>. Alle fire epics (konto og s
 
 ### 2.2 Arbeidsmetodikk
 
-**Oppgavefordeling.** Vi jobbet story for story. Hver story fikk en egen branch, commits og pull request med story-ID i navnet (for eksempel `feat/story-2.1-ovelsesbibliotek`). Sesjonsloggene i `.logs/` viser omtrent denne fordelingen: [SPØR: stemmer dette?]
-- Knut: epics og stories, sprint planning, Epic 1 (prosjektskjelett, innlogging, tema, demo, slett konto).
-- Caroline: PRD v1.1, arkitektur, Epic 3 og 4 (logging, progresjon, coach), kodegjennomgang av Epic 4, repo-opprydding.
-- Emilie: PRD-avklaringer og vedlegg, UX-dokumentene (DESIGN.md, EXPERIENCE.md, mockups, wireframes), publisering (Story 1.6), øvelsesbibliotek, planmotor, ukeplan og onboarding (Epic 2).
+**Oppgavefordeling.** Vi jobbet story for story. Hver story fikk en egen branch, commits og pull request med story-ID i navnet (for eksempel `feat/story-2.1-ovelsesbibliotek`). Sesjonsloggene i `.logs/` viser denne fordelingen:
+- Knut: epics og stories, sprint planning, Epic 1 (prosjektskjelett, innlogging, tema, demo, slett konto), kodegjennomgang av Epic 1 og 2, retrospektiver for alle fire epics, prosesstidslinjen og hooken som lagrer prompts automatisk.
+- Caroline: PRD v1.1, arkitektur, Epic 3 og 4 (logging, progresjon, coach), kodegjennomgang av Epic 4, repo-opprydding og raskere oppstart av demoen.
+- Emilie: PRD-avklaringer og vedlegg, UX-dokumentene (DESIGN.md, EXPERIENCE.md, mockups, wireframes), publisering (Story 1.6), øvelsesbibliotek, planmotor, ukeplan og onboarding (Epic 2), kodegjennomgang av Epic 3, Story 2.7b, row level security i Supabase og flere formuleringer i demo-coachen.
 
 **Møter og samarbeid.**
 - De første møtene var fysiske og brukt til idémyldring for å finne appideen. Vi tok opp møtet, lastet opptaket opp i etterkant og lot KI oppsummere diskusjonen til en konkret idé. Deretter gikk vi gjennom forslaget og justerte det til det vi hadde sett for oss (resultatet ble product briefen).
@@ -38,7 +38,9 @@ Appen er publisert på <https://flexpt.vercel.app/>. Alle fire epics (konto og s
 - I november begynte vi å fordele oppgavene mellom oss i stedet for å gjøre alt sammen i plenum. Bygging av appen innebærer mye ventetid på KI, og det ble ineffektivt når vi satt samlet på én PC. Med en story per person og branch kunne flere stories gå parallelt.
 - Møtene foregikk i hovedsak på Teams, med en gruppechat på Messenger for løpende kontakt mellom møtene.
 
-**Verktøy.** Git og GitHub (repo i IBE160-2026): 446 commits fra 7. september til 30. november 2026, rundt 70 pull requests, GitHub Actions som kjører lint, typecheck, enhetstester og E2E-tester på hver PR. Et møtenotat finnes i `.docs/mote-2026-10-31.md`.
+**Verktøy.** Git og GitHub (repo i IBE160-2026): 667 commits fra 7. september til 9. desember 2026, rundt 100 pull requests, GitHub Actions som kjører lint, typecheck, enhetstester og E2E-tester på hver PR. Et møtenotat finnes i `.docs/mote-2026-10-31.md`, og [prosesstidslinjen](implementation-artifacts/process-timeline.md) viser arbeidet uke for uke.
+
+**Hvordan verktøyene fungerte.** Branch og PR per story fungerte godt når vi først hadde lært det: CI stoppet feil før de nådde `main`, og hver endring kunne spores til en story. Det som fungerte dårligere, var parallelle branches som endret de samme dokumentene (PRD, epics og sporbarhetsmatrisen). Det ga konflikter, og én PR havnet i feil branch fordi den var stablet på en annen (se 3.2). [SPØR: Hvordan fungerte Teams og Messenger for dere?]
 
 **Bruk av KI.** Vi brukte Claude Code gjennom hele prosjektet, styrt av BMAD-skillene: product brief, research, PRD, UX, arkitektur, epics og stories, sprint planning, `bmad-build` (spec per story), `bmad-code-review` og `bmad-correct-course`. Etter hver økt skrev vi en sesjonslogg i `.logs/<bruker>/` med oppgave, plan, resultat, åpne punkter og en egen seksjon «KI-forslag vi avviste, rettet eller presiserte». Reglene står i `CLAUDE.md`. Loggene er prompt- og beslutningsarkivet vårt.
 
