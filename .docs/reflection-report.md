@@ -244,15 +244,20 @@ For oss var KI helt nødvendig, og en svært nyttig og morsom samarbeidspartner.
 2. La ikke KI vurdere sitt eget arbeid alene. Uavhengige gjennomganger og tester fant feil KI selv ikke varslet om.
 3. La reglene som må være riktige ligge i kode og ikke i modellen (planmotor, medisinsk filter).
 4. Dokumenter avvisningene. Det er i dem vi viser at vi styrte KI.
-5. [SPØR: Egne lærdommer?]
+5. Les kravene selv. KI gjør det den blir bedt om, ikke det vi tror den forstår av seg selv, slik vi erfarte med prompt-lagringen (se 2.4).
 
 ### 7.2 Hva ville dere gjort annerledes?
-- Tekniske valg: [SPØR]. Mulig: sette opp CI og publisering tidligere, og avgjøre OpenRouter mot Anthropic SDK (AD-9) før Epic 4.
-- Bruk av KI: lese vurderingskriteriene (sensorveiledning og refleksjonsmal) selv og sette opp prompt-lagring fra dag én, i stedet for å anta at KI tar seg av det. [SPØR: mer?] Mulig også: kjøre uavhengig review etter hver epic, ikke bare Epic 4.
-- Samarbeid og organisering: [SPØR]
+- Tekniske valg: [SPØR: Er det noen tekniske valg dere ville gjort annerledes?]
+- Bruk av KI: lese vurderingskriteriene (sensorveiledning og refleksjonsmal) selv og sette opp prompt-lagring fra dag én, i stedet for å anta at KI tar seg av det. Kjøre kodegjennomgang og retrospektiv rett etter hver epic, ikke samlet i desember. Da kunne lærdommene fra én epic ha forhindret de samme feilene i den neste, for eksempel komponenter som ble laget på nytt i hver story (se 6.1).
+- Samarbeid og organisering: lese hverandres PR-er også mens vi bygde stories, slik vi gjorde med PRD-en i starten. Det var trolig der det var viktigst, både for å fange feil og for å vite hva de andre hadde bygget (se 2.2). [SPØR: Ville dere startet tidligere i stedet for å vente på BMAD-gjennomgangen i forelesning (se 3.2)?]
 
 ### 7.3 Anbefalinger
-- [SPØR: Egne råd. Utkast: skriv spec først, la KI stille ett spørsmål om gangen, verifiser versjoner og kilder, kjør tester før dere stoler på noe, og logg avvisninger underveis, ikke i etterkant.]
+- Bruk en strukturert metode som BMAD, og skriv krav og spec før KI skriver kode.
+- Bygg én story om gangen og følg med, i stedet for å la KI bygge alt på en gang.
+- Be KI stille ett spørsmål om gangen, og be om forklaring på alternativene før du velger. Ikke velg anbefalingen bare fordi den er der.
+- Sjekk versjoner, kilder og påstander selv, og kjør testene før du stoler på noe.
+- Les kravene og vurderingskriteriene selv, og sett opp prompt-lagring fra første dag.
+- Logg hvorfor du avviser eller retter KI-forslag mens det skjer, ikke i etterkant.
 
 ### 7.4 Personlig refleksjon (individuelt)
 
