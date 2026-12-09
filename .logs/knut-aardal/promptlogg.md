@@ -396,3 +396,40 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push og lag pr
 
+
+## 2026-12-06 19:43 — session `d8de52e6-97fd-4c68-b48a-83b71ca5eb02`
+
+> /bmad-help
+
+> Jeg ønsker å gjennomføre de manuelle testene
+
+
+## 2026-12-06 19:48 — session `7315945e-6833-4b59-b25f-a86e13eb60c9`
+
+> er appen oppdatert med feilrettinger vi har gjort de siste dagene? hvordan kan vi oppdatere appen før vi starter den manuelle testingen?
+
+
+## 2026-12-06 19:51 — session `d5d8d19e-fdfe-4f9f-8f91-b5cb189f8fdc`
+
+> vi ønsker å gjennomføre de manuelle testene. hvordan går vi frem?
+
+> forklar hvordan vi kan gå frem for å teste M1
+
+> Hvordan gjør vi det med screenshots?
+
+> lag playwright-skriptet for skjermbildene
+
+> Jeg angrer. vi vil heller ta disse screenshotene manuelt
+
+
+## 2026-12-06 20:30 — session `2b52cd1d-8282-440a-8133-282fdda200b1`
+
+> hva gjenstår å svare på i refleksjonsrapporten?
+
+
+## 2026-12-09 20:17 — session `47ee36d2-4de6-4c72-86ef-d895105fc10e`
+
+> git pull
+
+> ja, gjør det
+
