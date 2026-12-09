@@ -174,6 +174,7 @@ Hvordan vi håndterte det: vi lot ikke KI godkjenne sitt eget arbeid. Vi brukte 
 - Uten KI måtte vi ha lært både backend- og frontend-programmering og programmeringsspråkene, og gjort alle stegene i BMAD selv med verktøy vi mestret. Det er omtrent det man lærer gjennom en hel bachelor i programmering.
 - Vi hadde derfor ikke klart å lage en app i det hele tatt, og sluttresultatet hadde ikke blitt et fullstendig program.
 - Selv om vi hadde kunnet alt dette, ville det trolig vært mange flere feil og bugs vi ikke hadde forutsett. KI hjalp oss å tette hullene og fant regler som motsa hverandre.
+- Noe ville likevel vært lettere uten KI: vi hadde forstått all koden vi leverte (se 4.2), sluppet lange diskusjoner om svært usannsynlige tilfeller (se 4.1), og sluppet ventetiden og token-grensene under byggingen (se 3.2).
 
 ### 4.4 Samlet vurdering
 
