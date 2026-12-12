@@ -1104,3 +1104,5 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > fikk 13 og ingen rader. Fikk opp denne feilmeldingen når jeg slettet kontoen og prøvde å logge inn med samme igjen: "Feil e-post eller passord."
 
+> ja, lag ny branch og PR
+
