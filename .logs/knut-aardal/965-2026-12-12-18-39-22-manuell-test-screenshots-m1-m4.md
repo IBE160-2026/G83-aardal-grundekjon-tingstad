@@ -14,6 +14,8 @@ Hente siste endringer. `git pull` feilet fordi fjernbranchen `docs/logg-sensorve
 
 > ta med manuell test - testskjema.md også
 
+> ja [på spørsmålet om å rette M3-filnavnet, M9-konklusjonen og navnet i testskjemaet, og deretter pushe og åpne PR]
+
 ### Plan
 - Første `git checkout main` ble stoppet av ukommitterte endringer i `promptlogg.md`. Stashet fila, byttet til `main`, pullet og hentet stashen tilbake.
 - Laget branchen `docs/manuell-test-screenshots-m1-m4` og committet skjermbildene der.
@@ -24,7 +26,10 @@ Hente siste endringer. `git pull` feilet fordi fjernbranchen `docs/logg-sensorve
 - Commit `fd72b92` på `docs/manuell-test-screenshots-m1-m4`: 19 skjermbilder i `tests/manual-testing/` (M1.01–M1.11 lys/mørk, M2.01–M2.02 med/uten konfetti, M3.01–M3.03, M4.01–M4.03).
 - La også til `tests/manual-testing/Manuell test – testskjema.md` (utfylt testskjema: M1–M5 og M7–M9 testet, M4 «Delvis» fordi − og + ikke leses opp, M6 og M10 ikke testet).
 - Skjermbildene ligger i `tests/manual-testing/`, ikke i `.docs/implementation-artifacts/screenshots/` som foreslått i [manual-test-m1-screenshots](967-2026-12-06-20-05-44-manual-test-m1-screenshots.md). Punktet i `issues.md` er derfor ikke lukket.
-- Ikke pushet.
+- Rettet i testskjemaet: M3-filnavn (M3.02), M9 samlet resultat (OK) og «Knut Aardal».
+- Pushet branchen og åpnet PR mot `main`.
 
 ### Åpne punkter
-Ingen.
+- M4: − og + leses ikke opp av skjermleser. Mangler GitHub-issue og rad i «Feil funnet og rettet» (kriterium 3).
+- Testskjemaet: skjermbildene til M7–M9 ligger ikke i `tests/manual-testing/`, og commit/PC-felt i «Testrunde» er tomme.
+- M6 og M10 er ikke testet.
