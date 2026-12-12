@@ -68,3 +68,5 @@
 - [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — `logSet` (ett sett) har samme mønster som `logSets` hadde: en avvist logging inne i transaksjonen kan etterlate en tom `session_log`; vurder samme retting
 - [x] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Merge PR #103 (logSets) før PR #104 (demo-coach), og kjør CI på nytt på #104 etterpå (løst 2026-12-06: begge merget)
 - [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Kontroller i SQL Editor at alle tabeller har tableowner = postgres og rowsecurity = true etter 0012, og at innlogging og demo virker i produksjon
+- [ ] 2026-12-12 [manuell-test-m6](978-2026-12-12-17-15-41-manuell-test-m6.md) — kjør M6. Trinn 6 («neste uke følger valget») kan først sjekkes mandag 14.12
+- [ ] 2026-12-12 [manuell-test-m6](978-2026-12-12-17-15-41-manuell-test-m6.md) — last opp Word-fila med testresultatene og lenk til den fra manuell-testplan.md

@@ -1052,3 +1052,10 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Push den og lag en PR
 
+
+## 2026-12-12 17:08 — session `fdb91c94-070b-4d7e-aa01-7bf6c2890679`
+
+> Jeg skal nå gjøre M6 på manuelle tester. Her må jeg simulere at vi er på uke 8 så denne må gjøres manuelt. Kan du hjelpe meg med hvordan jeg skal få gjort denne testen?
+
+> ja, rett M6 i testplanen, så kan du ta bort resultater, da vi har en word-fil som vi har fulgt opp testingen i som vi skal laste opp. Er det dumt å laste opp en word-fil og ikke en MD fil?
+
