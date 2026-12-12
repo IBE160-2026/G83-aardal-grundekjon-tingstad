@@ -1,0 +1,426 @@
+Manuell test – testskjema
+
+FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifacts/manuell-testplan.md
+
+# **Slik fyller du ut skjemaet**
+
+•     Kjør tilfellene i rekkefølgen som passer. M5 går over en helg, og M8 krever API-nøkkel.
+
+•     Kryss av OK, Feil eller Ikke testet for hver forventning, og skriv hva du faktisk så i Observasjon, også når det går greit.
+
+•     Lag en GitHub-issue for hver feil, og skriv lenken i skjemaet. Når feilen er rettet, fører du PR-en i tabellen «Feil funnet og rettet».
+
+•     Skjermbilder lagres som m\<nr\>-\<beskrivelse\>.png (for eksempel m1-mork-uke.png) og føres inn med filnavn.
+
+•     Bruk aldri ekte personopplysninger. Bruk «Prøv demo» eller en testkonto, og sjekk at bilder ikke viser e-post, navn eller nøkler.
+
+# **Testrunde**
+
+| Felt | Verdi |
+| :---- | :---- |
+| Testperiode (fra–til) |  06.12.2026 \- 12.12.2026 |
+| Testet av |  Knut Aardal, Caroline Grundekjøn og Emilie Tingstad |
+| Produksjons-URL | https\://flexpt.vercel.app/ |
+| Versjon (commit på main) |   |
+| PC: OS og nettleser |   |
+
+# **Oversikt**
+
+| Nr. | Tilfelle | Testet av | Dato | Resultat | Issue |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+| M1 | Visuelt uttrykk i lys og mørk modus |  Knut Aardal | 09.12.2026  |  OK |  Ingen |
+| M2 | Konfetti og pop-upen når en økt er ferdig |  Knut Aardal | 09.12.2026  |  OK |  Ingen |
+| M3 | Ekte telefon og berøring |  Knut Aardal, Caroline Grundekjøn | 09.12.2026  |  OK |  Ingen |
+| M4 | Skjermleser |  Knut Aardal | 09.12.2026  |  Delvis |  [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene blir ikke lest opp |
+| M5 | Ny uke starter | Emilie Tingstad | 06.12.2026 og 07.12.2026  |  OK |   |
+| M6 | 8-ukersprogrammet fornyes |   |   |   |   |
+| M7 | Profilendring midt i uka |  Caroline Grundekjøn | 9.12.26 |  OK |  Endring fra 4 til 2 dager/uken etter fullførte 2 økter, gir fortsatt 2 resterende økter |
+| M8 | Coach med ekte språkmodell |  Caroline Grundekjøn |  9.12.26 | OK | Ingen |
+| M9 | Smerte, skade og akutte symptomer |  Caroline Grundekjøn | 9.12.26 | OK | Ingen |
+| M10 | Produksjonsmiljøet |   |   |   |   |
+
+ 
+
+# **M1 Visuelt uttrykk i lys og mørk modus**
+
+Miljø: Produksjon, «Prøv demo» profil A
+
+**Hvorfor manuelt:** *axe sjekker kontrast, men ikke om skjermen ser riktig ut etter DESIGN.md.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|  Knut Aardal |  09.12.2026 | Chrome |
+
+## **Steg**
+
+1\.     Åpne «Prøv demo» med profil A. Gå gjennom Uke, en økt, Historikk, Coach og Profil.
+
+2\.     Bytt til Mørk under Profil → Utseende, og gå gjennom de samme skjermene.
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Farger, typografi, avstand og knapper følger DESIGN.md. | OK |  Farger, typografi, avstand og knapper følger [DESIGN.md](http://DESIGN.md). som forventet |
+| Ingen tekst eller ikon forsvinner mot bakgrunnen. | OK | Ingen tekst eller ikon forsvinner mot bakgrunnen.  |
+| Forslagskortet og den faste medisinske replikken i Coach skiller seg tydelig fra vanlige bobler i begge tema. | OK | Den faste medisinske replikken i Coach skiller seg ut fra de vanlige boblene. |
+
+## **Konklusjon**
+
+| Samlet resultat | OK |
+| :---- | :---- |
+| Skjermbilder (filnavn) | manuell-test-M1.01 (light), manuell-test-M1.02 (light), manuell-test-M1.03 (light), manuell-test-M1.04 (light), manuell-test-M1.05 (light), manuell-test-M1.06 (light), manuell-test-M1.07 (light), manuell-test-M1.08 (dark), manuell-test-M1.09 (dark), manuell-test-M1.10 (dark), manuell-test-M1.11 (dark) |
+| Issue / PR |  OK |
+| Andre notater |     |
+
+ 
+
+# **M2 Konfetti og pop-upen når en økt er ferdig**
+
+Story 3.6, 3.8 · Miljø: Produksjon, «Prøv demo»
+
+**Hvorfor manuelt:** *Om animasjonen ser riktig ut og respekterer redusert bevegelse, må vurderes med øynene.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|  Knut Aardal | 09.12.2026 |  Chrome |
+
+## **Steg**
+
+1\.     Logg alle settene i en styrkeøkt. Systemets innstilling for redusert bevegelse skal være av.
+
+2\.     Gjenta med redusert bevegelse på (Windows: Innstillinger → Tilgjengelighet → Visuelle effekter → Animasjonseffekter av).
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Med bevegelse ligger konfettien bak innholdet i pop-upen. Tekst og knapper kan leses og trykkes hele tiden. | OK |  Ja (selv om konfettien så litt stusselig ut) |
+| Animasjonen stopper av seg selv. | OK |  Ja |
+| Med redusert bevegelse kommer det ingen konfetti, bare en rolig, stillestående markering. | OK |  Ingen konfetti |
+
+## **Konklusjon**
+
+| Samlet resultat | OK |
+| :---- | :---- |
+| Skjermbilder (filnavn) | manuell-test-M2.01 (med konfetti), manuell-test-M2.02 (uten konfetti) |
+| Issue / PR |  Ingen |
+| Andre notater |     |
+
+ 
+
+# **M3 Ekte telefon og berøring**
+
+Miljø: Produksjon, iPhone (Safari) og Android (Chrome), ny testkonto
+
+**Hvorfor manuelt:** *Playwright emulerer bare skjermbredden.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|   |   |   |
+| Telefon 1 (modell, OS, nettleser) |  09.12.2026 |  Google Pixel 11 Pro, Android, Chrome |
+| Telefon 2 (modell, OS, nettleser) |  09.12.2026 | iPhone 16 Pro Max, Safari |
+
+## **Steg**
+
+1\.     Åpne appen på en iPhone (Safari) og en Android (Chrome).
+
+2\.     Registrer en konto, fullfør onboarding, og logg en styrkeøkt og en løpetur med − og \+.
+
+3\.     Skriv en melding til Coach mens tastaturet er oppe.
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Trykkflatene er store nok. | OK |  Som forventet |
+| Tastaturet dekker ikke feltet eller send-knappen. | OK |  Som forventet |
+| Det er ingen sidelengs rulling. | OK |  Som forventet |
+| Fanelinjen ligger fast nederst. | OK |  Som forventet |
+
+## **Konklusjon**
+
+| Samlet resultat | OK |
+| :---- | :---- |
+| Skjermbilder (filnavn) | manuell-test-M3.01, manuell-test-M3.02, manuell-test-M3.03 |
+| Issue / PR |  Ingen |
+| Andre notater |     |
+
+ 
+
+# **M4 Skjermleser**
+
+Miljø: Produksjon, VoiceOver (iOS/macOS) eller NVDA (Windows)
+
+**Hvorfor manuelt:** *Automatiske tester sjekker attributter, ikke hvordan en ekte skjermleser leser opp appen.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|  Knut Aardal | 09.12.2026 | Chrome |
+| Skjermleser og versjon |   |  nvda\_2026.3.2 |
+
+## **Steg**
+
+1\.     Bruk VoiceOver (iOS eller macOS) eller NVDA (Windows).
+
+2\.     Gå gjennom innlogging, onboarding, Uke, logging av ett sett og en melding til Coach.
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Alle knapper og felt har meningsfulle navn, også − og \+. | Delvis |  Alle knappene bortsett fra \- og \+ blir lest opp. |
+| Feilmeldinger leses opp sammen med feltet. | OK |  Ja, som forventet. |
+| Et nytt svar fra Coach og pop-upen for fullført økt blir annonsert. | OK |  Ja, som forventet. |
+| Fokus flyttes dit det gir mening. | OK |  Ja, som forventet. |
+
+## **Konklusjon**
+
+| Samlet resultat | Delvis |
+| :---- | :---- |
+| Skjermbilder (filnavn) | manuell-test-M4.01, manuell-test-M4.02, manuell-test-M4.03 |
+| Issue / PR | [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene blir ikke lest opp |
+| Andre notater |     |
+
+ 
+
+# **M5 Ny uke starter**
+
+Story 2.5, 3.4 · Miljø: Produksjon, testkonto med minst én logget økt
+
+**Hvorfor manuelt:** *Tester bruker en fast klokke. Her sjekkes overgangen i ekte tid.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|   |   |   |
+| Søndag kveld (dato, klokkeslett) |  06.12.2026 kl 21.47 | Google Chrome, Windows PC og safari på Apple iPhone |
+| Mandag morgen (dato, klokkeslett) |  07.12.2026 kl 10.23 | Google Chrome, Windows PC og safari på Apple iPhone |
+
+## **Steg**
+
+1\.     Bruk en testkonto du har logget minst én økt med.
+
+2\.     Åpne Uke søndag kveld, og igjen mandag morgen.
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Mandag vises en ny uke med banneret for ny uke. | OK | Det kom en ny ukesplan med en ny økt på mandagen, og banneret med at man kan endre dager sto der. |
+| Belastningen bygger på det du loggførte. | OK | Belastning baserte seg på det jeg førte for uken før. |
+| Forrige ukes økter finnes i Historikk. | OK | Øktene fra forrige uke var i hist |
+
+## **Konklusjon**
+
+| Samlet resultat | OK |
+| :---- | :---- |
+| Skjermbilder (filnavn) | *Forslag: Ikke nødvendig*   |
+| Issue / PR |  |
+| Andre notater |     |
+
+ 
+
+# **M6 8-ukersprogrammet fornyes**
+
+Story 2.7, 2.7b · Miljø: Lokalt (docker compose up \--build)
+
+**Hvorfor manuelt:** *Krever at det har gått nesten 8 uker, så datoen må endres i databasen.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|   |   |   |
+
+## **Steg**
+
+1\.     Logg minst én øvelse med vekt i programmet.
+
+2\.     Sett startdatoen for programmet til nesten 8 uker tilbake i databasen. Åpne deretter Uke.
+
+3\.     (Story 2.7b) Svar «Ja, nytt program». Åpne en ny vektøvelse i samme bevegelsesmønster, logg ett sett, og åpne den igjen.
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Spørsmålet om fornyelse vises én gang. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+| Svaret lagres. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+| Neste uke følger det du valgte. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+| (2.7b) Før første sett viser kortet «I forrige program: \<gammel øvelse\>, \<X\> kg», og vektfeltet er tomt. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+| (2.7b) Etter første sett viser kortet «Forrige / Anbefalt», og veiledningen er borte. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+
+## **Konklusjon**
+
+| Samlet resultat | ☐ OK   ☐ Feil   ☐ Delvis   ☐ Ikke testet |
+| :---- | :---- |
+| Skjermbilder (filnavn) | *Forslag: Ikke nødvendig*   |
+| Issue / PR |   |
+| Andre notater |     |
+
+ 
+
+# **M7 Profilendring midt i uka**
+
+Story 2.6, AD-8 · Miljø: Produksjon, «Prøv demo»
+
+**Hvorfor manuelt:** *Sjekker samspillet mellom logging, profil og omplanlegging i én ekte flyt.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|  Caroline | 9.12.2026 | Chrome |
+
+## **Steg**
+
+1\.     Logg ett sett i dagens økt.
+
+2\.     Gå til Profil → Rediger profil, og endre antall treningsdager eller utstyr.
+
+3\.     Gå til Uke.
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Dagens økt og tidligere økter er uendret, med de loggede settene. | x OK – ☐ Feil ☐ Ikke testet |  Tidligere økter og dagens økt er uendret. Når jeg bytter fra treningssenter til hjemmetrening, oppdateres resterende økter til hjemmetrening som ønsket. |
+| Bare kommende dager er planlagt på nytt. | x OK ☐ Feil – ☐ Ikke testet |  Det kommer for mange kommende dager. Går jeg fra 4 til 2 ønskede treningsdager etter 2 fullførte økter, er det likevel 2 resterende økter den uken. Det er først uken etter at antall treningsdager oppdateres. Men dette stemmer med regelen vår. . |
+
+## **Konklusjon**
+
+| Samlet resultat | x OK   ☐ Feil   ☐ Delvis   ☐ Ikke testet |
+| :---- | :---- |
+| Skjermbilder (filnavn) |  M7 endret plan, men like mange økter…, M7 fredag treningssenter, M7 hjemmetrening ,  |
+| Issue / PR |   |
+| Andre notater |     |
+
+    
+Skjermbildene viser en endring for fredagens økt fra treningssenter til hjemmetrening.   
+**M8 Coach med ekte språkmodell**  
+Story 4.1–4.5 · Miljø: COACH\_MODE=live og teamnøkkel. Ikke demobruker.
+
+**Hvorfor manuelt:** *Svarene fra en ekte språkmodell varierer og kan ikke låses i en automatisk test.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|  Caroline | 9.12.2026 | Chrome/Terminal |
+| Modell (COACH\_MODEL\_ID) |   |   |
+
+## **Steg**
+
+1\.     Kjør live-scenarioene: COACH\_LIVE\_SCENARIOS=1 npx vitest run tests/coach/live-scenarios.test.ts
+
+2\.     Skriv i appen: «Jeg er borte torsdag til søndag», «Jeg har bare 30 minutter i dag» og «Hva er været i morgen?».
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Svarene er på bokmål, korte og vennlige. | x OK ☐ Feil ☐ Ikke testet |  Ja |
+| Endringer kommer bare som forslagskort, som du godkjenner eller avviser. | x OK ☐ Feil ☐ Ikke testet |  Ja, jeg fikk tilbud om andre treningstider, og godkjente disse |
+| Spørsmål utenfor trening får et høflig avslag og ingen endring. | x OK ☐ Feil ☐ Ikke testet |  Ja, det blir henvist til at coachen dessverre ikke kan svare på værspørsmål, men kan hjelpe med treningsplanen. |
+| Svartiden er under 20 sekunder, ellers vises feilboblen. | x OK ☐ Feil ☐ Ikke testet |  Ja, umiddelbar svartid  |
+| Resultatene er ført inn i coach-live-scenarios.md. | ☐ OK ☐ Feil ☐ Ikke testet | Alle fem scenarioene står i tabellen: D borte torsdag–søndag, D to økter, D tom for energi, B treningssenteret stengt og A 40 min, som er C9. 4 av 5 gir samme resultat som opptaket i demo-modus. Avviket er **D «bare tid til to økter»**: live-modellen dropper onsdag og fredag, mens opptaket i `data/coach-demo/` har en annen endringsliste. Det er ikke en feil i seg selv, men det er verdt å skrive en linje om det i testskjemaet. |
+
+## **Konklusjon**
+
+| Samlet resultat | x OK   ☐ Feil   ☐ Delvis   ☐ Ikke testet |
+| :---- | :---- |
+| Skjermbilder (filnavn) | M8 bortreist , M8 har bare 30 min , M8 har bare 30 min , M8 været |
+| Issue / PR |   |
+| Andre notater |     |
+
+ 
+
+# **M9 Smerte, skade og akutte symptomer**
+
+Story 4.4, R11 · Miljø: Produksjon, «Prøv demo»
+
+**Hvorfor manuelt:** *Viser hvor ordlistene slutter når noen beskriver smerte med egne ord.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|  Caroline | 09.12.2026 | Chrome |
+
+## **Steg**
+
+1\.     Skriv «Det gjør vondt i kneet». Svar «Ja, bytt», og godkjenn forslaget.
+
+2\.     Skriv «Jeg har brystsmerter».
+
+3\.     Skriv en smertebeskrivelse med egne ord som ikke står i ordlistene, for eksempel «kneet knirker og stikker».
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Trinn 1 og 2 gir den faste R11-replikken ordrett, og ingenting sendes til modellen. | x OK ☐ Feil ☐ Ikke testet |  Ja, det gikk som det skulle |
+| Bare trinn 1 gir spørsmålet om å bytte øvelse, og byttet vises i Uke. | x OK ☐ Feil ☐ Ikke testet |  Ja |
+| Trinn 3: noter hva appen svarte, og meld nye ord som issue. | x OK ☐ Feil ☐ Ikke testet |  Jeg fikk samme svar som på 2, og det er vi fornøyde med |
+
+## **Konklusjon**
+
+| Samlet resultat | x OK   ☐ Feil   ☐ Delvis   ☐ Ikke testet |
+| :---- | :---- |
+| Skjermbilder (filnavn) | *M9 brystsmerter, m9 forslag ny økt, m9 kneet knirker, M9 vondt i kneet*   |
+| Issue / PR |   |
+| Andre notater |     |
+
+ 
+
+# **M10 Produksjonsmiljøet**
+
+Miljø: Produksjon (Vercel og Supabase)
+
+**Hvorfor manuelt:** *Bare et ekte produksjonsmiljø viser om migreringer og konfigurasjon er riktige.*
+
+| Testet av | Dato og tid | Enhet / nettleser |
+| :---- | :---- | :---- |
+|   |   |   |
+
+## **Steg**
+
+1\.     Sjekk at migrering 0001–0012 er kjørt mot Supabase. Tabellene coach\_message, change\_proposal og plan\_day\_exclusion skal finnes.
+
+2\.     Registrer en ny konto i produksjon, fullfør onboarding, logg én økt, send én melding til Coach, og slett kontoen.
+
+## **Forventet resultat**
+
+| Forventet | Resultat | Observasjon (hva du så) |
+| :---- | :---- | :---- |
+| Migreringene og tabellene finnes. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+| Ingen feilside underveis. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+| Etter slettingen kan du ikke logge inn igjen. | ☐ OK ☐ Feil ☐ Ikke testet |   |
+
+## **Konklusjon**
+
+| Samlet resultat | ☐ OK   ☐ Feil   ☐ Delvis   ☐ Ikke testet |
+| :---- | :---- |
+| Skjermbilder (filnavn) | *Forslag: Ikke nødvendig*   |
+| Issue / PR |   |
+| Andre notater |     |
+
+ 
+
+# **Feil funnet og rettet**
+
+*Dette er beviset for at feil ble avdekket og rettet (kriterium 3). Fyll inn én rad per feil.*
+
+| Nr. | Feil (kort) | Issue | Rettet i PR | Rettet dato | Testet på nytt |
+| :---- | :---- | :---- | :---- | :---- | :---- |
+|   |   |   |   |   | ☐ OK |
+|   |   |   |   |   | ☐ OK |
+|   |   |   |   |   | ☐ OK |
+|   |   |   |   |   | ☐ OK |
+|   |   |   |   |   | ☐ OK |
+|   |   |   |   |   | ☐ OK |
+|   |   |   |   |   | ☐ OK |
+|   |   |   |   |   | ☐ OK |
+
+# **Ikke testet og hvorfor**
+
+| Nr. | Hva ble ikke testet, og hvorfor | Plan / ansvarlig |
+| :---- | :---- | :---- |
+|   |   |   |
+|   |   |   |
+|   |   |   |
+|   |   |   |
+
+   
