@@ -16,7 +16,7 @@ context:
 
 **Problem:** A logged session never ends. There is no effort, nothing is locked, Uke counts nothing, and progression (3.4) has no effort to read (FR7, FR4, FR5).
 
-**Approach:** «Fullfør økt» (Øktoversikt, and Løpelogg after the run is saved) opens «Hvor anstrengende var økta?» at `/okt/[slotId]/fullfor`, with three `effort-card`s and an optional note. «Fullfør» finishes the session log once, and it is locked from then on. The engine derives the session status, and auto-finishes a session at midnight at read time. Uke shows ✓ «Fullført» and counts finished sessions. A finished run calls `plan.api.recordFinishedSession` for the running goal (R14).
+**Approach:** «Fullfør økt» (Øktoversikt, and Løpelogg after the run is saved) opens «Hvor anstrengende var økta?» at `/okt/[slotId]/fullfor`, with three `effort-card`s and an optional note. «Fullfør» finishes the session log once, and it is locked from then on. The engine derives the session status, and auto-finishes a session at midnight at read time. Uke shows ✓ «Fullført» and counts finished sessions. A finished run reaches the running goal (R14): «Fullfør» calls `plan.api.recordFinishedSession`, and a run finished automatically at midnight is recorded when Uke is read (`recordGoalFromLogs`, code review Epic 3, epic-3-retro F1).
 
 ## Boundaries & Constraints
 
