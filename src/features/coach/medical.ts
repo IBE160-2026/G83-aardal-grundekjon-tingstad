@@ -8,7 +8,7 @@
 
 /** The fixed R11 reply, verbatim. */
 export const R11_REPLY =
-  "Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging.";
+  "Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging. Ved akutte symptomer, ring 113.";
 
 /** The swap question after the R11 reply, in the same muted style. */
 export const SWAP_QUESTION = "Vil du bytte øvelse?";

@@ -472,3 +472,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > jeg kan kode de resterende punktene
 
+> #115–#117 er nå flettet
+

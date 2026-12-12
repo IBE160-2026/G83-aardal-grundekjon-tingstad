@@ -103,7 +103,7 @@ describe("classifyMedical", () => {
 
   it("the R11 reply is the fixed text, with no exclamation mark", () => {
     expect(R11_REPLY).toBe(
-      "Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging.",
+      "Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging. Ved akutte symptomer, ring 113.",
     );
     expect(R11_REPLY).not.toContain("!");
   });

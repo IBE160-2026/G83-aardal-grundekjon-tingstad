@@ -162,7 +162,7 @@ test("chest pain gets the fixed medical reply and no swap question", async ({ pa
 
   await expect(
     chatLog(page).getByText(
-      "Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging.",
+      "Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging. Ved akutte symptomer, ring 113.",
     ),
   ).toBeVisible();
   await expect(page.getByText("Vil du bytte øvelse?")).toHaveCount(0);

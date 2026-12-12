@@ -1028,7 +1028,7 @@ So that the app never gives medical advice or changes my plan behind my back.
 
 **Given** any chat message
 **When** it is sent
-**Then** `classifyMedical` runs before any provider; on a match the fixed R11 reply «Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging.» is shown in a `chat-bubble-pain` (muted, no accent, no exclamation marks), the message is not sent to any provider, and the plan is unchanged (FR13, R11, NFR4, UX-DR24, UX-DR27)
+**Then** `classifyMedical` runs before any provider; on a match the fixed R11 reply «Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging. Ved akutte symptomer, ring 113.» is shown in a `chat-bubble-pain` (muted, no accent, no exclamation marks), the message is not sent to any provider, and the plan is unchanged (FR13, R11, NFR4, UX-DR24, UX-DR27)
 
 **Given** pain or injury with a recognised body part that has exercises in the current week, and no acute symptom
 **When** the fixed reply is shown
