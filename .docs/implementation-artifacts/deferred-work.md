@@ -1,18 +1,22 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-1-runnable-project-skeleton.md`
   summary: Add a CI workflow (GitHub Actions) that runs lint, format check, typecheck, Vitest and Playwright on every pull request.
   evidence: `.github/` does not exist; checks run only by hand, so nothing enforces "ESLint + Prettier pass before every PR" (epic context) or gives PR evidence for the process criteria. Not part of Story 1.1's acceptance criteria.
+  resolved: 2026-11-25, PR #28 added `.github/workflows/ci.yml`; it now also runs `docker compose up` as the examiner does (Epic 1 retro action 3, 2026-12-12).
 
 - source_spec: `.docs/implementation-artifacts/spec-1-2-register-log-in-and-log-out.md`
   summary: Limit login and registration attempts (for example 5 failures per email and IP in 15 minutes, «For mange forsøk. Prøv igjen om litt.») before the app is published in Story 1.6.
   evidence: Better Auth runs its rate limiter only in its HTTP router (`onRequestRateLimit` in `better-auth/dist/api/index.mjs`); Story 1.2 calls `auth.api.*` from Server Actions, so password guessing is unlimited. Deferred by Knut on 2026-11-25 as a documented tradeoff. Not built in Story 1.6 (decision 2026-11-26): kept as a known limit in the README.
+  decision: Group meeting 2026-12-12 (`.docs/mote-2026-12-12.md`, point 3): stays out of v1, listed with the other known limits in README «Kjente begrensninger».
 
 - source_spec: `.docs/implementation-artifacts/spec-1-6-publish-the-app.md`
   summary: Confirm on the published URL that registration and login work with the Better Auth base URL from `resolveBaseUrl` (Story 1.6 added the fallback to `VERCEL_PROJECT_PRODUCTION_URL`).
   evidence: The code path is unit-tested, but only the published app proves it. Settled by the manual check in Story 1.6.
+  resolved: 2026-12-12, manual case M10 against production passed registration, login and login after deletion (`.logs/emilie-tingstad/978-2026-12-12-17-15-41-manuell-test-m6.md`).
 
 - source_spec: `.docs/implementation-artifacts/spec-1-4-try-the-demo.md`
   summary: Limit how many demo users can be created (per IP, or a global cap) before the app is published in Story 1.6, alongside the login rate limit.
   evidence: `startDemoAction` creates a user, account, session and profile row on every POST; the double-click guard is client-only, so a script (or a no-JS double press) can grow the `user` table without bound for 24 h at a time. Same root cause as the deferred login limit: `auth.api.*` from Server Actions bypasses Better Auth's HTTP rate limiter.
+  decision: Group meeting 2026-12-12 (point 3): stays out of v1, listed in README «Kjente begrensninger».
 
 - source_spec: `.docs/implementation-artifacts/spec-1-5-delete-my-account.md`
   summary: Add a test that a failed account deletion shows its error message (`role="alert"`) inside the dialog and keeps the dialog open.
@@ -31,12 +35,14 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-1-talk-to-the-coach.md`
   summary: Messages over the daily limit are still stored (user message plus limit reply), so the limit stops provider calls but not database writes.
   evidence: `claim` inserts before `countCoachMessage` in `src/features/coach/chat.ts`. Same root cause as the deferred Epic 1 rate limiting.
+  decision: Group meeting 2026-12-12 (point 3): stays out of v1, listed in README «Kjente begrensninger».
 
 ## Deferred from: code review of Epic 2, part 1 (2026-12-03)
 
 - source_spec: `.docs/implementation-artifacts/spec-2-6-edit-my-profile-and-running-goal.md`
   summary: A longest run lowered after the week's last easy short run (or after a logged long run) leaves no run planned from the new profile; the next week copies the old distance, and `progressRuns` never lowers a distance, so it can exceed the R7 limit.
   evidence: `generateNextWeek` copies `earlierRuns.findLast(...)` in `src/shared/engine/plan.ts`. Found while fixing the review findings; needs a decision: copy and cap at the limit, or use the starting distance. See [code-review-epic-2.md](code-review-epic-2.md).
+  decision: Group meeting 2026-12-12 chose the starting distance from the new profile, then changed it the same evening to a known limit in v1: the engine cannot tell that the longest run was lowered without a new column (`profile.longest_run_changed_on`) and migration, and comparing with the profile value would reset normal progression. Listed in README «Kjente begrensninger» (GH-120).
 
 ## Deferred from: code review of Epic 2, part 2a (2026-12-03)
 

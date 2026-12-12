@@ -152,9 +152,14 @@ Supabases direkte tilkobling kan være bare IPv6 på gratisplanen. Når den ikke
 5. Deploy. Registrer deg, logg ut, logg inn og prøv **Prøv demo** på den publiserte URL-en. Slett testkontoen etterpå.
 6. Skriv URL-en øverst i dette avsnittet.
 
-### Kjent begrensning
+### Kjente begrensninger
 
-Innlogging, registrering og «Prøv demo» har ingen grense for antall forsøk (Better Auths grense gjelder bare dets egne HTTP-endepunkter, ikke Server Actions). Det er en bevisst avgrensning i versjon 1, og den er ført i `.docs/implementation-artifacts/deferred-work.md`. Bruk ikke passord du bruker andre steder når du tester den publiserte appen.
+Dette er bevisste avgrensninger i versjon 1 (gruppemøtet 2026-12-12, [referat](.docs/mote-2026-12-12.md)). De er også ført i `.docs/implementation-artifacts/deferred-work.md`.
+
+- **Ingen grense for antall forsøk.** Innlogging, registrering og «Prøv demo» har ingen grense for antall forsøk, så et skript kan gjette passord eller lage mange demobrukere. Bruk ikke passord du bruker andre steder når du tester den publiserte appen.
+- **Meldinger over coachens dagsgrense lagres.** Grensen stopper kallene til språkmodellen, men meldingen og det faste svaret lagres likevel i databasen.
+- **Felles årsak til de to over:** Better Auths grense gjelder bare dets egne HTTP-endepunkter. Appen kaller Better Auth og databasen fra Server Actions, som går utenom den grensen. En egen grense for Server Actions er ikke bygget.
+- **Senket lengste løpetur sent i uka.** Senker du lengste løpetur i profilen etter ukas siste rolige tur eller lange tur, kopierer neste uke den gamle distansen for den turtypen. Resten av uka planlegges med den nye verdien, men appen lagrer ikke når lengste løpetur ble endret, og vanlig progresjon gjør at den ikke kan sammenligne med profilverdien. Å rette det krever en ny kolonne og en migrering. Endre profilen før ukas løpeturer, eller juster distansen med coachen.
 
 ## Utvikling
 
