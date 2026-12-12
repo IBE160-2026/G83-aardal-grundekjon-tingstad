@@ -451,3 +451,16 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > rett CI-feilen og gi filene nye navn på en egen branch
 
+> push loggen og sjekk CI
+
+> Hvor kan jeg sjekk at CI også blir grønn på main etterpå? Ser jeg dette i github eller vs code?
+
+
+## 2026-12-12 19:34 — session `ceca364e-b897-46e8-975a-9a0f7bbdfad6`
+
+> hvordan bør jeg gå frem for å håndtere punktene i issues.md?
+
+> ja, start rydderunden
+
+> ja, commit og lag PR
+
