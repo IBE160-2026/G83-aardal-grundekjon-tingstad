@@ -745,8 +745,8 @@ So that next week's plan matches how I'm doing.
 **When** I return to Uke
 **Then** its `day-row` shows ✓ «Fullført», the counter «X av Y økter» counts finished sessions, and the new-week banner is gone for the rest of the week (FR4, FR5)
 
-**Given** a finished run
-**When** `logging` calls `plan.api.recordFinishedSession`
+**Given** a finished run, finished with «Fullfør» or automatically at midnight
+**When** `logging` calls `plan.api.recordFinishedSession`, or Uke is read after midnight (`recordGoalFromLogs`)
 **Then** the engine's check sets "running goal reached" on the program at the first completed run of at least the goal distance (R14, AD-7)
 
 **Given** the engine

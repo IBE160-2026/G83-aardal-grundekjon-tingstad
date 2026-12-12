@@ -61,7 +61,7 @@ context:
 - [x] `.env.example` -- production notes without real values -- NFR3
 - [x] `README.md` -- «Publisert app»: URL (placeholder until verified), Supabase pause note, environment table, `DATABASE_DIRECT_URL=... npm run db:migrate`, Vercel and Supabase checklist, known limits (no attempt limit) -- AC 2, 3, 5
 - [x] `.docs/sensorveiledning-sporbarhet.md`, `deferred-work.md`, `sprint-status.yaml` -- update status and the resolved entry -- CLAUDE.md
-- [ ] Team (manual): create Supabase project, Vercel project from `main`, set variables, run the migration, then give the URL -- cannot be done by the agent
+- [x] Team (manual): create Supabase project, Vercel project from `main`, set variables, run the migration, then give the URL -- cannot be done by the agent
 
 **Acceptance Criteria:**
 - Given the repo and its history, when searched for keys, passwords and connection strings, then none is real (`git grep` and `git log -p` find only placeholders)
