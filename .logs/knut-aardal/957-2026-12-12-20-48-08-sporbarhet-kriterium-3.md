@@ -29,3 +29,33 @@ Oppdatere `sensorveiledning-sporbarhet.md`: sette kriterium 3 til ✅ hvis bevis
 ### Åpne punkter
 - Sett raden «Manuelle testplaner» (kriterium 3) til ✅ når M8-liveresultatene er i `coach-live-scenarios.md`, M9 er kjørt på nytt med 113-setningen, og M6, M10, skjermbildene til M7–M9 og commit/PC står i `testskjema.md`.
 - Avklar med Caroline at M8 i `testskjema.md` (OK 09.12) stemmer, når `coach-live-scenarios.md` sier at live-scenarioene ikke er kjørt.
+
+## 2026-12-12 kl. 21:01 — Knut Aardal
+
+### Oppgave
+Fortsette med statusene i `sensorveiledning-sporbarhet.md` for kriterium 1, 2, 4, 5 og 6 etter at PR #122 var merget.
+
+### Prompts
+> hva er da neste oppgave?
+
+> ja [på spørsmålet om å gå videre med statusene for kriterium 1, 2, 4, 5 og 6 når #122 er merget]
+
+### Plan
+- Sjekke at #122 er merget, oppdatere `main` og lage branchen `docs/sporbarhet-krit-1-2-4-5-6`.
+- Vurdere hver 🟨-rad mot bevisene: README (skjermbilder, kjente begrensninger), PRD §6 og §7, tomtilstand i Historikk, `tab-bar.tsx`, axe i E2E-testene, `testskjema.md`, promptloggene og tall for commits og PR-er.
+
+### Resultat
+- Commit `10b9d87` på `docs/sporbarhet-krit-1-2-4-5-6`.
+- Satt til ✅ (17 rader): kriterium 2 (alle fire), kriterium 4 (visuelt uttrykk, navigasjon, tilgjengelighet), kriterium 5 (konfigurasjon), kriterium 1 (alle unntatt commit-historikk) og kriterium 6 (README-skjermbilde, testbrukere). Hver rad har fått en «Status 2026-12-12»-setning med bevisene.
+- Fortsatt 🟨, med årsak skrevet i raden:
+  - Skjermstørrelser (krit. 4): designsjekken av fanetekster som brytes med bindestrek ved 320 px og 200 % tekst er ikke avgjort.
+  - Lesbar kode (krit. 5): dupliseringen retroene fant (alert-markup, etiketter) er ikke fjernet.
+  - Jevn commit-historikk (krit. 1): det meste av koden kom i uke 48–49; kan ikke rettes i etterkant, skal forklares i refleksjonsrapporten.
+  - Installasjon fra ren klone (krit. 6): ikke gjort.
+- Oppdaterte tall: commits på `main` uten merger Knut 260, Caroline 195, Emilie 158, Bård 4; mergede PR-er Knut 48, Caroline 38, Emilie 32; 98 sesjonslogger.
+- Raden for kriterium 4 «Konsistent visuelt uttrykk» har en eldre setning om at komponentene gjenstår; den er stående, og den nye oppføringen sier at den er utdatert.
+- Lukket punktet om å oppdatere statusene fra 🟨 til ✅ i `issues.md`. De fire radene som står igjen, er dekket av punkter som allerede er åpne der.
+
+### Åpne punkter
+Ingen nye. De fire 🟨-radene følger punktene som allerede står i `issues.md` (fanetekster, retrotiltak, ren klone, refleksjonsrapport) og punktet om manuelle tester fra økten over.
+

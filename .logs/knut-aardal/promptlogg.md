@@ -487,3 +487,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, push og lag PR
 
+> hva er da neste oppgave?
+
+> ja
+
