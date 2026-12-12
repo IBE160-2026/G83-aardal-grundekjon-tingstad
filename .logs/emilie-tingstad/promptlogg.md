@@ -1059,3 +1059,44 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > ja, rett M6 i testplanen, så kan du ta bort resultater, da vi har en word-fil som vi har fulgt opp testingen i som vi skal laste opp. Er det dumt å laste opp en word-fil og ikke en MD fil?
 
+> Jeg har åpnet docker på PCen. Skal jeg skrive dette i terminalen her: "docker compose up --build" eller gjøre noe inne i docker appen?
+
+> docker compose up --build
+
+> Vent, jeg limte den inn i chatten istedenfor terminalen med uhell
+
+> stopp
+
+> Fikk ikke opp helt det jeg forventet, men har fått dette og det er jo ut som den er ready. hva tenker du? 
+>
+> <pasted_content id="d7b0">
+> Container g83-aardal-grundekjon-tingstad-migrate-1 Exited 
+> app-1      | ▲ Next.js 16.4.6
+> app-1      | - Local:         http://localhost:3000
+> app-1      | - Network:       http://0.0.0.0:3000
+> app-1      | ✓ Ready in 0ms
+> app-1      | ✓ Running next.config took 3ms
+> </pasted_content id="d7b0">
+
+> fikk update 0
+
+> Fikk dette da jeg sendte den istad, men det kan hende jeg skrev inn feil som ID, det var litt vanskelig å skjønne:
+>
+> <pasted_content id="d7b0">
+> flexpt=# SELECT id, email FROM "user" ORDER BY created_at DESC LIMIT 3;
+>                 id                |            email             
+> ----------------------------------+------------------------------
+>  ET9EhMBDOMLuMc1UgXR1TSdHhDpmY90w | test@test.no
+>  B9I94lzqd3Veh6He8noS69jvjXjdJ62i | e2e-c928eccd-792@flexpt.test
+>  DRdINTVmTotuh0SEoI9mlaKXigG80Kj0 | e2e-ca97b484-96f@flexpt.test
+> (3 rows)
+> </pasted_content id="d7b0">
+
+> fikk update 1, kortet vises nå. Men det ser ut som det bare ble en økt per uke istedenfor 3 som jeg valgte.
+
+> Ups, jeg svarte på kortet med engang, altså før jeg fullførte dagens økt.
+
+> Det ser helt likt ut som istad, med kun en økt for denne uka etter det har blitt laget nytt program, men det gir jo mening sidet er lørdag
+
+> Alle viser "I forrige program" men dette går ikke bort når man logger et sett, også går inn i programmet igjen, men er det nødvendig at det skal gå bort når det fortsatt er samme økta?
+
