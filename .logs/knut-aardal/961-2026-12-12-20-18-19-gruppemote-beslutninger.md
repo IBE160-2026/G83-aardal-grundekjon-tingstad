@@ -39,3 +39,22 @@ Lage en liste over beslutningene som gruppa må ta, og deretter gjennomføre gru
 - Legg inn et M1-skjermbilde i README.
 - Legg skjermbilder av appen i `reflection-report.md`.
 - Bekreft hvem som koder punkt 1–4 (foreslått Knut).
+
+## 2026-12-12 kl. 20:23 — Knut Aardal
+
+### Oppgave
+Føre inn hvem som koder møtepunktene 1–4.
+
+### Prompts
+> jeg kan kode de resterende punktene
+
+### Plan
+- Endre «Knut (foreslått)» til «Knut» i oppgavetabellen og notere det under punkt 8 i referatet.
+- Lukke punktet i `issues.md`.
+
+### Resultat
+- Commit `aa67574` på `docs/mote-2026-12-12` (PR #116), flettet videre inn i `docs/readme-screenshot` (PR #117).
+- Punktet «Bekreft hvem som koder møtepunktene 1–4» er lukket i `issues.md`.
+
+### Åpne punkter
+Ingen nye. Punktene 1–4 står fortsatt åpne i `issues.md` til de er kodet.

@@ -8,6 +8,13 @@ Repoet inneholder gruppens applikasjon og dokumentasjon av utvikling, testing og
 
 **Flex PT** er en mobil-først treningsapp med en KI-coach. Appen lager en ukeplan for styrke eller løping ut fra målet ditt, lar deg logge øktene sett for sett, og justerer planen sammen med deg når uka endrer seg. Den er laget for travle folk som vil ha fremgang og struktur uten et stivt program.
 
+<p>
+  <img src="tests/manual-testing/manuell-test-m1-03-light.png" alt="Uke-skjermen i lys modus: ukeplanen med en fullført økt, neste økt og hviledager" width="280">
+  <img src="tests/manual-testing/manuell-test-m1-08-dark.png" alt="Uke-skjermen i mørk modus: den samme ukeplanen" width="280">
+</p>
+
+_Uke-skjermen i lys og mørk modus (demoprofil A, fra manuell test M1)._
+
 Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publisering, øvelsesbibliotek, planmotor, Uke-skjermen med ukeplanen, onboarding, ny uke, redigering av profilen, 8-ukers styrkeprogram, logging av styrke- og løpeøkter, fullføring av økter, progresjon fra loggene, forrige og anbefalt vekt og pace, pop-up etter økta med konfetti, treningshistorikk, chat med coachen, forslag til planendringer som du godkjenner eller avviser, et trygt fast svar ved smerte og symptomer og innspilte coach-scenarier i demo, er på plass (Story 1.1–1.6, 2.1–2.7, 3.1–3.8, 4.1–4.5). Alle epics og stories står i [epics.md](.docs/planning-artifacts/epics.md).
 
 ## Medlemmer

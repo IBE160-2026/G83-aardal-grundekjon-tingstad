@@ -84,6 +84,6 @@
 - [ ] 2026-12-12 [ci-prettier-manuell-test-filnavn](963-2026-12-12-19-20-45-ci-prettier-manuell-test-filnavn.md) — Oppdater statusene i `sensorveiledning-sporbarhet.md` fra 🟨 til ✅ der kravet er oppfylt
 - [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Implementer 113-setningen i det faste medisinske svaret (`medical.ts`), oppdater FR13 og forventningen i M9, egen PR
 - [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Samle kjente begrensninger (innlogging, registrering, demobrukere, coachgrense) i ett avsnitt i README
-- [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Legg inn et M1-skjermbilde i README (kriterium 6)
+- [x] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Legg inn et M1-skjermbilde i README (kriterium 6) (løst 2026-12-12: [readme-skjermbilde](960-2026-12-12-20-21-30-readme-skjermbilde.md))
 - [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Legg skjermbilder av appen i `reflection-report.md` (`[SPØR: skjermbilder av appen?]`)
-- [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Bekreft hvem som koder møtepunktene 1–4 (foreslått Knut)
+- [x] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Bekreft hvem som koder møtepunktene 1–4 (foreslått Knut) (løst 2026-12-12: Knut koder dem, ført inn i `.docs/mote-2026-12-12.md`)
