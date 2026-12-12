@@ -1110,3 +1110,5 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 ## 2026-12-12 18:15 — session `fdb91c94-070b-4d7e-aa01-7bf6c2890679`
 
 > bytt tilbake og push loggene
+> ja, lag PR for loggene
+
