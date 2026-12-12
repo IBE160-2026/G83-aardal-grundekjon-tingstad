@@ -464,3 +464,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, commit og lag PR
 
+> lag en liste over beslutningene til gruppemøtet
+
+> Vi ønsker å gjennomføre gruppemøtet nå og gå igjennom punkt for punkt. Kom gjerne med din anbefaling til løsning
+
