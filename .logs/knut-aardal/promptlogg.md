@@ -455,3 +455,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > lag GitHub-issuen for M4-feilen
 
+> fiks M4-feilen i issue #111
+
