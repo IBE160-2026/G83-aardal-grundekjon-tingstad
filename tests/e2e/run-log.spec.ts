@@ -81,9 +81,16 @@ test.describe("logging a run (Story 3.2)", () => {
     // The steppers: 0,1 km and 5 seconds per press.
     await page.getByRole("button", { name: "Øk distanse med 0,1 km" }).click();
     await expect(distance(page)).toHaveValue("0,1");
+    // Issue #111: the new value is read out, since focus stays on the button.
+    await expect(
+      page.locator('[aria-live="polite"]', { hasText: "Distanse (km): 0,1" }),
+    ).toHaveCount(1);
     await duration(page).fill("25:00");
     await page.getByRole("button", { name: "Øk tid med 5 sekunder" }).click();
     await expect(duration(page)).toHaveValue("25:05");
+    await expect(
+      page.locator('[aria-live="polite"]', { hasText: "Tid (min:sek): 25:05" }),
+    ).toHaveCount(1);
 
     await distance(page).fill("4,2");
     await page.getByRole("button", { name: "Fullfør økt" }).click();
