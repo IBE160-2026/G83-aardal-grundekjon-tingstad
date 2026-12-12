@@ -69,7 +69,7 @@ Miljø: Produksjon, «Prøv demo» profil A
 
 | Samlet resultat | OK |
 | :---- | :---- |
-| Skjermbilder (filnavn) | manuell-test-M1.01 (light), manuell-test-M1.02 (light), manuell-test-M1.03 (light), manuell-test-M1.04 (light), manuell-test-M1.05 (light), manuell-test-M1.06 (light), manuell-test-M1.07 (light), manuell-test-M1.08 (dark), manuell-test-M1.09 (dark), manuell-test-M1.10 (dark), manuell-test-M1.11 (dark) |
+| Skjermbilder (filnavn) | manuell-test-m1-01-light.png, manuell-test-m1-02-light.png, manuell-test-m1-03-light.png, manuell-test-m1-04-light.png, manuell-test-m1-05-light.png, manuell-test-m1-06-light.png, manuell-test-m1-07-light.png, manuell-test-m1-08-dark.png, manuell-test-m1-09-dark.png, manuell-test-m1-10-dark.png, manuell-test-m1-11-dark.png |
 | Issue / PR |  OK |
 | Andre notater |     |
 
@@ -103,7 +103,7 @@ Story 3.6, 3.8 · Miljø: Produksjon, «Prøv demo»
 
 | Samlet resultat | OK |
 | :---- | :---- |
-| Skjermbilder (filnavn) | manuell-test-M2.01 (med konfetti), manuell-test-M2.02 (uten konfetti) |
+| Skjermbilder (filnavn) | manuell-test-m2-01-med-konfetti.png, manuell-test-m2-02-uten-konfetti.png |
 | Issue / PR |  Ingen |
 | Andre notater |     |
 
@@ -142,7 +142,7 @@ Miljø: Produksjon, iPhone (Safari) og Android (Chrome), ny testkonto
 
 | Samlet resultat | OK |
 | :---- | :---- |
-| Skjermbilder (filnavn) | manuell-test-M3.01, manuell-test-M3.02, manuell-test-M3.03 |
+| Skjermbilder (filnavn) | manuell-test-m3-01.png, manuell-test-m3-02.png, manuell-test-m3-03.png |
 | Issue / PR |  Ingen |
 | Andre notater |     |
 
@@ -178,7 +178,7 @@ Miljø: Produksjon, VoiceOver (iOS/macOS) eller NVDA (Windows)
 
 | Samlet resultat | OK (Delvis 09.12, OK etter retest 12.12) |
 | :---- | :---- |
-| Skjermbilder (filnavn) | manuell-test-M4.01, manuell-test-M4.02, manuell-test-M4.03 |
+| Skjermbilder (filnavn) | manuell-test-m4-01.png, manuell-test-m4-02.png, manuell-test-m4-03.png |
 | Issue / PR | [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene ble ikke lest opp, rettet i [#112](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/112) |
 | Andre notater |     |
 
