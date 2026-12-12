@@ -468,3 +468,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > Vi ønsker å gjennomføre gruppemøtet nå og gå igjennom punkt for punkt. Kom gjerne med din anbefaling til løsning
 
+> ja
+
