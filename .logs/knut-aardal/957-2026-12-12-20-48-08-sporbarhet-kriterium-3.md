@@ -40,12 +40,14 @@ Fortsette med statusene i `sensorveiledning-sporbarhet.md` for kriterium 1, 2, 4
 
 > ja [på spørsmålet om å gå videre med statusene for kriterium 1, 2, 4, 5 og 6 når #122 er merget]
 
+> ja, push og lag PR
+
 ### Plan
 - Sjekke at #122 er merget, oppdatere `main` og lage branchen `docs/sporbarhet-krit-1-2-4-5-6`.
 - Vurdere hver 🟨-rad mot bevisene: README (skjermbilder, kjente begrensninger), PRD §6 og §7, tomtilstand i Historikk, `tab-bar.tsx`, axe i E2E-testene, `testskjema.md`, promptloggene og tall for commits og PR-er.
 
 ### Resultat
-- Commit `10b9d87` på `docs/sporbarhet-krit-1-2-4-5-6`.
+- Commit `10b9d87` på `docs/sporbarhet-krit-1-2-4-5-6`, pushet og åpnet som [PR #123](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/123).
 - Satt til ✅ (17 rader): kriterium 2 (alle fire), kriterium 4 (visuelt uttrykk, navigasjon, tilgjengelighet), kriterium 5 (konfigurasjon), kriterium 1 (alle unntatt commit-historikk) og kriterium 6 (README-skjermbilde, testbrukere). Hver rad har fått en «Status 2026-12-12»-setning med bevisene.
 - Fortsatt 🟨, med årsak skrevet i raden:
   - Skjermstørrelser (krit. 4): designsjekken av fanetekster som brytes med bindestrek ved 320 px og 200 % tekst er ikke avgjort.

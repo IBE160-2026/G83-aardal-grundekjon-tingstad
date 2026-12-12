@@ -491,3 +491,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja
 
+> ja, push og lag PR
+
