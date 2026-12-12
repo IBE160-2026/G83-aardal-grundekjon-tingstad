@@ -1100,3 +1100,7 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Alle viser "I forrige program" men dette går ikke bort når man logger et sett, også går inn i programmet igjen, men er det nødvendig at det skal gå bort når det fortsatt er samme økta?
 
+> Fint. La oss se på M10 før vi comitter noe.
+
+> fikk 13 og ingen rader. Fikk opp denne feilmeldingen når jeg slettet kontoen og prøvde å logge inn med samme igjen: "Feil e-post eller passord."
+
