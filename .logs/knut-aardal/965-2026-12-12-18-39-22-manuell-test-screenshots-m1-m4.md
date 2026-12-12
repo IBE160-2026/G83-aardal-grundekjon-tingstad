@@ -12,6 +12,8 @@ Hente siste endringer. `git pull` feilet fordi fjernbranchen `docs/logg-sensorve
 
 > ja [på spørsmålet om å lage en ny branch for promptloggen og `tests/manual-testing/` og skrive sesjonsloggen der]
 
+> ta med manuell test - testskjema.md også
+
 ### Plan
 - Første `git checkout main` ble stoppet av ukommitterte endringer i `promptlogg.md`. Stashet fila, byttet til `main`, pullet og hentet stashen tilbake.
 - Laget branchen `docs/manuell-test-screenshots-m1-m4` og committet skjermbildene der.
@@ -20,6 +22,7 @@ Hente siste endringer. `git pull` feilet fordi fjernbranchen `docs/logg-sensorve
 ### Resultat
 - `main` spolt fram `4b7f67d..5f98eb0` (32 commits). Stashen kom tilbake uten konflikt.
 - Commit `fd72b92` på `docs/manuell-test-screenshots-m1-m4`: 19 skjermbilder i `tests/manual-testing/` (M1.01–M1.11 lys/mørk, M2.01–M2.02 med/uten konfetti, M3.01–M3.03, M4.01–M4.03).
+- La også til `tests/manual-testing/Manuell test – testskjema.md` (utfylt testskjema: M1–M5 og M7–M9 testet, M4 «Delvis» fordi − og + ikke leses opp, M6 og M10 ikke testet).
 - Skjermbildene ligger i `tests/manual-testing/`, ikke i `.docs/implementation-artifacts/screenshots/` som foreslått i [manual-test-m1-screenshots](967-2026-12-06-20-05-44-manual-test-m1-screenshots.md). Punktet i `issues.md` er derfor ikke lukket.
 - Ikke pushet.
 

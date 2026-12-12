@@ -449,3 +449,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja
 
+> ta med manuell test - testskjema.md også
+
