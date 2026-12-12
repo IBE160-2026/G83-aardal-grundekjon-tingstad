@@ -19,7 +19,7 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 | Felt | Verdi |
 | :---- | :---- |
 | Testperiode (fra–til) |  06.12.2026 \- 12.12.2026 |
-| Testet av |  Knut Ardal, Caroline Grundekjøn og Emilie Tingstad |
+| Testet av |  Knut Aardal, Caroline Grundekjøn og Emilie Tingstad |
 | Produksjons-URL | https\://flexpt.vercel.app/ |
 | Versjon (commit på main) |   |
 | PC: OS og nettleser |   |
@@ -142,7 +142,7 @@ Miljø: Produksjon, iPhone (Safari) og Android (Chrome), ny testkonto
 
 | Samlet resultat | OK |
 | :---- | :---- |
-| Skjermbilder (filnavn) | manuell-test-M3.01, manuell-test-M3.03, manuell-test-M3.03 |
+| Skjermbilder (filnavn) | manuell-test-M3.01, manuell-test-M3.02, manuell-test-M3.03 |
 | Issue / PR |  Ingen |
 | Andre notater |     |
 
@@ -357,7 +357,7 @@ Story 4.4, R11 · Miljø: Produksjon, «Prøv demo»
 
 ## **Konklusjon**
 
-| Samlet resultat | ☐ OK   ☐ Feil   ☐ Delvis   ☐ Ikke testet |
+| Samlet resultat | x OK   ☐ Feil   ☐ Delvis   ☐ Ikke testet |
 | :---- | :---- |
 | Skjermbilder (filnavn) | *M9 brystsmerter, m9 forslag ny økt, m9 kneet knirker, M9 vondt i kneet*   |
 | Issue / PR |   |
