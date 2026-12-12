@@ -87,3 +87,5 @@
 - [x] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Legg inn et M1-skjermbilde i README (kriterium 6) (løst 2026-12-12: [readme-skjermbilde](960-2026-12-12-20-21-30-readme-skjermbilde.md))
 - [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Legg skjermbilder av appen i `reflection-report.md` (`[SPØR: skjermbilder av appen?]`)
 - [x] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Bekreft hvem som koder møtepunktene 1–4 (foreslått Knut) (løst 2026-12-12: Knut koder dem, ført inn i `.docs/mote-2026-12-12.md`)
+- [ ] 2026-12-12 [sporbarhet-kriterium-3](957-2026-12-12-20-48-08-sporbarhet-kriterium-3.md) — Sett raden «Manuelle testplaner» (kriterium 3) til ✅ når M8-liveresultatene, M9 med 113-setningen og M6/M10/skjermbilder/commit/PC er ført inn
+- [ ] 2026-12-12 [sporbarhet-kriterium-3](957-2026-12-12-20-48-08-sporbarhet-kriterium-3.md) — Avklar med Caroline at M8 OK i `testskjema.md` stemmer, når `coach-live-scenarios.md` sier «Ikke kjørt ennå»
