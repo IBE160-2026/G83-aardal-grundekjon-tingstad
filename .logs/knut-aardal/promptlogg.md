@@ -442,3 +442,12 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja
 
+> Hva med test M5? er den gjennomført?
+
+
+## 2026-12-12 19:12 — session `714ed444-3aa2-4e08-b052-ee22cf36be7e`
+
+> Anta at de manuelle testene er ferdig gjennomført og bestått, og tilhørende skjermbilder er lastet opp. Hvordan vurderer du måloppnåelse av kriteriene i sensorveiledningen baser på det vi har laget så langt? Vi har fulgt foreleser sitt tempo i utarbeidelsen og kunne derfor ikke ha startet å generere koden for de fire epicsene før i uke 48
+
+> rett CI-feilen og gi filene nye navn på en egen branch
+
