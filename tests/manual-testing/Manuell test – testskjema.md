@@ -31,7 +31,7 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 | M1 | Visuelt uttrykk i lys og mørk modus |  Knut Aardal | 09.12.2026  |  OK |  Ingen |
 | M2 | Konfetti og pop-upen når en økt er ferdig |  Knut Aardal | 09.12.2026  |  OK |  Ingen |
 | M3 | Ekte telefon og berøring |  Knut Aardal, Caroline Grundekjøn | 09.12.2026  |  OK |  Ingen |
-| M4 | Skjermleser |  Knut Aardal | 09.12.2026  |  Delvis |  [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene blir ikke lest opp |
+| M4 | Skjermleser |  Knut Aardal | 09.12.2026, retest 12.12.2026  |  OK |  [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) rettet i [#112](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/112) |
 | M5 | Ny uke starter | Emilie Tingstad | 06.12.2026 og 07.12.2026  |  OK |   |
 | M6 | 8-ukersprogrammet fornyes |   |   |   |   |
 | M7 | Profilendring midt i uka |  Caroline Grundekjøn | 9.12.26 |  OK |  Endring fra 4 til 2 dager/uken etter fullførte 2 økter, gir fortsatt 2 resterende økter |
@@ -156,7 +156,7 @@ Miljø: Produksjon, VoiceOver (iOS/macOS) eller NVDA (Windows)
 
 | Testet av | Dato og tid | Enhet / nettleser |
 | :---- | :---- | :---- |
-|  Knut Aardal | 09.12.2026 | Chrome |
+|  Knut Aardal | 09.12.2026, retest 12.12.2026 | Chrome |
 | Skjermleser og versjon |   |  nvda\_2026.3.2 |
 
 ## **Steg**
@@ -169,17 +169,17 @@ Miljø: Produksjon, VoiceOver (iOS/macOS) eller NVDA (Windows)
 
 | Forventet | Resultat | Observasjon (hva du så) |
 | :---- | :---- | :---- |
-| Alle knapper og felt har meningsfulle navn, også − og \+. | Delvis |  Alle knappene bortsett fra \- og \+ blir lest opp. |
+| Alle knapper og felt har meningsfulle navn, også − og \+. | OK |  09.12: Alle knappene bortsett fra \- og \+ blir lest opp. Retest 12.12 etter #112: NVDA leser «Reduser …» og «Øk …» både når musen holdes over \- og \+, og når de trykkes. |
 | Feilmeldinger leses opp sammen med feltet. | OK |  Ja, som forventet. |
 | Et nytt svar fra Coach og pop-upen for fullført økt blir annonsert. | OK |  Ja, som forventet. |
 | Fokus flyttes dit det gir mening. | OK |  Ja, som forventet. |
 
 ## **Konklusjon**
 
-| Samlet resultat | Delvis |
+| Samlet resultat | OK (Delvis 09.12, OK etter retest 12.12) |
 | :---- | :---- |
 | Skjermbilder (filnavn) | manuell-test-M4.01, manuell-test-M4.02, manuell-test-M4.03 |
-| Issue / PR | [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene blir ikke lest opp |
+| Issue / PR | [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene ble ikke lest opp, rettet i [#112](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/112) |
 | Andre notater |     |
 
  
@@ -405,7 +405,7 @@ Miljø: Produksjon (Vercel og Supabase)
 
 | Nr. | Feil (kort) | Issue | Rettet i PR | Rettet dato | Testet på nytt |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-|   |   |   |   |   | ☐ OK |
+| 1 | M4: \- og \+ i stepperen ble ikke lest opp av NVDA | [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) | [#112](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/112) | 12.12.2026 | x OK (Knut Aardal, NVDA 2026.3.2) |
 |   |   |   |   |   | ☐ OK |
 |   |   |   |   |   | ☐ OK |
 |   |   |   |   |   | ☐ OK |
