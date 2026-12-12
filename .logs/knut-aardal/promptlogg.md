@@ -485,3 +485,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > Oppdater sensorveiledning-sporbarhet.md: sett kriterium 3 til ✅ hvis bevisene holder, og legg inn PR #112–#121 som bevis i radene for kriterium 1 og 2. Se .docs/mote-2026-12-12.md og .logs/knut-aardal/issues.md.
 
+> ja, push og lag PR
+

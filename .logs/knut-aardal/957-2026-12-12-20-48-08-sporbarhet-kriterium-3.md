@@ -8,13 +8,15 @@ Oppdatere `sensorveiledning-sporbarhet.md`: sette kriterium 3 til ✅ hvis bevis
 ### Prompts
 > Oppdater sensorveiledning-sporbarhet.md: sett kriterium 3 til ✅ hvis bevisene holder, og legg inn PR #112–#121 som bevis i radene for kriterium 1 og 2. Se .docs/mote-2026-12-12.md og .logs/knut-aardal/issues.md.
 
+> ja, push og lag PR
+
 ### Plan
 - Lese møtereferatet, `issues.md`, sporbarhetsfila, sensorveiledningens kriterium 3, `testskjema.md`, `coach-live-scenarios.md` og Emilies M6-logg.
 - Hente PR #112–#121 med `gh` (nummer #118 og #120 er issues, ikke PR-er) og sjekke CI på `main`.
 - Vurdere hver kriterium 3-rad for seg, og legge til en 2026-12-12-oppføring i radene for kriterium 1, 2 og 3 på branchen `docs/sporbarhet-2026-12-12`.
 
 ### Resultat
-- Commit `d18f522` på `docs/sporbarhet-2026-12-12` (ikke pushet).
+- Commit `d18f522` på `docs/sporbarhet-2026-12-12`, pushet og åpnet som [PR #122](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/122).
 - Kriterium 3: tre av fire rader satt til ✅ (automatiserte tester, feilhåndtering/sikkerhet, kodegjennomgang). «Manuelle testplaner» står fortsatt som 🟨, fordi:
   - M8 er merket OK i `testskjema.md`, men `coach-live-scenarios.md` sier fortsatt «Ikke kjørt ennå», og møtet ga M8 til Emilie.
   - M9 ble kjørt 2026-12-09, før 113-setningen (#119), og må kjøres på nytt.
