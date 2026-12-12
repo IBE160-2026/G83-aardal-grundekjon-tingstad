@@ -1,6 +1,6 @@
 # Manuell testplan
 
-**Sist oppdatert:** 2026-11-29 · **Gjelder:** FlexPT v1 (Epic 1–4)
+**Sist oppdatert:** 2026-12-12 · **Gjelder:** FlexPT v1 (Epic 1–4)
 
 Det meste testes automatisk. Vitest tester motoren, coachen og integrasjonen mot Postgres, og Playwright tester skjermflyt, tastatur, 320 px, 200 % tekst og axe i begge tema. Denne planen dekker det automatiske tester ikke kan avgjøre:
 
@@ -13,7 +13,7 @@ Det meste testes automatisk. Vitest tester motoren, coachen og integrasjonen mot
 ## Slik brukes planen
 
 - Kjør hele planen før innlevering, og etter en større endring i området et tilfelle gjelder.
-- Skriv dato, hvem som testet, resultat (✅ / ❌) og eventuelt notat i resultattabellen nederst. Lag en GitHub-issue for hvert ❌, og lenk til den.
+- Resultatene (dato, hvem som testet, ✅ / ❌ og notat) føres i gruppens egen testlogg, ikke i denne fila. Lag en GitHub-issue for hvert ❌, og lenk til den.
 - **Miljø:** produksjon (Vercel og Supabase) hvis ikke noe annet står. Lokalt: `docker compose up --build`, se [README](../../README.md).
 - **Testbrukere:** «Prøv demo» med profil A–D, eller en ny konto med en e-postadresse du eier. Bruk aldri ekte personopplysninger.
 
@@ -78,14 +78,33 @@ Hvorfor manuelt: tester bruker en fast klokke. Her sjekkes overgangen i ekte tid
 
 ### M6 8-ukersprogrammet fornyes (Story 2.7, 2.7b)
 
-1. I et lokalt miljø setter du startdatoen for programmet til nesten 8 uker tilbake i databasen. Åpne deretter Uke.
-2. (Story 2.7b) Log at least one weighted exercise in the old program first. Answer «Ja, nytt program», open a new weighted exercise in the same movement pattern, log one set, and open it again. This replaces the end-to-end test of the exercise page that was deferred (see `deferred-work.md`).
+Hvorfor manuelt: appen har ingen måte å stille klokka på, så programmet må flyttes tilbake i tid i databasen.
+
+**Forutsetninger:**
+- Lokalt miljø (`docker compose up --build`) og en ny konto med fokus styrke. Ikke demobruker.
+- 3 eller 5 treningsdager i uka hvis du tester på en lørdag. Et nytt program får bare økter fra i dag til søndag, så dagsmønsteret må ha en økt igjen i uka. Med 2 dager (tirsdag og torsdag) får det nye programmet ingen økt før neste uke.
+
+1. Spørsmålet vises i **uke 9**, ikke uke 8. Ukene telles fra mandagen i uka programmet startet. Sett `started_on` til en dato i uka som begynner 8 uker før denne ukas mandag:
+
+   ```sql
+   -- docker compose exec db psql -U flexpt -d flexpt
+   SELECT id, email FROM "user" ORDER BY created_at DESC LIMIT 3;
+   UPDATE program SET started_on = '<mandag for 8 uker siden>'
+   WHERE user_id = '<id>' AND is_current;
+   ```
+
+   Åpne deretter Uke. Ukene som alt finnes i `plan_week`, kan stå som de er.
+2. (Story 2.7b) Før du svarer: logg minst ett sett med vekt på en vektøvelse i dagens økt i det gamle programmet, og trykk **Fullfør**. Bare fullførte logger gir vekten som veiledningen bygger på. Noter øvelsen og vekten.
+3. Svar «Ja, nytt program». Last siden på nytt.
+4. (Story 2.7b) Åpne en ny vektøvelse i samme bevegelsesmønster i dagens nye økt. Logg ett sett, og åpne øvelsen igjen. Åpne øvelsen på nytt i neste økt den er med i. Dette erstatter E2E-testen av øvelsessiden som ble utsatt (se `deferred-work.md`).
+5. Gjenta trinn 1 med en ny konto, og svar «Fortsett med dette».
+6. Åpne Uke på begge kontoene mandag i uka etter.
 
 **Forventet:**
-- Spørsmålet om fornyelse vises én gang.
-- Svaret lagres.
-- Neste uke følger det du valgte.
-- (Story 2.7b) Before the first set, the card shows «I forrige program: <old exercise>, <X> kg» and the weight field is empty. After the first set is logged, the card shows «Forrige / Anbefalt» and the guidance is gone.
+- Spørsmålet om fornyelse vises én gang og kommer ikke tilbake etter ny innlasting.
+- Svaret lagres. `program.renewal_answer` er `new` eller `continue`. Ved «Ja» er det gamle programmet `is_current = false`, og et nytt program har `started_on` lik i dag.
+- (Story 2.7b) Før første sett viser kortet «I forrige program: <gammel øvelse>, <X> kg», og vektfeltet er tomt. Veiledningen står hele den første økta, også etter at et sett er logget, fordi «Forrige» bare bygger på tidligere økter. I neste økt med øvelsen viser kortet «Forrige / Anbefalt», og veiledningen er borte.
+- Neste uke følger det du valgte. «Ja» gir uke 2 av det nye programmet med de nye øvelsene. «Fortsett» gir uke 10 med de samme øvelsene.
 
 ### M7 Profilendring midt i uka (Story 2.6, AD-8)
 
@@ -124,15 +143,21 @@ Miljø: `COACH_MODE=live` og en teamnøkkel. Ikke demobruker.
 
 ### M10 Produksjonsmiljøet
 
-1. Sjekk at migrering 0001–0010 er kjørt mot Supabase. Tabellene `coach_message`, `change_proposal` og `plan_day_exclusion` skal finnes.
-2. Registrer en ny konto i produksjon, fullfør onboarding, logg én økt, send én melding til Coach, og slett kontoen.
+Hvorfor manuelt: CI tester mot en lokal Postgres, ikke mot Supabase og Vercel.
+
+1. Hvis Supabase-prosjektet er pauset, gjenoppta det (Resume project).
+2. Sjekk i Supabase → SQL Editor at alle migreringene i `src/shared/db/migrations` (0000–0012) er kjørt, og at RLS er på:
+
+   ```sql
+   SELECT count(*) FROM drizzle.__drizzle_migrations;          -- like mange som .sql-filene
+   SELECT tablename FROM pg_tables
+   WHERE schemaname = 'public' AND NOT rowsecurity;            -- ingen rader
+   ```
+
+3. Åpne <https://flexpt.vercel.app/>. Registrer en ny konto med en oppdiktet e-postadresse og et passord du ikke bruker andre steder. Fullfør onboarding, logg og fullfør én økt, og send én melding til Coach.
+4. Slett kontoen under Profil → Slett konto. Prøv deretter å logge inn med den samme e-postadressen og det samme passordet.
 
 **Forventet:**
-- Ingen feilside.
+- Antallet i `__drizzle_migrations` er likt antallet `.sql`-filer, og alle tabellene har RLS.
+- Ingen feilside underveis.
 - Etter slettingen kan du ikke logge inn igjen.
-
-## Resultater
-
-| Dato | Testet av | Tilfelle | Resultat | Notat / issue |
-| --- | --- | --- | --- | --- |
-| | | | | |
