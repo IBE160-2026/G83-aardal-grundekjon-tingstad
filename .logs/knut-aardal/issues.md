@@ -86,4 +86,4 @@
 - [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Samle kjente begrensninger (innlogging, registrering, demobrukere, coachgrense) i ett avsnitt i README
 - [x] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Legg inn et M1-skjermbilde i README (kriterium 6) (løst 2026-12-12: [readme-skjermbilde](960-2026-12-12-20-21-30-readme-skjermbilde.md))
 - [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Legg skjermbilder av appen i `reflection-report.md` (`[SPØR: skjermbilder av appen?]`)
-- [ ] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Bekreft hvem som koder møtepunktene 1–4 (foreslått Knut)
+- [x] 2026-12-12 [gruppemote-beslutninger](961-2026-12-12-20-18-19-gruppemote-beslutninger.md) — Bekreft hvem som koder møtepunktene 1–4 (foreslått Knut) (løst 2026-12-12: Knut koder dem, ført inn i `.docs/mote-2026-12-12.md`)
