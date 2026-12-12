@@ -438,3 +438,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja
 
+> jeg har nå testet på nytt med NVDA og rettelsen virket. Skjermleseren leser nå opp "reduser" og "øk" både når jeg hoovrer musen over - og + knappen samt når jeg trykker på disse knappene. Oppdater dette i testskjemaet.
+
+> ja
+
