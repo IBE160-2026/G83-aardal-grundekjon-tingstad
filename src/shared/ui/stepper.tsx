@@ -1,13 +1,15 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { ErrorIcon } from "./input-field";
 
 // stepper from DESIGN.md (UX-DR8): − value + on one line. The 56 px buttons keep their size and
 // the value field shrinks first, also at 200 % text. The value can be typed (decimal comma or
 // point). The buttons are labelled «Øk vekt med 0,5 kilo» / «Reduser reps med 1». An error shows
-// under the field and is linked to it with aria-describedby.
+// under the field and is linked to it with aria-describedby. After a − or + press a hidden live
+// region reads the new value with its label («Vekt (kg): 23»), since focus stays on the button
+// (issue #111, UX-DR8 «value read with unit»). Typing is not announced: the screen reader echoes it.
 
 type StepperProps = {
   /** The visible label, for example «Vekt (kg)». */
@@ -40,6 +42,11 @@ function format(value: number, decimals: boolean): string {
   return decimals ? String(Math.round(value * 10) / 10).replace(".", ",") : String(value);
 }
 
+/** What the live region reads after a − or + press: «Vekt (kg): 23». */
+export function stepAnnouncement(label: string, value: string): string {
+  return `${label}: ${value}`;
+}
+
 export function Stepper({
   label,
   name,
@@ -59,10 +66,13 @@ export function Stepper({
   const errorId = `${id}-error`;
   const stepText = stepLabel ?? `${format(step, decimals)}${unit ? ` ${unit}` : ""}`;
   const write = formatValue ?? ((n: number) => format(n, decimals));
+  const [announcement, setAnnouncement] = useState("");
 
   function change(direction: 1 | -1) {
     const current = parseValue(value) ?? 0;
-    onChange(write(Math.max(0, current + direction * step)));
+    const next = write(Math.max(0, current + direction * step));
+    onChange(next);
+    setAnnouncement(stepAnnouncement(label, next));
   }
 
   const button =
@@ -104,6 +114,10 @@ export function Stepper({
           <span aria-hidden="true">+</span>
         </button>
       </div>
+      {/* aria-live without role="status", so the page's own status message stays the only status. */}
+      <span aria-live="polite" aria-atomic="true" className="sr-only">
+        {announcement}
+      </span>
       {error ? (
         <p id={errorId} className="flex items-start gap-2 text-label text-error">
           <ErrorIcon />
