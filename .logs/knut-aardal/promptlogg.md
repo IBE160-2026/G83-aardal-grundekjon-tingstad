@@ -476,3 +476,14 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja
 
+> #121 er flettet. Hva er neste oppgave?
+
+> bør jeg cleare før jeg fortsetter?
+
+
+## 2026-12-12 20:45 — session `6a002ab1-4d18-44c1-b860-3565456aa903`
+
+> Oppdater sensorveiledning-sporbarhet.md: sett kriterium 3 til ✅ hvis bevisene holder, og legg inn PR #112–#121 som bevis i radene for kriterium 1 og 2. Se .docs/mote-2026-12-12.md og .logs/knut-aardal/issues.md.
+
+> ja, push og lag PR
+
