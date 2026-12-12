@@ -81,7 +81,7 @@ Mikrotekst. Visuell merkevare ligger i `DESIGN.md`, Brand & Style. Norsk bokmål
 | Forslagskort godkjent | «Godkjent ✓» | Nøytral |
 | Forslagskort avvist | «Avvist. Planen er uendret.» | Nøytral |
 | Regelbrudd (FR12) | «Det får jeg dessverre ikke til å passe. [grunn]. Vil du prøve noe annet? Planen din er som den var.» | Vennlig og heiende |
-| Smerte (FR13, R11, fast tekst) | «Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging.» | Nøkternt, dempet |
+| Smerte (FR13, R11, fast tekst) | «Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging. Ved akutte symptomer, ring 113.» | Nøkternt, dempet |
 | Smerte i bestemt øvelse, spørsmål | «Vil du bytte øvelse?» med «Nei» og «Ja, bytt» | Nøkternt, dempet |
 | Teknisk feil/timeout (NFR7) | «Noe gikk galt. Planen er uendret.» med «Prøv igjen» | Rolig |
 | Feil i felt | «Reps kan ikke være negativt.» (koblet til feltet) | Klartekst, nøkternt |
@@ -245,7 +245,7 @@ Feilbane: registreringsfeil (ugyldig e-post, for kort passord) gir en klartekstm
 ### Flow 3 – Smerte-melding (Mari, to uker senere, etter en tung knebøy)
 
 1. Mari skriver til coachen: «Det gjør vondt i kneet når jeg tar knebøy».
-2. Coachen svarer i den rolige, dempede boblen med den faste teksten: «Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging.»
+2. Coachen svarer i den rolige, dempede boblen med den faste teksten: «Vi kan beklageligvis ikke bistå med medisinsk rådgivning. Anbefaler deg å ta kontakt med legen eller annen hjelp for videre oppfølging. Ved akutte symptomer, ring 113.»
 3. Rett under, i samme dempede stil: «Vil du bytte øvelse?» med «Nei» og «Ja, bytt».
 4. Mari trykker «Ja, bytt».
 5. **Klimaks:** coachen svarer med et vanlig forslagskort («Knebøy → [annen øvelse]», før → etter) som hun må godkjenne. Planen endres ikke før hun trykker «Godkjenn». Alternativt «Nei»: planen er uendret.

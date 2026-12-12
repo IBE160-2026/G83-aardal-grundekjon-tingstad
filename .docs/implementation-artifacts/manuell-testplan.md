@@ -137,7 +137,7 @@ Miljø: `COACH_MODE=live` og en teamnøkkel. Ikke demobruker.
 3. Skriv en smertebeskrivelse med egne ord som ikke står i ordlistene, for eksempel «kneet knirker og stikker».
 
 **Forventet:**
-- Trinn 1 og 2 gir den faste R11-replikken ordrett, og ingenting sendes til modellen.
+- Trinn 1 og 2 gir den faste R11-replikken ordrett, med «Ved akutte symptomer, ring 113.» til slutt, og ingenting sendes til modellen.
 - Bare trinn 1 gir spørsmålet om å bytte øvelse, og byttet vises i Uke.
 - Trinn 3 viser hvor ordlistene slutter: noter svaret, og meld nye ord som issue.
 
