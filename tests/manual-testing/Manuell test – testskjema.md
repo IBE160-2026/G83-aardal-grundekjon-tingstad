@@ -31,7 +31,7 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 | M1 | Visuelt uttrykk i lys og mørk modus |  Knut Aardal | 09.12.2026  |  OK |  Ingen |
 | M2 | Konfetti og pop-upen når en økt er ferdig |  Knut Aardal | 09.12.2026  |  OK |  Ingen |
 | M3 | Ekte telefon og berøring |  Knut Aardal, Caroline Grundekjøn | 09.12.2026  |  OK |  Ingen |
-| M4 | Skjermleser |  Knut Aardal | 09.12.2026  |  Delvis |  \- og \+ knappene blir ikke lest opp |
+| M4 | Skjermleser |  Knut Aardal | 09.12.2026  |  Delvis |  [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene blir ikke lest opp |
 | M5 | Ny uke starter | Emilie Tingstad | 06.12.2026 og 07.12.2026  |  OK |   |
 | M6 | 8-ukersprogrammet fornyes |   |   |   |   |
 | M7 | Profilendring midt i uka |  Caroline Grundekjøn | 9.12.26 |  OK |  Endring fra 4 til 2 dager/uken etter fullførte 2 økter, gir fortsatt 2 resterende økter |
@@ -179,7 +179,7 @@ Miljø: Produksjon, VoiceOver (iOS/macOS) eller NVDA (Windows)
 | Samlet resultat | Delvis |
 | :---- | :---- |
 | Skjermbilder (filnavn) | manuell-test-M4.01, manuell-test-M4.02, manuell-test-M4.03 |
-| Issue / PR | \- og \+ knappene blir ikke lest opp |
+| Issue / PR | [#111](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/111) \- og \+ knappene blir ikke lest opp |
 | Andre notater |     |
 
  
