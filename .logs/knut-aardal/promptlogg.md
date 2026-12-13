@@ -516,3 +516,8 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ret README-punktene i en egen PR
 
+
+## 2026-12-13 17:50 — session `450b78bd-e55e-4d93-ac23-1894e414462a`
+
+> Jeg vil rydde opp i åpne issues
+
