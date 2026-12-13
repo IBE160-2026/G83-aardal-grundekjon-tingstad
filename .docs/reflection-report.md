@@ -237,13 +237,13 @@ For oss var KI helt nødvendig, og en nyttig og morsom samarbeidspartner. Vi fø
 [SPØR: Caroline skriver selv.]
 
 **Emilie Tingstad:**
-Før faget var jeg nysgjerrig på programmering, men hadde lite erfaring. Jeg tok et grunnkurs i Python i 2019, men har mistet mye av det siden. Jeg har en master i økonomi og jobber som konsulent i endringsledelse, i grensesnittet mellom teknologi og forretning, og ønsket å forstå mer av det de tekniske på prosjektet mitt jobber med. KI har jeg brukt siden ChatGPT ble populært i 2022, men Claude Code hadde jeg aldri prøvd.
+Jeg har lenge vært nysgjerrig på programmering og KI, men hadde lite erfaring med det tidligere annet enn å bruke KI som en chatbot. Målet mitt med faget var å forstå hvordan app-programmering fungerer og tilegne meg kunnskapen til å lage en egen app.
 
-Det viktigste jeg lærte, er hvor mye logikk og hvor mange vurderinger en app består av. Reglene vi lagde i starten, kom fort i konflikt med funksjoner vi ønsket oss, og nye funksjoner brøt ofte med reglene. KI-en var god til å oppdage og løse slike motsetninger, og uten den tror jeg vi hadde gjort mange menneskelige feil.
+Det viktigste jeg lærte er hva en app faktisk består av, og hvor mye logikk og vurderinger som ligger bak den. Det var langt flere fallgruver enn jeg trodde, særlig i å få instruksene til ikke å si imot hverandre. Reglene vi lagde i starten kom fort i konflikt med funksjoner vi ønsket oss, uten at vi tenkte over dette selv. KI-en var god til å oppdage og løse slike motsetninger, og uten den tror jeg vi hadde gjort mange feil.
 
-Underveis ble jeg tryggere på å ikke velge KI-ens anbefaling. Vi stilte flere spørsmål til alternativene, eller forkastet dem og forklarte heller hva vi faktisk ønsket. Forståelsen min vokste fordi KI-en «dekodet» det tekniske for oss. Likevel forstår jeg ikke koden inn og ut, og jeg hadde neppe klart å feilrette den uten Claude. Målet mitt var heller ikke å programmere alt selv, men å lære å lage en app med hjelp av KI.
+I starten fulgte vi ofte KI-ens anbefaling, men underveis ble jeg tryggere på å si imot. KI-en vet mye og gir mange gode anbefalinger, men vi forsto appens behov best og begynte oftere å avvise anbefalingene og heller skrive egne alternativer. Forståelsen min vokste raskt fordi KI-en «dekodet» det tekniske og hjalp meg å forstå prosessene og hva som skjedde i hvert steg. Likevel kan jeg ikke si at jeg har forståelse for selve koden, da jeg ikke ville klart å rette en feil alene. Jeg føler uansett at jeg har oppnådd målet mitt med faget.
 
-Faget åpnet øynene mine for hva KI kan i dag. Jeg bruker nå KI-agenter både på jobb og privat, og har laget småapper med Claude som erstatter apper jeg betalte for. Der vibe-koder jeg, men nå forstår jeg mye mer av hva som skjer bak. Jeg vil fortsette å utvikle disse ferdighetene og lage flere apper.
+Faget åpnet øynene mine for mer av hva KI kan i dag. Jeg bruker nå KI-agenter både på jobb og privat, og har laget småapper med Claude som erstatter apper jeg betalte for. Jeg vil fortsette å utvikle disse ferdighetene og lage flere apper i fremtiden med BMAD-rammeverket.
 
 ---
 
