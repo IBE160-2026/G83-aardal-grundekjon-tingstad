@@ -560,3 +560,25 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > merge PR #137
 
+
+## 2026-12-13 18:43 — session `2a78aeef-ce36-4d00-8271-10289823434c`
+
+> jeg har notert med disse gjenståend punktene: 
+>
+> <pasted_content id="d662">
+> Gjennomføre resten av de manuelle testene
+>     Oppdater dette punktet i sporbarhetsfilen
+> Hver av oss retter issues.md
+> Slette (ikke bare koble fra) vercel-prosjektet til Caroline
+> Oppdatere Refleksjonsrapporten før innlevering med siste oppdaterte tellinger og datoer
+> </pasted_content id="d662">
+>
+> . Er det noe annet som gjenstår eller vil dette dekke det viktigste før innlevering?
+
+
+## 2026-12-13 18:44 — session `2a1e4511-8bac-41f1-a63a-0e316cfd509f`
+
+> git pull
+
+> ja, gjør det
+
