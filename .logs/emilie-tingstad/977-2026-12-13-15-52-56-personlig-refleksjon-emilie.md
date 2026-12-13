@@ -48,6 +48,10 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 
 > ja, legg inn alternativ A, så legger vi inn de manglende skjermbildene der også.
 
+> ja, fjern den nå. Hvor mange ord er totalt rapporten da? [om statusboksen]
+
+> ja, legg inn ordtallet og fjern linjen
+
 ### Plan
 - `git pull` feilet fordi `docs/logg-supabase-migrering` var merget og slettet på GitHub. Stashet promptlogg.md, byttet til `main`, pullet (57 commits) og la tilbake endringen.
 - Slettet den lokale branchen `docs/logg-supabase-migrering` (`git branch -d`, alt var i `main`).
@@ -66,9 +70,9 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 - Knuts del av 7.4 (ca. 229 ord) er lagt inn ordrett i samme PR (`b228dda`). Alle tre delene av 7.4 er dermed fylt ut, og kapittel 1–7 er på ca. 4570 ord (grense 5000).
 - Språkrettelser i Knuts del etter Emilies godkjenning (`3ffd040`): «comite» → «committe», «kontekst vinduets» → «kontekstvinduets», «prd» → «PRD», «AI» → «KI».
 - Skjermbilder: verken malen (vedlegg «valgfritt») eller sensorveiledningen krever skjermbilder i rapporten. Kriterium 6 sier «gjerne med skjermbilde» om README, og README har allerede to. Emilie valgte alternativ A: vedlegget lenker til `tests/manual-testing/` og testskjemaet (`1d3d7fc`). Coachen mangler bilder (M7–M9), så de skal legges i samme mappe.
+- Statusboksen «førsteutkast» er fjernet (`81b9bc3`), og ordtallet er satt til «ca. 4560 (kapittel 1–7, uten vedlegg)». Malinstruksen «Forventet lengde» er fjernet (`7bbd69d`). Telling uten lenker og markdown-tegn: hele fila ca. 4660, kapittel 1–7 ca. 4560, 7.4 ca. 770.
+- Punktet fra 2026-12-03 om [SPØR]-punktene er lukket i issues.md: ingen [SPØR] står igjen i rapporten.
 - Notert: raden om README-skjermbilde i `sensorveiledning-sporbarhet.md` (linje 52) sier fortsatt at skjermbildet «kommer».
-- Det åpne punktet om `[SPØR]`-punktene i rapporten (2026-12-03) er fortsatt åpent: 7.4 og vedlegget er ferdig, men statusboksen øverst og ordtallet står igjen.
 
 ### Åpne punkter
 - Legg skjermbilder fra M7–M9 (særlig coachen med et planforslag) i `tests/manual-testing/` og før dem inn i testskjemaet.
-- Statusboksen og ordtallet dekkes av det eksisterende punktet fra 2026-12-03 i issues.md.

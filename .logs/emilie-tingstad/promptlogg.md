@@ -1182,3 +1182,7 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > ja, legg inn alternativ A, så legger vi inn de manglende skjermbildene der også.
 
+> ja, fjern den nå. Hvor mange ord er totalt rapporten da?
+
+> ja, legg inn ordtallet og fjern linjen
+
