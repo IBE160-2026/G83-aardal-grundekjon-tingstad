@@ -10,6 +10,16 @@ try {
   // No .env file: rely on the environment.
 }
 
+// Without DATABASE_URL the integration tests skip themselves; say so, or the run looks fully green.
+// (In CI the integration tests throw instead, so they can never be skipped there.)
+if (!process.env.DATABASE_URL && !process.env.CI) {
+  console.warn(
+    "\n⚠ DATABASE_URL is not set: the integration tests in tests/integration are SKIPPED.\n" +
+      "  Run them with: cp .env.example .env (PowerShell: Copy-Item .env.example .env),\n" +
+      "  docker compose up -d db, npm run db:migrate, npm test. See «Tester» in README.\n",
+  );
+}
+
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 
 export default defineConfig({
