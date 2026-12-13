@@ -272,6 +272,4 @@ Faget åpnet øynene mine for mer av hva KI kan i dag. Jeg bruker nå KI-agenter
 
 ---
 
-**Ordantall:** [fylles ut til slutt]
-
-**Forventet lengde:** 3000-5000 ord
+**Ordantall:** ca. 4560 (kapittel 1–7, uten vedlegg)
