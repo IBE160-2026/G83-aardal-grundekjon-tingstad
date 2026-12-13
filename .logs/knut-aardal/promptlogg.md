@@ -538,3 +538,17 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, skriv linjen og lukk punktet
 
+> git push
+
+
+## 2026-12-13 18:29 — session `87eefaf2-2db5-4f63-86aa-5f88f2bac572`
+
+> Kan jeg rydde i Caroline sine issues eller bør hun gjøre det selv?
+
+
+## 2026-12-13 18:31 — session `7a09e817-1b85-44f9-b1ec-c37ac9c8c0b1`
+
+> kan du sjekke lenkenen i min KI-styringsfil?
+
+> ja
+
