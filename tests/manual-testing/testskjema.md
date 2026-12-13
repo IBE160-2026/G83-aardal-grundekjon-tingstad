@@ -358,7 +358,7 @@ Miljø: Produksjon (Vercel og Supabase)
 
 ## **Steg**
 
-1\. Sjekk at migrering 0001–0012 er kjørt mot Supabase. Tabellene coach\_message, change\_proposal og plan\_day\_exclusion skal finnes.
+1\. Sjekk at migrering 0000–0012 er kjørt mot Supabase. Tabellene coach\_message, change\_proposal og plan\_day\_exclusion skal finnes.
 
 2\. Registrer en ny konto i produksjon, fullfør onboarding, logg én økt, send én melding til Coach, og slett kontoen.
 
