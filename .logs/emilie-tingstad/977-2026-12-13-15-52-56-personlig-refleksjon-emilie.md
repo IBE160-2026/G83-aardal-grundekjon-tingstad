@@ -34,6 +34,10 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 
 > ja, legg den inn med rettelsene
 
+> Fint, Carline har sendt meg sin del, den er her:
+>
+> […Carolines personlige refleksjon, ca. 274 ord, lagt inn ordrett i rapporten.]
+
 ### Plan
 - `git pull` feilet fordi `docs/logg-supabase-migrering` var merget og slettet på GitHub. Stashet promptlogg.md, byttet til `main`, pullet (57 commits) og la tilbake endringen.
 - Slettet den lokale branchen `docs/logg-supabase-migrering` (`git branch -d`, alt var i `main`).
@@ -48,7 +52,8 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 ### Resultat
 - `.docs/reflection-report.md` 7.4: Emilies `[SPØR]` er erstattet med refleksjonen (ca. 255 ord). Commit `e8458af` på branchen `docs/personlig-refleksjon-emilie`, [PR #124](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/124).
 - Første versjon ble erstattet med Emilies egen omskrevne tekst (ca. 258 ord) med de fire rettelsene, i en ny commit på samme branch.
-- Det åpne punktet om `[SPØR]`-punktene i rapporten (2026-12-03) er fortsatt åpent: Knut og Caroline sine deler av 7.4 står igjen.
+- Carolines del av 7.4 (ca. 274 ord), som hun sendte til Emilie, er lagt inn ordrett i samme PR (`95c215a`). Eksempelet med «skadefri» er sjekket mot [kodegjennomgangen av Epic 4](../../.docs/implementation-artifacts/code-review-epic-4.md). PR-tittel og beskrivelse er oppdatert.
+- Det åpne punktet om `[SPØR]`-punktene i rapporten (2026-12-03) er fortsatt åpent: Knut sin del av 7.4 står igjen.
 
 ### Åpne punkter
-Ingen nye (Knut og Caroline sine deler av 7.4 dekkes av det eksisterende punktet fra 2026-12-03 i issues.md).
+Ingen nye (Knut sin del av 7.4 dekkes av det eksisterende punktet fra 2026-12-03 i issues.md).
