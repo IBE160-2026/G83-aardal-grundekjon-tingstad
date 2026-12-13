@@ -6,6 +6,9 @@ import type { ReactNode } from "react";
 
 // tab-bar from DESIGN.md: surface, 1 px border on top, four tabs with 24 px line icons and text.
 // The active tab is primary with a 3 px stroke above the icon and aria-current="page".
+// When four labels do not fit side by side (narrow screen with large text), the tabs form a
+// 2 × 2 grid instead of breaking words. The query is in em of the label size, so it follows the
+// text size: «Historikk» is about 4.1 em wide, so four tabs need about 4 × 4.6 em with padding.
 
 const iconProps = {
   width: 24,
@@ -65,31 +68,33 @@ export function TabBar() {
   const pathname = usePathname();
   return (
     <nav aria-label="Hovedmeny" className="sticky bottom-0 border-t border-border bg-surface">
-      <ul className="mx-auto flex min-h-tap-button max-w-content">
-        {TABS.map(({ href, label, icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <li key={href} className="flex min-w-0 flex-1">
-              <Link
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-tap-min min-w-0 flex-1 flex-col items-center justify-start gap-1 px-1 py-2 text-center text-label hyphens-auto [overflow-wrap:anywhere] ${
-                  active ? "text-primary" : "text-text-muted"
-                }`}
-              >
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-[30%] top-0 h-[3px] rounded-b-[3px] bg-primary"
-                  />
-                ) : null}
-                {icon}
-                <span className="max-w-full">{label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="@container mx-auto max-w-content text-label">
+        <ul className="grid min-h-tap-button grid-cols-4 @max-[19em]:grid-cols-2">
+          {TABS.map(({ href, label, icon }) => {
+            const active = pathname === href || pathname.startsWith(`${href}/`);
+            return (
+              <li key={href} className="flex min-w-0">
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={`relative flex min-h-tap-min min-w-0 flex-1 flex-col items-center justify-start gap-1 px-1 py-2 text-center text-label [overflow-wrap:anywhere] ${
+                    active ? "text-primary" : "text-text-muted"
+                  }`}
+                >
+                  {active ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-[30%] top-0 h-[3px] rounded-b-[3px] bg-primary"
+                    />
+                  ) : null}
+                  {icon}
+                  <span className="max-w-full">{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }
