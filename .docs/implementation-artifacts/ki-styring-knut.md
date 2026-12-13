@@ -87,7 +87,7 @@ Four AI recommendations were replaced by Knut's own rules in the same session:
 - **AI pointed out:** vertical and horizontal pulls can hardly be done at home without equipment, and planned to let a fallback rule and Story 2.1 cover the gap.
 - **Knut:** «Vi forutsetter at man har en stang, bordkant eller lignende for å utføre vertikalt drag også hjemme uten utstyr». The assumption went into R5 and Story 2.1.
 - **Then:** the AI suggested an onboarding subtitle about the bar, and it was added (`07ffb1b`). Knut changed his mind: «jeg angrer, fjern underteksten "Du trenger en stang eller et solid bord for trekkøvelser" i onboardingen, men du kan forutsette at brukeren ahr dette tilgjengelig hjemme». It was reverted.
-- **Trace:** [session log starting volume Story 2.2](../../.logs/knut-aardal/992-2026-11-22-20-17-23-startvolum-story-2-2.md), PR #19.
+- **Trace:** [session log starting volume Story 2.2](../../.logs/knut-aardal/992-2026-11-22-20-17-23-startvolum-story-2-2.md), PR [#19](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/19).
 
 ### 13. Picking only some of the AI's points (2026-11-22)
 
@@ -138,7 +138,7 @@ Four AI recommendations were replaced by Knut's own rules in the same session:
 - **AI suggested:** moving and unifying the prompt logs of all three members.
 - **Knut:** «Dette vil vel ikke endre på selve loggene, kun legge de i samme mappe? Jeg ønsker ikke at selve loggene blir redigert», and «Jeg vil ikke at det skal se ut som at vi har forsøkt å manipulere noen av loggene, vil et da være uklokt å endre navn på filen?»
 - **Result:** the logs were only moved, never edited, and the rename is visible as a pure rename in git.
-- **Trace:** [session log unify prompt logs](../../.logs/knut-aardal/976-2026-12-05-00-10-00-unify-prompt-logs.md), PR #90.
+- **Trace:** [session log unify prompt logs](../../.logs/knut-aardal/976-2026-12-05-00-10-00-unify-prompt-logs.md), PR [#90](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/90).
 
 ## Examples from code and review
 
