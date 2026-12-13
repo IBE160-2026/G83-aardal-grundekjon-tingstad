@@ -93,3 +93,6 @@
 - [x] 2026-12-13 [ren-klone-og-ustabile-tester](956-2026-12-13-17-22-29-ren-klone-og-ustabile-tester.md) — README har ingen overskrift «Installasjon»; vurder «Installasjon og kjøring» for «Kjør appen» (løst 2026-12-13: GH-130, `802f54b`)
 - [x] 2026-12-13 [ren-klone-og-ustabile-tester](956-2026-12-13-17-22-29-ren-klone-og-ustabile-tester.md) — `npm ci` blokkerer install-skript (`esbuild` postinstall) med npm 11; sjekk at `npm test` virker fra en ren klone (løst 2026-12-13: ingen endring trengs, esbuild og Vitest virker i ren klone)
 - [ ] 2026-12-13 [issues-rydding-knut](955-2026-12-13-17-56-59-issues-rydding-knut.md) — Caroline rydder sin `issues.md` (møtet 12.12, punkt 11)
+- [ ] 2026-12-13 [innleveringssjekk](954-2026-12-13-18-20-37-innleveringssjekk.md) — Refleksjonsrapporten §6.1: oppdater setningen om live-scenarioene når `coach-live-scenarios.md` er fylt inn
+- [ ] 2026-12-13 [innleveringssjekk](954-2026-12-13-18-20-37-innleveringssjekk.md) — Vercel-duplikatet er bare frakoblet; Caroline sletter det (møtet 12.12, punkt 6)
+- [ ] 2026-12-13 [innleveringssjekk](954-2026-12-13-18-20-37-innleveringssjekk.md) — Lag GitHub-issues for retro-dupliseringen og `DeleteAccountButton`-testen i `deferred-work.md` (møtet 12.12, punkt 10)

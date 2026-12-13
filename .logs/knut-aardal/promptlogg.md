@@ -525,3 +525,12 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > merge PR-en
 
+> ja
+
+
+## 2026-12-13 18:10 — session `92c932ff-fa6b-4ea4-952c-0242365f65fc`
+
+> bortsett fra de resterende testene som caroline og emilie skal ferdigstille, hva mer bør vi forbedre før innlevering?
+
+> ja, ta punkt 1 og fanetekstene
+
