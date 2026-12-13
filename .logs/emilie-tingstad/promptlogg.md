@@ -1176,3 +1176,9 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 > Andre ting som tok litt tid å lære for meg som ikke har noen tidligere erfaring med bruk av git, github eller vs code var hvordan man skulle bruke brancher, comite, pulle og pushe.
 > </pasted_content id="f04b">
 
+> ja, rett de små feilene i Knut sin del. Send meg deretter på nytt det som gjenstår en og en så kan jeg vurdere det
+
+> Ja, det er et godt poeng. Hva er kravene fra faglærer og sensorveiledning om skjermbilder av appen? Er det nok med det fra den manuelle testingen eller burde vi ha mer?
+
+> ja, legg inn alternativ A, så legger vi inn de manglende skjermbildene der også.
+

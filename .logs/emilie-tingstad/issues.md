@@ -70,3 +70,4 @@
 - [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Kontroller i SQL Editor at alle tabeller har tableowner = postgres og rowsecurity = true etter 0012, og at innlogging og demo virker i produksjon
 - [ ] 2026-12-12 [manuell-test-m6](978-2026-12-12-17-15-41-manuell-test-m6.md) — fullfør M6 mandag 14.12: «neste uke følger valget», og at «I forrige program» er borte i neste økt med øvelsen
 - [ ] 2026-12-12 [manuell-test-m6](978-2026-12-12-17-15-41-manuell-test-m6.md) — last opp Word-fila med testresultatene og lenk til den fra manuell-testplan.md
+- [ ] 2026-12-13 [personlig-refleksjon-emilie](977-2026-12-13-15-52-56-personlig-refleksjon-emilie.md) — legg skjermbilder fra M7–M9 (særlig coachen med et planforslag) i `tests/manual-testing/` og før dem inn i testskjemaet; vedlegget i refleksjonsrapporten lenker dit

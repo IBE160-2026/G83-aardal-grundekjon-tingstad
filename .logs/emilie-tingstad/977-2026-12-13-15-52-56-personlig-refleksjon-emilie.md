@@ -42,6 +42,12 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 >
 > […Knuts personlige refleksjon, ca. 229 ord, lagt inn ordrett i rapporten.]
 
+> ja, rett de små feilene i Knut sin del. Send meg deretter på nytt det som gjenstår en og en så kan jeg vurdere det
+
+> Ja, det er et godt poeng. Hva er kravene fra faglærer og sensorveiledning om skjermbilder av appen? Er det nok med det fra den manuelle testingen eller burde vi ha mer?
+
+> ja, legg inn alternativ A, så legger vi inn de manglende skjermbildene der også.
+
 ### Plan
 - `git pull` feilet fordi `docs/logg-supabase-migrering` var merget og slettet på GitHub. Stashet promptlogg.md, byttet til `main`, pullet (57 commits) og la tilbake endringen.
 - Slettet den lokale branchen `docs/logg-supabase-migrering` (`git branch -d`, alt var i `main`).
@@ -58,7 +64,11 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 - Første versjon ble erstattet med Emilies egen omskrevne tekst (ca. 258 ord) med de fire rettelsene, i en ny commit på samme branch.
 - Carolines del av 7.4 (ca. 274 ord), som hun sendte til Emilie, er lagt inn ordrett i samme PR (`95c215a`). Eksempelet med «skadefri» er sjekket mot [kodegjennomgangen av Epic 4](../../.docs/implementation-artifacts/code-review-epic-4.md). PR-tittel og beskrivelse er oppdatert.
 - Knuts del av 7.4 (ca. 229 ord) er lagt inn ordrett i samme PR (`b228dda`). Alle tre delene av 7.4 er dermed fylt ut, og kapittel 1–7 er på ca. 4570 ord (grense 5000).
-- Det åpne punktet om `[SPØR]`-punktene i rapporten (2026-12-03) er fortsatt åpent: 7.4 er ferdig, men `[SPØR: skjermbilder av appen?]` i vedlegg, statusboksen øverst og ordtallet står igjen.
+- Språkrettelser i Knuts del etter Emilies godkjenning (`3ffd040`): «comite» → «committe», «kontekst vinduets» → «kontekstvinduets», «prd» → «PRD», «AI» → «KI».
+- Skjermbilder: verken malen (vedlegg «valgfritt») eller sensorveiledningen krever skjermbilder i rapporten. Kriterium 6 sier «gjerne med skjermbilde» om README, og README har allerede to. Emilie valgte alternativ A: vedlegget lenker til `tests/manual-testing/` og testskjemaet (`1d3d7fc`). Coachen mangler bilder (M7–M9), så de skal legges i samme mappe.
+- Notert: raden om README-skjermbilde i `sensorveiledning-sporbarhet.md` (linje 52) sier fortsatt at skjermbildet «kommer».
+- Det åpne punktet om `[SPØR]`-punktene i rapporten (2026-12-03) er fortsatt åpent: 7.4 og vedlegget er ferdig, men statusboksen øverst og ordtallet står igjen.
 
 ### Åpne punkter
-Ingen nye (resten av [SPØR]-punktene dekkes av det eksisterende punktet fra 2026-12-03 i issues.md).
+- Legg skjermbilder fra M7–M9 (særlig coachen med et planforslag) i `tests/manual-testing/` og før dem inn i testskjemaet.
+- Statusboksen og ordtallet dekkes av det eksisterende punktet fra 2026-12-03 i issues.md.
