@@ -514,3 +514,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, kjør Playwright mot Docker-imaget
 
+> ret README-punktene i en egen PR
+
