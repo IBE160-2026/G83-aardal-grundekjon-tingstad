@@ -31,15 +31,19 @@ Status: prosjektskjelettet, innlogging, tema, demo, sletting av konto, publiseri
 | Node.js                                | 24 (LTS) eller nyere | Utvikling og tester         |
 | npm                                    | 11 (følger med Node) | Utvikling og tester         |
 
-## Kjør appen
+## Installasjon og kjøring
+
+Klon repoet og start appen fra rotmappa. Du trenger bare Docker; `npm install` og `.env` trengs ikke.
 
 ```bash
+git clone https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad.git
+cd G83-aardal-grundekjon-tingstad
 docker compose up --build
 ```
 
 Compose starter `postgres:18` (med volum og healthcheck), kjører databasemigreringene i en egen tjeneste som avslutter, og starter deretter appen på <http://localhost:3000>. Coachen går i demo-modus, så ingen API-nøkkel trengs. Stopp med `Ctrl+C`, eller `docker compose down` (legg til `-v` for å slette databasen).
 
-Er port 5432 eller 3000 opptatt (for eksempel av en lokal PostgreSQL), velg andre porter i `.env`, for eksempel `DB_PORT=5433` og `APP_PORT=3001`. Bruker du en annen `DB_PORT`, må porten i `DATABASE_URL` endres tilsvarende.
+Er port 5432 eller 3000 opptatt (for eksempel av en lokal PostgreSQL), lag en `.env` fra malen (`cp .env.example .env`, i PowerShell `Copy-Item .env.example .env`) og velg andre porter der, for eksempel `DB_PORT=5433` og `APP_PORT=3001`. Compose kobler appen til databasen inne i Docker, så andre verdier trenger du ikke endre for å kjøre appen. Bruker du `npm run dev` eller testene i tillegg, må porten i `DATABASE_URL` i `.env` være den samme som `DB_PORT`.
 
 ### Testbrukere: «Prøv demo»
 
