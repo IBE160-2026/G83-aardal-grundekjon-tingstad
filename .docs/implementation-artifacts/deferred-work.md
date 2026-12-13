@@ -21,6 +21,19 @@
 - source_spec: `.docs/implementation-artifacts/spec-1-5-delete-my-account.md`
   summary: Add a test that a failed account deletion shows its error message (`role="alert"`) inside the dialog and keeps the dialog open.
   evidence: `tests/integration/account-deletion.test.ts` checks only the action's `{ ok: false }` result; no e2e or component test renders `DeleteAccountButton` on the failure path, because the repo has no component-test harness and a DB failure cannot be injected into the production build. Removing the `{error ? ...}` block would ship green.
+  decision: 2026-12-13, Knut: Epic 1 retro action 2 is not done before submission. Kept as known technical debt; `tests/ui` now exists, so the test can be written there later.
+
+## Deferred from: epic retrospectives (2026-12-13)
+
+- source_spec: `.docs/implementation-artifacts/epic-1-retro-2026-12-05.md`
+  summary: Move a persistent alert component (the `FormAlert` pattern: container always on the page, content swapped) to `src/shared/ui`, and use it in `coach-chat.tsx`, `proposal-card.tsx` and `swap-offer.tsx` (Epic 1 retro action 1, F1; Epic 3 retro F7 adds `exercise-logger.tsx`, `finish-form.tsx` and `run-logger.tsx`).
+  evidence: `FormAlert` lives in `src/features/account/components/form-alert.tsx`, which other slices may not import, so each screen hand-rolls its own `role="alert"`. In the three coach components the alert only renders when there is an error, which screen readers announce less reliably.
+  decision: 2026-12-13, Knut: not refactored before submission. Kept as known technical debt.
+
+- source_spec: `.docs/implementation-artifacts/epic-3-retro-2026-12-06.md`
+  summary: Keep one copy of the session, weekday, status and effort labels and use it in `history-view.tsx`, `summary.ts` and `finish-form.tsx` (Epic 3 retro action 1, F6).
+  evidence: `SESSION_NAMES` and `DAY_NAMES` exist in `src/features/plan/view.ts` and again in `src/features/logging/components/history-view.tsx`; effort labels in `history-view.tsx` and `finish-form.tsx`. A renamed session type would change Uke but not Historikk.
+  decision: 2026-12-13, Knut: not refactored before submission. Kept as known technical debt.
 
 ## Deferred from: code review of Epic 4 / spec-4-1 to spec-4-5 (2026-11-29)
 
@@ -79,3 +92,8 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-5b-demo-coach-understands-more.md`
   summary: Integrasjonstesten «logSets stores nothing when one set is wrong» feiler: en avvist `logSets` legger igjen en rad i `session_log`.
   evidence: Funnet 2026-12-06 mot compose-databasen (`tests/integration/logging.test.ts:296`, venter `[]`, får én rad). `logSets` kom med PR #102 og berøres ikke av Story 4.5 (del 2). Ikke etterprøvd mot `main` alene, og ikke sjekket om CI kjørte testen.
+
+- source_spec: `.docs/implementation-artifacts/spec-1-2-register-log-in-and-log-out.md`
+  summary: Tab labels break mid-word at 320 px width with 200 % text: «Coach» becomes «Coac / h» without a hyphen, and «Historikk» takes three lines («His- / to- / rikk»).
+  evidence: Measured 2026-12-13 with Playwright on the Docker build (demo profile A, root font size 200 %). `src/shared/ui/tab-bar.tsx` uses `hyphens-auto [overflow-wrap:anywhere]`, so long words wrap inside the 80 px tabs. The page does not scroll sideways and every label stays visible.
+  decision: 2026-12-13, Knut: kept as a known limitation; no change before submission.
