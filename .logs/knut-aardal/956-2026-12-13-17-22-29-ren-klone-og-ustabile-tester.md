@@ -75,3 +75,26 @@ Kjøre testen «installasjon fra en ren klone, kun etter README» på `main` ett
 - README: avsnittet om porter under «Kjør appen» sier at `DATABASE_URL` må endres når `DB_PORT` endres. Det gjelder bare `npm run dev`, fordi compose bruker den faste interne adressen `db:5432`. Avsnittet sier heller ikke at `.env` lages fra `.env.example`.
 - README har ingen overskrift «Installasjon». Vurder å kalle «Kjør appen» «Installasjon og kjøring», slik at sensor finner den ved å søke på ordet i veiledningen.
 - `npm ci` blokkerer install-skript (`esbuild` postinstall) med npm 11. Sjekk at `npm test` (Vitest) virker fra en ren klone.
+
+## 2026-12-13 kl. 17:50 — Knut Aardal
+
+### Oppgave
+Rette README-punktene fra testen med ren klone i en egen PR.
+
+### Prompts
+> ret README-punktene i en egen PR
+
+### Plan
+- Opprette en issue for ID-en (GH-130) og branchen `docs/gh-130-readme-installasjon` fra `origin/main`, og flytte de to loggcommitene som ikke var i `main`, over til den.
+- Sjekke npm-punktet før README-en endres, og at `APP_PORT=3001` virker sammen med `BETTER_AUTH_URL=http://localhost:3000`, siden README-en foreslår den porten.
+- Endre «Kjør appen» i README og åpne en PR.
+
+### Resultat
+- [Issue #130](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/130), branch `docs/gh-130-readme-installasjon`, commit `802f54b`.
+- README: «Kjør appen» heter nå «Installasjon og kjøring» og starter med `git clone` og `cd`. Avsnittet om porter sier hvordan `.env` lages fra `.env.example` (bash og PowerShell), og at `DATABASE_URL` bare må følge `DB_PORT` for `npm run dev` og testene. Ingen lenker pekte til den gamle overskriften. Prettier er grønn.
+- npm-punktet: esbuild virker selv om npm 11 blokkerte postinstall-skriptet, og 237 engine-tester i Vitest besto i den rene klonen. README trengte ingen endring for det.
+- Klonen med `APP_PORT=3001` og `BETTER_AUTH_URL=http://localhost:3000`: `auth.spec.ts` og `demo.spec.ts` ga 21 av 21 bestått, så README-en trenger ikke å nevne `BETTER_AUTH_URL`. Klonen ble ryddet med `docker compose down -v`.
+- Lukket de tre punktene fra 17:38 i `issues.md`.
+
+### Åpne punkter
+Ingen.
