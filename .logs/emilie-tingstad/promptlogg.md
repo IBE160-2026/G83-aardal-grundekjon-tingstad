@@ -1224,3 +1224,5 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Du kan endre den til dette: Resultatene (dato, hvem som testet, ✅ / ❌ og notat) føres i testskjemaet, men med lenke til testskjemaet
 
+> ja, rett de to småtingene også
+
