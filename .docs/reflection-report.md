@@ -270,7 +270,7 @@ Faget åpnet øynene mine for mer av hva KI kan i dag. Jeg bruker nå KI-agenter
 - Kvalitetssikring: [manuell testplan](implementation-artifacts/manuell-testplan.md), [repo-hygiene](implementation-artifacts/repo-hygiene-2026-11-29.md), [sporbarhet mot sensorveiledningen](sensorveiledning-sporbarhet.md)
 - KI-styring og prompts: [Emilie](implementation-artifacts/ki-styring-emilie.md), [Caroline](implementation-artifacts/ki-styring-caroline.md), [Knut](implementation-artifacts/ki-styring-knut.md), promptlogger og sesjonslogger i `.logs/`
 - Kilde: Pettersen, B.-I. & Rekdal, P. K. (2026). *Agentic Programming with Claude Code*.
-- [SPØR: skjermbilder av appen?]
+- Skjermbilder av appen fra den manuelle testingen: [tests/manual-testing/](../tests/manual-testing/) (se [testskjemaet](../tests/manual-testing/testskjema.md) for hva hvert bilde viser)
 
 ---
 
