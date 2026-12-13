@@ -507,3 +507,10 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja
 
+
+## 2026-12-13 17:29 — session `2d73bed0-321f-4ffb-b634-e327552c042e`
+
+> Jeg vil kjøre Installasjon fra en ren klone, kun etter README
+
+> ja, kjør Playwright mot Docker-imaget
+
