@@ -136,7 +136,9 @@ test("a failed save puts the theme back and says so", async ({ page }) => {
     route.request().method() === "POST" ? route.abort() : route.continue(),
   );
 
-  await option(page, "Mørk").check();
+  // click(), not check(): the failed save puts the choice back, and check() fails when that
+  // happens before it reads the state (GH-128). The lines below assert the revert itself.
+  await option(page, "Mørk").click();
   await expect(themeGroup(page).getByRole("alert")).toHaveText(
     "Vi kunne ikke lagre valget. Prøv igjen.",
   );
