@@ -234,7 +234,15 @@ For oss var KI helt nødvendig, og en nyttig og morsom samarbeidspartner. Vi fø
 [SPØR: Knut skriver selv.]
 
 **Caroline Boman Grundekjøn:**
-[SPØR: Caroline skriver selv.]
+Da jeg startet kurset i august, hadde jeg allerede brukt både Claude og ChatGPT lenge i jobben som M&A-analytiker. Der lagde jeg bl.a. egne skills for verdivurderinger, og brukte verktøyene til å forbedre salgspresentasjoner. Det fungerte bra for avgrensede oppgaver, men jeg manglet en metode for større prosjekter. Ba jeg KI-en rette formlene i kolonne A og C, hendte det at den «rettet» mange andre formler også, uten at jeg forstod hvorfor.
+
+Gjennom «Programmering med KI» har jeg lært å bruke verktøyene mer metodisk. BMAD-metoden har lært meg viktigheten av å jobbe i «siloer», fra product brief og PRD til arkitektur og små stories, og så binde det sammen slik at jeg kan endre deler av funksjonaliteten uten at det påvirker alt det andre. Jeg har også lært hvor mye det betyr å gi KI-en riktig kontekst, for eksempel gjennom en CLAUDE.md-fil, og å logge promptene underveis.
+
+Det som overrasket meg mest, var hvor lite av tiden som gikk med til selve koden. Jobben vår handlet mer om å beskrive hva vi ville ha og ta beslutninger KI-en ikke kunne ta. Så lenge vi fulgte metoden, trengte vi ikke skrive koden selv. Men vi lærte også viktigheten av å teste koden, fordi vi oppdaget flere feil underveis, blant annet at coachen tolket «Jeg har vært skadefri lenge» som en skade.
+
+GitHub har også vært nyttig å lære. Nå kan jeg sammen med teamet mitt på jobb bygge apper og modeller der alle har oversikt over hvor vi er i prosessen.
+
+Å lage et eget produkt fra bunnen av, der jeg har tatt i bruk det vi har lært i timene, har gitt meg et mye større læringsutbytte enn en skriftlig eksamen ville gjort.
 
 **Emilie Tingstad:**
 Jeg har lenge vært nysgjerrig på programmering og KI, men hadde lite erfaring med det tidligere annet enn å bruke KI som en chatbot. Målet mitt med faget var å forstå hvordan app-programmering fungerer og tilegne meg kunnskapen til å lage en egen app.
