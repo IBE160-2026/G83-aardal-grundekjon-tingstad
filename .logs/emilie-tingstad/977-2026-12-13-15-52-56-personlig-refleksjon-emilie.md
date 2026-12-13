@@ -26,6 +26,14 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 
 > Jeg synes dette ser greit ut. Setningene er ikke de beste, litt korte og rare, men det er for for å holde ordmengden nede.
 
+> Jeg lurer på om vi skal korte ned noe på det med hva jeg jobber som og slikt, da det ikke er like viktig og heller fokusere mer på hva jeg har lært og utbytte av faget.
+
+> Jeg synes måten du skriver på er litt unaturlig. Jeg gjorde det om. Hva syns du om dette?
+>
+> […egen omskrevet versjon av refleksjonen, ca. 258 ord, som ble lagt inn med fire små rettelser — se Resultat.]
+
+> ja, legg den inn med rettelsene
+
 ### Plan
 - `git pull` feilet fordi `docs/logg-supabase-migrering` var merget og slettet på GitHub. Stashet promptlogg.md, byttet til `main`, pullet (57 commits) og la tilbake endringen.
 - Slettet den lokale branchen `docs/logg-supabase-migrering` (`git branch -d`, alt var i `main`).
@@ -35,9 +43,11 @@ Hente siste endringer, rydde opp i en slettet branch, og skrive Emilies del av 7
 ### KI-forslag vi avviste, rettet eller presiserte
 - **Presisert:** KI foreslo 300–400 ord per person ut fra ordtaket på 5000. Emilie satte rammen til ca. 250 ord «så oppgaven ikke blir for lang».
 - **Avvist:** KI foreslo å legge til et konkret eksempel (R13-vektveiledningen, alternativ C) og en halv setning som balanserer påstanden om at KI fant motsetningene. Emilie godtok teksten uten disse, og valgte bevisst korte setninger for å holde ordtallet nede.
+- **Rettet:** Emilie ba om å korte ned det om jobb og utdanning og heller fokusere på læring og utbytte. KI-ens nye versjon syntes hun var «litt unaturlig», så hun skrev hele refleksjonen om selv. Hun la til målet med faget, at hun nådde det, utviklingen fra å følge KI-ens anbefalinger til å si imot, og BMAD videre. KI foreslo fire små rettelser, som hun godtok: «mye feilhåndtering» → «mange feil» (feilhåndtering er et fagbegrep), «KIens» → «KI-ens», «feilrette en feilmelding» → «rette en feil», og et dobbelt mellomrom.
 
 ### Resultat
 - `.docs/reflection-report.md` 7.4: Emilies `[SPØR]` er erstattet med refleksjonen (ca. 255 ord). Commit `e8458af` på branchen `docs/personlig-refleksjon-emilie`, [PR #124](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/124).
+- Første versjon ble erstattet med Emilies egen omskrevne tekst (ca. 258 ord) med de fire rettelsene, i en ny commit på samme branch.
 - Det åpne punktet om `[SPØR]`-punktene i rapporten (2026-12-03) er fortsatt åpent: Knut og Caroline sine deler av 7.4 står igjen.
 
 ### Åpne punkter

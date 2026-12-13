@@ -1140,3 +1140,19 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > Jeg synes dette ser greit ut. Setningene er ikke de beste, litt korte og rare, men det er for for å holde ordmengden nede.
 
+> Jeg lurer på om vi skal korte ned noe på det med hva jeg jobber som og slikt, da det ikke er like viktig og heller fokusere mer på hva jeg har lært og utbytte av faget.
+
+> Jeg synes måten du skriver på er litt unaturlig. Jeg gjorde det om. Hva syns du om dette?
+>
+> <pasted_content id="f04b">
+> Jeg har lenge vært nysgjerrig på programmering og KI, men hadde lite erfaring med det tidligere annet enn å bruke KI som en chatbot. Målet mitt med faget var å forstå hvordan app-programmering fungerer og tilegne meg kunnskapen til å lage en egen app.
+>
+> Det viktigste jeg lærte er hva en app faktisk består av, og hvor mye logikk og vurderinger som ligger bak den. Det var langt flere fallgruver enn jeg trodde, særlig i å få instruksene til ikke å si imot hverandre. Reglene vi lagde i starten kom fort i konflikt med funksjoner vi ønsket oss, uten at vi tenkte over dette selv. KI-en var god til å oppdage og løse slike motsetninger, og uten den tror jeg det hadde blitt mye feilhåndtering.
+>
+> I starten fulgte vi ofte KIens anbefaling, men underveis ble jeg tryggere på å si imot. KI-en vet mye og gir mange gode anbefalinger, men vi forsto appens behov best og begynte oftere å avvise anbefalingene og heller skrive egne alternativer.  Forståelsen min vokste raskt fordi KI-en «dekodet» det tekniske og hjalp meg å forstå prosessene og hva som skjedde i hvert steg. Likevel kan jeg ikke si at jeg har forståelse for selve koden, da jeg ikke hadde klart å feilrette en feilmelding alene. Jeg føler uansett at jeg har oppnådd målet mitt med faget. 
+>
+> Faget åpnet øynene mine for mer av hva KI kan i dag. Jeg bruker nå KI-agenter både på jobb og privat, og har laget småapper med Claude som erstatter apper jeg betalte for. Jeg vil fortsette å utvikle disse ferdighetene og lage flere apper i fremtiden med BMAD-rammeverket.
+> </pasted_content id="f04b">
+
+> ja, legg den inn med rettelsene
+
