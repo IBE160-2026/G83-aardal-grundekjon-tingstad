@@ -525,3 +525,34 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > merge PR-en
 
+> ja
+
+
+## 2026-12-13 18:10 — session `92c932ff-fa6b-4ea4-952c-0242365f65fc`
+
+> bortsett fra de resterende testene som caroline og emilie skal ferdigstille, hva mer bør vi forbedre før innlevering?
+
+> ja, ta punkt 1 og fanetekstene
+
+> Må vi egentlig lage GitHub-issues?
+
+> ja, skriv linjen og lukk punktet
+
+> git push
+
+
+## 2026-12-13 18:29 — session `87eefaf2-2db5-4f63-86aa-5f88f2bac572`
+
+> Kan jeg rydde i Caroline sine issues eller bør hun gjøre det selv?
+
+
+## 2026-12-13 18:31 — session `7a09e817-1b85-44f9-b1ec-c37ac9c8c0b1`
+
+> kan du sjekke lenkenen i min KI-styringsfil?
+
+> ja
+
+> ja
+
+> push
+

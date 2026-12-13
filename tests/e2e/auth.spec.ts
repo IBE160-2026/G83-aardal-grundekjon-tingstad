@@ -183,4 +183,36 @@ test.describe("at 320 px and 200 % text", () => {
     await page.getByRole("button", { name: "Logg ut" }).scrollIntoViewIfNeeded();
     await expect(page.getByRole("button", { name: "Logg ut" })).toBeInViewport();
   });
+
+  test("tab labels never break inside a word; the tabs form a 2 × 2 grid instead", async ({
+    page,
+  }) => {
+    await register(page, newEmail());
+    await completeOnboarding(page);
+    await page.goto("/profil");
+    const tabs = page.getByRole("navigation", { name: "Hovedmeny" }).getByRole("link");
+    await expect(tabs).toHaveCount(4);
+    // The label is a flex item (a block), so its line count is its height over its line height.
+    const layout = () =>
+      tabs.evaluateAll((links) =>
+        links.map((link) => {
+          const label = link.querySelector("span:last-child")!;
+          const lineHeight = parseFloat(getComputedStyle(label).lineHeight);
+          return {
+            lines: Math.round(label.getBoundingClientRect().height / lineHeight),
+            top: Math.round(link.getBoundingClientRect().top),
+          };
+        }),
+      );
+
+    const normal = await layout();
+    expect(normal.map((tab) => tab.lines)).toEqual([1, 1, 1, 1]);
+    expect(new Set(normal.map((tab) => tab.top)).size, "one row at normal text").toBe(1);
+
+    await enlargeText(page);
+    const large = await layout();
+    expect(large.map((tab) => tab.lines)).toEqual([1, 1, 1, 1]);
+    expect(new Set(large.map((tab) => tab.top)).size, "two rows at 200 % text").toBe(2);
+    expect(await scrollsSideways(page)).toBe(false);
+  });
 });
