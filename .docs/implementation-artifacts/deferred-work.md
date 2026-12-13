@@ -97,3 +97,4 @@
   summary: Tab labels break mid-word at 320 px width with 200 % text: «Coach» becomes «Coac / h» without a hyphen, and «Historikk» takes three lines («His- / to- / rikk»).
   evidence: Measured 2026-12-13 with Playwright on the Docker build (demo profile A, root font size 200 %). `src/shared/ui/tab-bar.tsx` uses `hyphens-auto [overflow-wrap:anywhere]`, so long words wrap inside the 80 px tabs. The page does not scroll sideways and every label stays visible.
   decision: 2026-12-13, Knut: kept as a known limitation; no change before submission.
+  resolved: 2026-12-13, Knut reversed the decision the same evening. When the four labels do not fit, the tabs form a 2 × 2 grid instead of breaking words (container query in em, so it follows the text size). E2E test in `tests/e2e/auth.spec.ts` ([GH-135](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/135)).
