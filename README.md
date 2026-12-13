@@ -166,11 +166,13 @@ Dette er bevisste avgrensninger i versjon 1 (gruppemøtet 2026-12-12, [referat](
 ```bash
 npm ci
 cp .env.example .env           # verdiene passer til Postgres i Compose
-                               # fyll inn BETTER_AUTH_SECRET (openssl rand -base64 32)
+                               # fyll inn BETTER_AUTH_SECRET (se under)
 docker compose up -d db        # bare databasen
 npm run db:migrate             # kjør migreringene
 npm run dev                    # appen på http://localhost:3000
 ```
+
+I PowerShell: `Copy-Item .env.example .env`. En verdi for `BETTER_AUTH_SECRET` lager du på alle plattformer med `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` (eller `openssl rand -base64 32` der openssl finnes).
 
 | Kommando                                  | Hva den gjør                                                               |
 | ----------------------------------------- | -------------------------------------------------------------------------- |
@@ -182,17 +184,21 @@ npm run dev                    # appen på http://localhost:3000
 
 ## Tester
 
-Integrasjonstestene og Playwright trenger databasen fra Compose (fra Story 1.2, innlogging):
+Integrasjonstestene og Playwright trenger databasen fra Compose. Fra en ny klone kjører du alle stegene under, i denne rekkefølgen:
 
 ```bash
-docker compose up -d db        # bare databasen
-npm run db:migrate             # kjør migreringene
-npm test                       # Vitest: datohjelperen, grenseregelen og integrasjonstester mot Postgres (innlogging, tema, demo, sletting av konto)
+npm ci                           # avhengighetene
+cp .env.example .env             # verdiene passer til Postgres i Compose; BETTER_AUTH_SECRET kan stå tom for testene
+docker compose up -d db          # bare databasen
+npm run db:migrate               # kjør migreringene
+npm test                         # Vitest: motoren, coachen, UI-logikken og integrasjonstestene mot Postgres
 npx playwright install chromium  # første gang
-npm run test:e2e               # Playwright: bygger appen og tester innlogging, app-skallet, temaet, demoen og sletting av konto
+npm run test:e2e                 # Playwright: bygger appen og tester alle skjermene, også med axe (WCAG 2.2 AA)
 ```
 
-Integrasjonstestene i `tests/integration` hoppes over når `DATABASE_URL` mangler (verken i miljøet eller i `.env`). I CI er den alltid satt, så der kjører de alltid. Playwright bruker en egen testverdi for `BETTER_AUTH_SECRET` når den ikke er satt.
+I Windows PowerShell er det andre steget `Copy-Item .env.example .env`; resten er likt.
+
+Uten `.env` (eller `DATABASE_URL` i miljøet) stopper `npm run db:migrate` med en feilmelding, og `npm test` hopper over integrasjonstestene i `tests/integration` og skriver en advarsel om det. I CI er `DATABASE_URL` alltid satt, så der kjører de alltid. Playwright bruker en egen testverdi for `BETTER_AUTH_SECRET` når den ikke er satt.
 
 Samme tester kan kjøres mot Docker-imaget (standalone-serveren), som er det sensor starter:
 
@@ -201,6 +207,8 @@ docker compose up -d --build
 E2E_BASE_URL=http://localhost:3000 npm run test:e2e
 docker compose down
 ```
+
+I PowerShell er den midterste linja `$env:E2E_BASE_URL = "http://localhost:3000"; npm run test:e2e`. Fjern variabelen etterpå med `Remove-Item Env:E2E_BASE_URL`, ellers tester neste `npm run test:e2e` fortsatt mot Docker.
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) kjører alle sjekkene over på hver pull request og på `main`: lint, typesjekk, formatering, Vitest (med en Postgres-tjeneste), Playwright mot produksjonsbygget og Playwright mot `docker compose up`.
 
