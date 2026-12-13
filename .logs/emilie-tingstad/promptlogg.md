@@ -1167,3 +1167,12 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 > Å lage et eget produkt fra bunnen av, der jeg har tatt i bruk det vi har lært i timene, har gitt meg et mye større læringsutbytte enn en skriftlig eksamen ville gjort.
 > </pasted_content id="f04b">
 
+> Her er Knut sin del:
+>
+> <pasted_content id="f04b">
+> Det har vært veldig nyttig å lære å bygge noe robust med AI. Gjennom tidligere enklere forsøk på vibekoding som jeg har forsøkt meg på har jeg opplevd hvordan man forsøker å rette på en ting, men ender opp med at mange andre områder plutselig endres også.
+> Det har også vært interessant å lære om svakhetene ved AI knyttet til context rot og kontekst vinduets begrensninger som jeg ikke hadde kjennskap til fra før.
+> Videre vil jeg se tilbake på viktigheten av å bruke nok tid på å utarbeide en grundig product brief og prd-fil. Jeg synes vi klarte å være tålmodige med å investere nok tid i prd-en slik at vi ikke hadde behov for å løse mange løse tråder etter at koden var kjørt. Det var riktignok fascinerende å se under utarbeidelsen av prd-en hvordan vi trodde vi hadde laget robuste regler, men ble gang på gang arrestert av AI-en for logiske brister og scenarioer vi ikke hadde tenkt på. Hvis vi ikke hadde brukt AI til dette arbeidet vil jeg se for meg at vi først ville ha oppdaget flere av disse logiske bristene under testingen av den ferdige løsningen, og dermed å måtte bruke mye tid på feilretting etter at appen var laget. 
+> Andre ting som tok litt tid å lære for meg som ikke har noen tidligere erfaring med bruk av git, github eller vs code var hvordan man skulle bruke brancher, comite, pulle og pushe.
+> </pasted_content id="f04b">
+
