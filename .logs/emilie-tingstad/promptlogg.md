@@ -1112,3 +1112,77 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 > bytt tilbake og push loggene
 > ja, lag PR for loggene
 
+
+## 2026-12-12 21:00 — session `dd52e808-4033-4668-bfd7-162f65f91620`
+
+> pull
+
+
+## 2026-12-12 21:01 — session `718638e6-ee9d-40cd-99fe-6160a00bf63e`
+
+> git pull
+
+> slett den gamle branchen og flytt meg over til main
+
+> git pull
+
+> Jeg tenkte å jobbe videre med refleksjonsrapporten nå, og jobbe med den personlige refleksjonen på slutten.
+
+> Jeg kommer til å komme med alle tankene mine litt ustrukturert, så kan du gjerne hjelpe meg med å strukturere dem. I tillegg må vi holde oss innenfor ca. 250 ord, så oppgaven ikke blir for lang. 
+>
+> Mitt forhold til programmering og KI før jeg startet med faget her var at jeg var veldig nygjerrig og hadde en stor interesse for å lære mer. Jeg tok et grunnkurs i informatikk i 2019 for å lære meg litt basic python, men har ikke jobbet videre med det siden og har derfor mistet det mye, men jeg syns det er veldig kult og har angret på at jeg ikke tok det videre. Jeg har en master i økonomi og jobber i grensesnittet mellom teknologi og business på jobb som konsulent i endringsledelse for et IT-konsulentselskap, så jeg ønsket å utvikle min teknologiske forståelse for å også forstå mer av det de tekniske på prosjektet mitt jobber med. 
+>
+> KI har jeg hatt et forhold til siden ChatGPT ble mer populært i 2022. Jeg har dermed fulgt utviklingen til en viss grad, og sett hvor mye bedre det har blitt, men jeg har ikke klart å følge helt med i det siste mens utviklingen har vært så stor. F.eks. hadde jeg aldir brukt claude code før dette faget. Dette faget åpnet øyene mine for alt man faktisk kan gjøre med AI nå, og jeg har startet å leke meg mer med bruk av AI agenter i arbeidet mitt og til privat bruk, i tillegg til å lage kule artifacts med claude som har erstattet flere apper jeg tidligere har betalt for. Der har jeg hovedsakelig vibe kodet, men dette faget har gjort at jeg skjønner så mye mer av hva som faktisk skjer når man skal lage en app, og hva en app består av og hvor mye logikk og vurderinger man gjerne må gjøre. Det er mange flere fallgruver, spesielt i logikken og for at ting ikke skal si i mot hverandre, enn jeg trudde før vi startet. Dette er også noe av det viktigste jeg lærte, altså hvor mange ting man må tenke på for at det man har gitt instrukser om ikke skal si i mot hverandre. Vi lagde jo en del regler og slikt i starten, men reglene sa fort i mot noe av funksjonen vi så for oss, og når vi vurderte annen funksjon så gikk det også ofte mot reglene. Dette var KIen veldig god til å hjelpe oss å manøvrere og også å oppdage, og her tror jeg fort det kunne blitt mye human error om vi ikke hadde hatt denne hjelpen.
+>
+> Jeg ble også mer selvsikker i løpet av faget til å ikke velge de anbefalte valgene til KIen men heller tenke kritisk og på hva vi visste at vi ønsket fra appen. Vi startet å stille mer spørsmål til alternativene eller å droppe alternativene de kom med og heller skrive våre egne. KIen vet veldig mye og mange gode anbefalinger, men det var viktig for oss å prøve å forstå anbefalingene bedre og forklare KIen hva vi egentlig ønsket og sikre at man valgte et alternativ som passet det. Jeg føler at forståelsen vokste gjennom faget og selv om jeg fremdeles ikke kan å programmere ordentlig og det er mye tekniske ting man får opp som vi ikke forstår alene, så hjelper KIen oss å forstå og "dekodere" det tekniske. Jeg vil altså si at den har hjulpet oss å lære og forklare ting på en enklere måte, men at jeg fortsatt ikke kan si at jeg forstår koden inn og ut, og jeg hadde nok ikke klart å feilrette den uten claude. Det var likevel ikke målet mitt med faget å klare å programmere noe helt selv, men heller å lære meg å lage en app, selv om dette er med hjelp av KI. 
+>
+> Jeg har lyst til å videreutvikle disse ferdighetene videre og fortsette å lage apper.
+
+> Jeg synes dette ser greit ut. Setningene er ikke de beste, litt korte og rare, men det er for for å holde ordmengden nede.
+
+> Jeg lurer på om vi skal korte ned noe på det med hva jeg jobber som og slikt, da det ikke er like viktig og heller fokusere mer på hva jeg har lært og utbytte av faget.
+
+> Jeg synes måten du skriver på er litt unaturlig. Jeg gjorde det om. Hva syns du om dette?
+>
+> <pasted_content id="f04b">
+> Jeg har lenge vært nysgjerrig på programmering og KI, men hadde lite erfaring med det tidligere annet enn å bruke KI som en chatbot. Målet mitt med faget var å forstå hvordan app-programmering fungerer og tilegne meg kunnskapen til å lage en egen app.
+>
+> Det viktigste jeg lærte er hva en app faktisk består av, og hvor mye logikk og vurderinger som ligger bak den. Det var langt flere fallgruver enn jeg trodde, særlig i å få instruksene til ikke å si imot hverandre. Reglene vi lagde i starten kom fort i konflikt med funksjoner vi ønsket oss, uten at vi tenkte over dette selv. KI-en var god til å oppdage og løse slike motsetninger, og uten den tror jeg det hadde blitt mye feilhåndtering.
+>
+> I starten fulgte vi ofte KIens anbefaling, men underveis ble jeg tryggere på å si imot. KI-en vet mye og gir mange gode anbefalinger, men vi forsto appens behov best og begynte oftere å avvise anbefalingene og heller skrive egne alternativer.  Forståelsen min vokste raskt fordi KI-en «dekodet» det tekniske og hjalp meg å forstå prosessene og hva som skjedde i hvert steg. Likevel kan jeg ikke si at jeg har forståelse for selve koden, da jeg ikke hadde klart å feilrette en feilmelding alene. Jeg føler uansett at jeg har oppnådd målet mitt med faget. 
+>
+> Faget åpnet øynene mine for mer av hva KI kan i dag. Jeg bruker nå KI-agenter både på jobb og privat, og har laget småapper med Claude som erstatter apper jeg betalte for. Jeg vil fortsette å utvikle disse ferdighetene og lage flere apper i fremtiden med BMAD-rammeverket.
+> </pasted_content id="f04b">
+
+> ja, legg den inn med rettelsene
+
+> Fint, Carline har sendt meg sin del, den er her:
+>
+> <pasted_content id="f04b">
+> Caroline Grundekjøn:
+> Da jeg startet kurset i august, hadde jeg allerede brukt både Claude og ChatGPT lenge i jobben som M&A-analytiker. Der lagde jeg bl.a. egne skills for verdivurderinger, og brukte verktøyene til å forbedre salgspresentasjoner. Det fungerte bra for avgrensede oppgaver, men jeg manglet en metode for større prosjekter. Ba jeg KI-en rette formlene i kolonne A og C, hendte det at den «rettet» mange andre formler også, uten at jeg forstod hvorfor.
+> Gjennom «Programmering med KI» har jeg lært å bruke verktøyene mer metodisk. BMAD-metoden har lært meg viktigheten av å jobbe i «siloer», fra product brief og PRD til arkitektur og små stories, og så binde det sammen slik at jeg kan endre deler av funksjonaliteten uten at det påvirker alt det andre. Jeg har også lært hvor mye det betyr å gi KI-en riktig kontekst, for eksempel gjennom en CLAUDE.md-fil, og å logge promptene underveis.
+> Det som overrasket meg mest, var hvor lite av tiden som gikk med til selve koden. Jobben vår handlet mer om å beskrive hva vi ville ha og ta beslutninger KI-en ikke kunne ta. Så lenge vi fulgte metoden, trengte vi ikke skrive koden selv. Men vi lærte også viktigheten av å teste koden, fordi vi oppdaget flere feil underveis, blant annet at coachen tolket «Jeg har vært skadefri lenge» som en skade.
+> GitHub har også vært nyttig å lære. Nå kan jeg sammen med teamet mitt på jobb bygge apper og modeller der alle har oversikt over hvor vi er i prosessen.
+> Å lage et eget produkt fra bunnen av, der jeg har tatt i bruk det vi har lært i timene, har gitt meg et mye større læringsutbytte enn en skriftlig eksamen ville gjort.
+> </pasted_content id="f04b">
+
+> Her er Knut sin del:
+>
+> <pasted_content id="f04b">
+> Det har vært veldig nyttig å lære å bygge noe robust med AI. Gjennom tidligere enklere forsøk på vibekoding som jeg har forsøkt meg på har jeg opplevd hvordan man forsøker å rette på en ting, men ender opp med at mange andre områder plutselig endres også.
+> Det har også vært interessant å lære om svakhetene ved AI knyttet til context rot og kontekst vinduets begrensninger som jeg ikke hadde kjennskap til fra før.
+> Videre vil jeg se tilbake på viktigheten av å bruke nok tid på å utarbeide en grundig product brief og prd-fil. Jeg synes vi klarte å være tålmodige med å investere nok tid i prd-en slik at vi ikke hadde behov for å løse mange løse tråder etter at koden var kjørt. Det var riktignok fascinerende å se under utarbeidelsen av prd-en hvordan vi trodde vi hadde laget robuste regler, men ble gang på gang arrestert av AI-en for logiske brister og scenarioer vi ikke hadde tenkt på. Hvis vi ikke hadde brukt AI til dette arbeidet vil jeg se for meg at vi først ville ha oppdaget flere av disse logiske bristene under testingen av den ferdige løsningen, og dermed å måtte bruke mye tid på feilretting etter at appen var laget. 
+> Andre ting som tok litt tid å lære for meg som ikke har noen tidligere erfaring med bruk av git, github eller vs code var hvordan man skulle bruke brancher, comite, pulle og pushe.
+> </pasted_content id="f04b">
+
+> ja, rett de små feilene i Knut sin del. Send meg deretter på nytt det som gjenstår en og en så kan jeg vurdere det
+
+> Ja, det er et godt poeng. Hva er kravene fra faglærer og sensorveiledning om skjermbilder av appen? Er det nok med det fra den manuelle testingen eller burde vi ha mer?
+
+> ja, legg inn alternativ A, så legger vi inn de manglende skjermbildene der også.
+
+> ja, fjern den nå. Hvor mange ord er totalt rapporten da?
+
+> ja, legg inn ordtallet og fjern linjen
+

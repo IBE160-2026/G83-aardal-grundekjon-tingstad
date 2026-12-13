@@ -1,7 +1,5 @@
 # Refleksjonsrapport - Programmering med KI
 
-> **Status: førsteutkast.** Punkter merket **[SPØR]** er ting vi må avklare eller skrive selv. Fjern merkene og denne boksen før innlevering.
-
 ## 1. Gruppeinformasjon
 
 **Gruppenavn:** G83 (aardal-grundekjon-tingstad)
@@ -231,13 +229,33 @@ For oss var KI helt nødvendig, og en nyttig og morsom samarbeidspartner. Vi fø
 ### 7.4 Personlig refleksjon (individuelt)
 
 **Knut Aardal:**
-[SPØR: Knut skriver selv.]
+Det har vært veldig nyttig å lære å bygge noe robust med KI. Gjennom tidligere enklere forsøk på vibekoding som jeg har forsøkt meg på har jeg opplevd hvordan man forsøker å rette på en ting, men ender opp med at mange andre områder plutselig endres også.
+
+Det har også vært interessant å lære om svakhetene ved KI knyttet til context rot og kontekstvinduets begrensninger som jeg ikke hadde kjennskap til fra før.
+
+Videre vil jeg se tilbake på viktigheten av å bruke nok tid på å utarbeide en grundig product brief og PRD-fil. Jeg synes vi klarte å være tålmodige med å investere nok tid i PRD-en slik at vi ikke hadde behov for å løse mange løse tråder etter at koden var kjørt. Det var riktignok fascinerende å se under utarbeidelsen av PRD-en hvordan vi trodde vi hadde laget robuste regler, men ble gang på gang arrestert av KI-en for logiske brister og scenarioer vi ikke hadde tenkt på. Hvis vi ikke hadde brukt KI til dette arbeidet vil jeg se for meg at vi først ville ha oppdaget flere av disse logiske bristene under testingen av den ferdige løsningen, og dermed å måtte bruke mye tid på feilretting etter at appen var laget.
+
+Andre ting som tok litt tid å lære for meg som ikke har noen tidligere erfaring med bruk av git, github eller vs code var hvordan man skulle bruke brancher, committe, pulle og pushe.
 
 **Caroline Boman Grundekjøn:**
-[SPØR: Caroline skriver selv.]
+Da jeg startet kurset i august, hadde jeg allerede brukt både Claude og ChatGPT lenge i jobben som M&A-analytiker. Der lagde jeg bl.a. egne skills for verdivurderinger, og brukte verktøyene til å forbedre salgspresentasjoner. Det fungerte bra for avgrensede oppgaver, men jeg manglet en metode for større prosjekter. Ba jeg KI-en rette formlene i kolonne A og C, hendte det at den «rettet» mange andre formler også, uten at jeg forstod hvorfor.
+
+Gjennom «Programmering med KI» har jeg lært å bruke verktøyene mer metodisk. BMAD-metoden har lært meg viktigheten av å jobbe i «siloer», fra product brief og PRD til arkitektur og små stories, og så binde det sammen slik at jeg kan endre deler av funksjonaliteten uten at det påvirker alt det andre. Jeg har også lært hvor mye det betyr å gi KI-en riktig kontekst, for eksempel gjennom en CLAUDE.md-fil, og å logge promptene underveis.
+
+Det som overrasket meg mest, var hvor lite av tiden som gikk med til selve koden. Jobben vår handlet mer om å beskrive hva vi ville ha og ta beslutninger KI-en ikke kunne ta. Så lenge vi fulgte metoden, trengte vi ikke skrive koden selv. Men vi lærte også viktigheten av å teste koden, fordi vi oppdaget flere feil underveis, blant annet at coachen tolket «Jeg har vært skadefri lenge» som en skade.
+
+GitHub har også vært nyttig å lære. Nå kan jeg sammen med teamet mitt på jobb bygge apper og modeller der alle har oversikt over hvor vi er i prosessen.
+
+Å lage et eget produkt fra bunnen av, der jeg har tatt i bruk det vi har lært i timene, har gitt meg et mye større læringsutbytte enn en skriftlig eksamen ville gjort.
 
 **Emilie Tingstad:**
-[SPØR: Emilie skriver selv.]
+Jeg har lenge vært nysgjerrig på programmering og KI, men hadde lite erfaring med det tidligere annet enn å bruke KI som en chatbot. Målet mitt med faget var å forstå hvordan app-programmering fungerer og tilegne meg kunnskapen til å lage en egen app.
+
+Det viktigste jeg lærte er hva en app faktisk består av, og hvor mye logikk og vurderinger som ligger bak den. Det var langt flere fallgruver enn jeg trodde, særlig i å få instruksene til ikke å si imot hverandre. Reglene vi lagde i starten kom fort i konflikt med funksjoner vi ønsket oss, uten at vi tenkte over dette selv. KI-en var god til å oppdage og løse slike motsetninger, og uten den tror jeg vi hadde gjort mange feil.
+
+I starten fulgte vi ofte KI-ens anbefaling, men underveis ble jeg tryggere på å si imot. KI-en vet mye og gir mange gode anbefalinger, men vi forsto appens behov best og begynte oftere å avvise anbefalingene og heller skrive egne alternativer. Forståelsen min vokste raskt fordi KI-en «dekodet» det tekniske og hjalp meg å forstå prosessene og hva som skjedde i hvert steg. Likevel kan jeg ikke si at jeg har forståelse for selve koden, da jeg ikke ville klart å rette en feil alene. Jeg føler uansett at jeg har oppnådd målet mitt med faget.
+
+Faget åpnet øynene mine for mer av hva KI kan i dag. Jeg bruker nå KI-agenter både på jobb og privat, og har laget småapper med Claude som erstatter apper jeg betalte for. Jeg vil fortsette å utvikle disse ferdighetene og lage flere apper i fremtiden med BMAD-rammeverket.
 
 ---
 
@@ -250,10 +268,8 @@ For oss var KI helt nødvendig, og en nyttig og morsom samarbeidspartner. Vi fø
 - Kvalitetssikring: [manuell testplan](implementation-artifacts/manuell-testplan.md), [repo-hygiene](implementation-artifacts/repo-hygiene-2026-11-29.md), [sporbarhet mot sensorveiledningen](sensorveiledning-sporbarhet.md)
 - KI-styring og prompts: [Emilie](implementation-artifacts/ki-styring-emilie.md), [Caroline](implementation-artifacts/ki-styring-caroline.md), [Knut](implementation-artifacts/ki-styring-knut.md), promptlogger og sesjonslogger i `.logs/`
 - Kilde: Pettersen, B.-I. & Rekdal, P. K. (2026). *Agentic Programming with Claude Code*.
-- [SPØR: skjermbilder av appen?]
+- Skjermbilder av appen fra den manuelle testingen: [tests/manual-testing/](../tests/manual-testing/) (se [testskjemaet](../tests/manual-testing/testskjema.md) for hva hvert bilde viser)
 
 ---
 
-**Ordantall:** [fylles ut til slutt]
-
-**Forventet lengde:** 3000-5000 ord
+**Ordantall:** ca. 4560 (kapittel 1–7, uten vedlegg)

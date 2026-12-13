@@ -43,7 +43,7 @@
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — finn årsaken til at første plan etter onboarding av og til tar over 5 s under belastning
 - [ ] 2026-11-26 [story-2-4-onboarding](989-2026-11-26-22-55-00-story-2-4-onboarding.md) — løping lagres med experience beginner siden onboarding ikke spør; revurder i Story 2.6
 - [x] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Knut og Caroline eksporterer egne prompts fra lokale Claude Code-transkripsjoner til `.docs/prompts/` (løst 2026-12-06: begge har promptlogg.md i .logs, PR #90)
-- [ ] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Fyll ut [SPØR]-punktene i `.docs/reflection-report.md` (student-ID, personlige refleksjoner, etikk, 4.2–4.4)
+- [x] 2026-12-03 [refleksjonsrapport](988-2026-12-03-19-52-13-refleksjonsrapport.md) — Fyll ut [SPØR]-punktene i `.docs/reflection-report.md` (student-ID, personlige refleksjoner, etikk, 4.2–4.4) (løst 2026-12-13, PR #124)
 - [x] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — R13: med dagens øvelsesbibliotek beholdes aldri en vektøvelse i et nytt styrkeprogram, så loggede vekter følger i praksis aldri med; gruppa vurderer om det er greit (løst 2026-12-04, Story 2.7b: vektveiledning i stedet)
 - [x] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — Kodegjennomgang av Epic 3 del 2 (logging på tjeneren), del 3 (UI) og del 4 (testene) (del 2 løst 2026-12-04, del 3–4 videreført under)
 - [ ] 2026-12-04 [code-review-epic-3-del-1](986-2026-12-04-11-12-42-code-review-epic-3-del-1.md) — To tester i strength-log.spec.ts (full økt, axe i mørk) feilet ved parallell kjøring og besto alene
@@ -70,3 +70,4 @@
 - [ ] 2026-12-06 [demo-coach-flere-formuleringer](979-2026-12-06-21-31-45-demo-coach-flere-formuleringer.md) — Kontroller i SQL Editor at alle tabeller har tableowner = postgres og rowsecurity = true etter 0012, og at innlogging og demo virker i produksjon
 - [ ] 2026-12-12 [manuell-test-m6](978-2026-12-12-17-15-41-manuell-test-m6.md) — fullfør M6 mandag 14.12: «neste uke følger valget», og at «I forrige program» er borte i neste økt med øvelsen
 - [ ] 2026-12-12 [manuell-test-m6](978-2026-12-12-17-15-41-manuell-test-m6.md) — last opp Word-fila med testresultatene og lenk til den fra manuell-testplan.md
+- [ ] 2026-12-13 [personlig-refleksjon-emilie](977-2026-12-13-15-52-56-personlig-refleksjon-emilie.md) — legg skjermbilder fra M7–M9 (særlig coachen med et planforslag) i `tests/manual-testing/` og før dem inn i testskjemaet; vedlegget i refleksjonsrapporten lenker dit
