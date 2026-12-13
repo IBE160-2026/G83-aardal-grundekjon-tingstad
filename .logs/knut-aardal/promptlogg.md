@@ -534,3 +534,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, ta punkt 1 og fanetekstene
 
+> Må vi egentlig lage GitHub-issues?
+
+> ja, skriv linjen og lukk punktet
+
