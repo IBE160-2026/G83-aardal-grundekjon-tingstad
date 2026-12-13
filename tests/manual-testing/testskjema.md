@@ -273,7 +273,7 @@ Story 2.6, AD-8 · Miljø: Produksjon, «Prøv demo»
 
 | Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                  |
 | :--------------------- | :---------------------------------------------------------------------------------- |
-| Skjermbilder (filnavn) | manuell-test-m7-01-fullfort-okt.png, manuell-test-m7-02-rediger-profil.png, manuell-test-m7-03-uke-etter-endring.png, manuell-test-m7-04-fredag-treningssenter.png, manuell-test-m7-05-fredag-hjemme.png |
+| Skjermbilder (filnavn) | M7 endret plan, men like mange økter…, M7 fredag treningssenter, M7 hjemmetrening , |
 | Issue / PR             |                                                                                     |
 | Andre notater          |                                                                                     |
 
@@ -308,7 +308,7 @@ Story 4.1–4.5 · Miljø: COACH\_MODE=live og teamnøkkel. Ikke demobruker.
 
 | Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                |
 | :--------------------- | :---------------------------------------------------------------- |
-| Skjermbilder (filnavn) | manuell-test-m8-01-live-scenarier.png, manuell-test-m8-02-bortreist.png, manuell-test-m8-03-bare-30-min.png, manuell-test-m8-04-vaeret.png |
+| Skjermbilder (filnavn) | M8 bortreist , M8 har bare 30 min , M8 har bare 30 min , M8 været |
 | Issue / PR             |                                                                   |
 | Andre notater          |                                                                   |
 
@@ -342,7 +342,7 @@ Story 4.4, R11 · Miljø: Produksjon, «Prøv demo»
 
 | Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                       |
 | :--------------------- | :----------------------------------------------------------------------- |
-| Skjermbilder (filnavn) | manuell-test-m9-01-vondt-i-kneet.png, manuell-test-m9-02-forslag-bytt-ovelse.png, manuell-test-m9-03-brystsmerter.png, manuell-test-m9-04-kneet-knirker.png |
+| Skjermbilder (filnavn) | _M9 brystsmerter, m9 forslag ny økt, m9 kneet knirker, M9 vondt i kneet_ |
 | Issue / PR             |                                                                          |
 | Andre notater          |                                                                          |
 
