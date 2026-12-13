@@ -10,6 +10,8 @@ Caroline ville rydde i loggmappa `.logs/caroline-grundekjon/`: få orden på `is
 
 > ja, og oppklar eller fjern det som står åpent. poenget er å rydde i mappen
 
+> jeg har slettet vercel-prosjektet
+
 ### Plan
 - Diagnose: to issues-filer (`caroline-grundekj-n/` og `caroline-grundekjon/`) og en feilplassert `.logs/caroline-grundekjon/.logs/` laget av den lokale prompt-hooken, som brukte `data.cwd` som rot.
 - **KI-forslaget ble rettet underveis:** Første forslag var å slå sammen mappene og rette `log-prompt.cjs`. Det viste seg at main allerede hadde gjort begge deler (sammenslåing 05.12., ny hook `scripts/append-prompt.mjs` som bruker `CLAUDE_PROJECT_DIR`). Den lokale branchen `chore/prompt-hook` lå 337 commits bak. Arbeidet ble derfor gjort på en ny branch fra main.
@@ -24,5 +26,5 @@ Branch `chore/rydd-caroline-logger` fra `origin/main`:
 - `.claude/settings.local.json` (ikke i git) slår på `scripts/append-prompt.mjs`, slik `.logs/README.md` beskriver.
 
 ### Åpne punkter
-- Vercel-duplikatet står fortsatt åpent i `issues.md` (punktet fra 2026-11-30).
+- Vercel-duplikatet er slettet av Caroline (bekreftet i økten), og punktet er lukket.
 - `.docs/implementation-artifacts/manuell-testskjema.docx` og `.codex/` ligger utracket. Testskjemaet finnes allerede som `tests/manual-testing/testskjema.md`, så Word-fila kan trolig slettes.

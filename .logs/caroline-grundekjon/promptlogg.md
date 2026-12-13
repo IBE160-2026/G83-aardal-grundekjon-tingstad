@@ -430,3 +430,8 @@ Prompts arkivert av den lokale hooken `.claude/hooks/log-prompt.cjs` i `.logs/ca
 
 > ja, og oppklar eller fjern det som står åpent. poenget er å rydde i mappen
 
+
+## 2026-12-13 21:38 — session `32a81263-1735-4e67-8edd-ee7cb07c7105`
+
+> jeg har slettet vercel-prosjektet
+
