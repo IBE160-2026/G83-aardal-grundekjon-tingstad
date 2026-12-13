@@ -1,7 +1,5 @@
 # Refleksjonsrapport - Programmering med KI
 
-> **Status: førsteutkast.** Punkter merket **[SPØR]** er ting vi må avklare eller skrive selv. Fjern merkene og denne boksen før innlevering.
-
 ## 1. Gruppeinformasjon
 
 **Gruppenavn:** G83 (aardal-grundekjon-tingstad)
