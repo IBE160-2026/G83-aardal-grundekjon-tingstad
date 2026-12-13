@@ -37,7 +37,15 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
     };
   }, [open]);
 
-  function trapTab(event: KeyboardEvent<HTMLDialogElement>) {
+  function handleKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
+    // Escape goes through React at once. Left to the browser, the native dialog closes and focus
+    // returns to the opener before the `close` event tells the parent; a press on the opener in
+    // that gap found `open` still true and was lost, and then `close` set it to false (GH-128).
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
     if (event.key !== "Tab") return;
     const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
     const first = focusable[0];
@@ -57,12 +65,12 @@ export function Dialog({ open, onClose, title, description, children }: DialogPr
       ref={ref}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
-      // Escape closes the native dialog (also when the browser skips `cancel`, as Chrome does on a
-      // repeated Escape); `close` tells the parent, so `open` always matches what is on screen.
+      // A fallback for any other way the native dialog closes: `close` tells the parent, so `open`
+      // always matches what is on screen.
       onClose={() => {
         if (open) onClose();
       }}
-      onKeyDown={trapTab}
+      onKeyDown={handleKeyDown}
       className="m-auto w-[calc(100%-2*var(--spacing-margin-screen))] max-w-content rounded-xl border-0 bg-surface p-6 text-text backdrop:bg-background/60"
     >
       <div className="flex flex-col gap-gap-card">

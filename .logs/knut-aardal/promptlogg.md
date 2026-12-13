@@ -493,3 +493,17 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, push og lag PR
 
+> git pull
+
+> Hva gjenstår av oppgaver vi bør gjøre før vi kan anse oss som ferdige?
+
+> Hva betyr Installasjon fra en ren klone, kun etter README og hvordan bør jeg gå frem?
+
+> Ja
+
+> ja
+
+> ok, si fra når testene er ferdige
+
+> ja
+
