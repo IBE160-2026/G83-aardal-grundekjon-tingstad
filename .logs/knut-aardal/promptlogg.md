@@ -521,3 +521,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > Jeg vil rydde opp i åpne issues
 
+> ja, push og lag PR
+
