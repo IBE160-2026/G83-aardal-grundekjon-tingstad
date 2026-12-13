@@ -10,6 +10,8 @@ Check that the links in Knut's AI steering file (`.docs/implementation-artifacts
 
 > ja [to turning PR #19 and #90 into links]
 
+> ja [to committing the edit on its own branch from main and opening a PR]
+
 ### Plan
 - Resolve every relative Markdown link in the file against the file system.
 - Check that the referenced commit hashes exist and that the PR numbers match the content of each example (`gh pr view`).
@@ -17,7 +19,8 @@ Check that the links in Knut's AI steering file (`.docs/implementation-artifacts
 
 ### Resultat
 - All 23 relative links resolve. Commits `6889ddd`, `07ffb1b` and `0da7047` exist. PRs #7, #9, #15, #16, #19 and #90 exist, are merged, and their titles match the examples.
-- `ki-styring-knut.md`: "PR #19" (example 12) and "PR #90" (example 20) are now links to GitHub. Not committed; the working branch was `fix/gh-135-fanetekster`.
+- `ki-styring-knut.md`: "PR #19" (example 12) and "PR #90" (example 20) are now links to GitHub.
+- The edit is unrelated to GH-135, so it was committed on its own branch `docs/ki-styring-knut-lenker` from `origin/main` (commit `ce36d29`) and opened as PR [#137](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/137). A temporary worktree was used because the prompt hook had changed `promptlogg.md`, which blocked switching branches; the file was then restored on `fix/gh-135-fanetekster`.
 
 ### Åpne punkter
 Ingen.
