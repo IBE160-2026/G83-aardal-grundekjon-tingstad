@@ -1194,3 +1194,35 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > commit og push promptloggen
 
+> fint. la oss nå gå gjennom alle issues som står på meg
+
+> ja, lukk A og B, men vi trenger ikke å lage en ny PR før vi har gått gjennom C også
+
+> Vi fikset det ved å endre tidssonen på supabase og vercel så begge var i Europa.
+
+> ja, lukk den, så kan vi se på neste
+
+> ja, gjør A og se på neste
+
+> B
+
+> A, lukk den og se på neste
+
+> A, lukk den og se på neste
+
+> C
+
+> Jeg kjørte M10 i går, så dette har vi vel allerede gjort, bare ikke fylt ut i manuell-testplan?
+
+> Holdt på fra 17.29 til 17.47 i går. Vi gjorde denne lokalt så åpnet den både bare inne i VSCode men prøvde også på nettleser, og da brukte jeg edge.
+
+> Åja, beklager, nå tenkte jeg på M5 innser jeg. M10 ble gjort 18.01 i chrome.
+
+> Skjermbilder fra M7-M9 er vel under Caroline, ikke meg? 
+>
+> Knut gjorde om wordfila til MD fil og har lastet opp allerede, det er manuell-testplan.md.
+
+> Du kan endre den til dette: Resultatene (dato, hvem som testet, ✅ / ❌ og notat) føres i testskjemaet, men med lenke til testskjemaet
+
+> ja, rett de to småtingene også
+

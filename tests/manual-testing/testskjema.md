@@ -37,7 +37,7 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 | M7  | Profilendring midt i uka                  | Caroline Grundekjøn              | 9.12.26                       | OK       | Endring fra 4 til 2 dager/uken etter fullførte 2 økter, gir fortsatt 2 resterende økter                                                                                  |
 | M8  | Coach med ekte språkmodell                | Caroline Grundekjøn              | 9.12.26                       | OK       | Ingen                                                                                                                                                                    |
 | M9  | Smerte, skade og akutte symptomer         | Caroline Grundekjøn              | 9.12.26                       | OK       | Ingen                                                                                                                                                                    |
-| M10 | Produksjonsmiljøet                        |                                  |                               |          |                                                                                                                                                                          |
+| M10 | Produksjonsmiljøet                        | Emilie Tingstad                  | 12.12.2026                    | OK       | Ingen                                                                                                                                                                    |
 
 # **M1 Visuelt uttrykk i lys og mørk modus**
 
@@ -352,27 +352,27 @@ Miljø: Produksjon (Vercel og Supabase)
 
 **Hvorfor manuelt:** _Bare et ekte produksjonsmiljø viser om migreringer og konfigurasjon er riktige._
 
-| Testet av | Dato og tid | Enhet / nettleser |
-| :-------- | :---------- | :---------------- |
-|           |             |                   |
+| Testet av       | Dato og tid          | Enhet / nettleser |
+| :-------------- | :------------------- | :---------------- |
+| Emilie Tingstad | 12.12.2026 kl. 18.01 | PC, Chrome        |
 
 ## **Steg**
 
-1\. Sjekk at migrering 0001–0012 er kjørt mot Supabase. Tabellene coach\_message, change\_proposal og plan\_day\_exclusion skal finnes.
+1\. Sjekk at migrering 0000–0012 er kjørt mot Supabase. Tabellene coach\_message, change\_proposal og plan\_day\_exclusion skal finnes.
 
 2\. Registrer en ny konto i produksjon, fullfør onboarding, logg én økt, send én melding til Coach, og slett kontoen.
 
 ## **Forventet resultat**
 
-| Forventet                                     | Resultat                  | Observasjon (hva du så) |
-| :-------------------------------------------- | :------------------------ | :---------------------- |
-| Migreringene og tabellene finnes.             | ☐ OK ☐ Feil ☐ Ikke testet |                         |
-| Ingen feilside underveis.                     | ☐ OK ☐ Feil ☐ Ikke testet |                         |
-| Etter slettingen kan du ikke logge inn igjen. | ☐ OK ☐ Feil ☐ Ikke testet |                         |
+| Forventet                                     | Resultat                  | Observasjon (hva du så)                                                                 |
+| :-------------------------------------------- | :------------------------ | :-------------------------------------------------------------------------------------- |
+| Migreringene og tabellene finnes.             | x OK ☐ Feil ☐ Ikke testet | 13 migreringer i `drizzle.__drizzle_migrations`, og ingen tabeller i `public` uten RLS. |
+| Ingen feilside underveis.                     | x OK ☐ Feil ☐ Ikke testet | Registrering, onboarding, logging, fullført økt og Coach fungerte uten feilside.        |
+| Etter slettingen kan du ikke logge inn igjen. | x OK ☐ Feil ☐ Ikke testet | Innlogging etter slettingen ga «Feil e-post eller passord.».                            |
 
 ## **Konklusjon**
 
-| Samlet resultat        | ☐ OK ☐ Feil ☐ Delvis ☐ Ikke testet |
+| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet |
 | :--------------------- | :--------------------------------- |
 | Skjermbilder (filnavn) | _Forslag: Ikke nødvendig_          |
 | Issue / PR             |                                    |
