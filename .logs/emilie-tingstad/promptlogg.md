@@ -1186,3 +1186,11 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > ja, legg inn ordtallet og fjern linjen
 
+> merge PR-en
+
+> det går bra, jeg gjør mergen
+
+> gå til main
+
+> commit og push promptloggen
+
