@@ -13,7 +13,7 @@ Det meste testes automatisk. Vitest tester motoren, coachen og integrasjonen mot
 ## Slik brukes planen
 
 - Kjør hele planen før innlevering, og etter en større endring i området et tilfelle gjelder.
-- Resultatene (dato, hvem som testet, ✅ / ❌ og notat) føres i gruppens egen testlogg, ikke i denne fila. Lag en GitHub-issue for hvert ❌, og lenk til den.
+- Resultatene (dato, hvem som testet, ✅ / ❌ og notat) føres i [testskjemaet](../../tests/manual-testing/testskjema.md).
 - **Miljø:** produksjon (Vercel og Supabase) hvis ikke noe annet står. Lokalt: `docker compose up --build`, se [README](../../README.md).
 - **Testbrukere:** «Prøv demo» med profil A–D, eller en ny konto med en e-postadresse du eier. Bruk aldri ekte personopplysninger.
 
