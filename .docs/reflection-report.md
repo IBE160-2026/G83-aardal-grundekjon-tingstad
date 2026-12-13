@@ -231,13 +231,13 @@ For oss var KI helt nødvendig, og en nyttig og morsom samarbeidspartner. Vi fø
 ### 7.4 Personlig refleksjon (individuelt)
 
 **Knut Aardal:**
-Det har vært veldig nyttig å lære å bygge noe robust med AI. Gjennom tidligere enklere forsøk på vibekoding som jeg har forsøkt meg på har jeg opplevd hvordan man forsøker å rette på en ting, men ender opp med at mange andre områder plutselig endres også.
+Det har vært veldig nyttig å lære å bygge noe robust med KI. Gjennom tidligere enklere forsøk på vibekoding som jeg har forsøkt meg på har jeg opplevd hvordan man forsøker å rette på en ting, men ender opp med at mange andre områder plutselig endres også.
 
-Det har også vært interessant å lære om svakhetene ved AI knyttet til context rot og kontekst vinduets begrensninger som jeg ikke hadde kjennskap til fra før.
+Det har også vært interessant å lære om svakhetene ved KI knyttet til context rot og kontekstvinduets begrensninger som jeg ikke hadde kjennskap til fra før.
 
-Videre vil jeg se tilbake på viktigheten av å bruke nok tid på å utarbeide en grundig product brief og prd-fil. Jeg synes vi klarte å være tålmodige med å investere nok tid i prd-en slik at vi ikke hadde behov for å løse mange løse tråder etter at koden var kjørt. Det var riktignok fascinerende å se under utarbeidelsen av prd-en hvordan vi trodde vi hadde laget robuste regler, men ble gang på gang arrestert av AI-en for logiske brister og scenarioer vi ikke hadde tenkt på. Hvis vi ikke hadde brukt AI til dette arbeidet vil jeg se for meg at vi først ville ha oppdaget flere av disse logiske bristene under testingen av den ferdige løsningen, og dermed å måtte bruke mye tid på feilretting etter at appen var laget.
+Videre vil jeg se tilbake på viktigheten av å bruke nok tid på å utarbeide en grundig product brief og PRD-fil. Jeg synes vi klarte å være tålmodige med å investere nok tid i PRD-en slik at vi ikke hadde behov for å løse mange løse tråder etter at koden var kjørt. Det var riktignok fascinerende å se under utarbeidelsen av PRD-en hvordan vi trodde vi hadde laget robuste regler, men ble gang på gang arrestert av KI-en for logiske brister og scenarioer vi ikke hadde tenkt på. Hvis vi ikke hadde brukt KI til dette arbeidet vil jeg se for meg at vi først ville ha oppdaget flere av disse logiske bristene under testingen av den ferdige løsningen, og dermed å måtte bruke mye tid på feilretting etter at appen var laget.
 
-Andre ting som tok litt tid å lære for meg som ikke har noen tidligere erfaring med bruk av git, github eller vs code var hvordan man skulle bruke brancher, comite, pulle og pushe.
+Andre ting som tok litt tid å lære for meg som ikke har noen tidligere erfaring med bruk av git, github eller vs code var hvordan man skulle bruke brancher, committe, pulle og pushe.
 
 **Caroline Boman Grundekjøn:**
 Da jeg startet kurset i august, hadde jeg allerede brukt både Claude og ChatGPT lenge i jobben som M&A-analytiker. Der lagde jeg bl.a. egne skills for verdivurderinger, og brukte verktøyene til å forbedre salgspresentasjoner. Det fungerte bra for avgrensede oppgaver, men jeg manglet en metode for større prosjekter. Ba jeg KI-en rette formlene i kolonne A og C, hendte det at den «rettet» mange andre formler også, uten at jeg forstod hvorfor.
