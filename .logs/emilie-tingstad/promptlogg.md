@@ -1112,3 +1112,31 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 > bytt tilbake og push loggene
 > ja, lag PR for loggene
 
+
+## 2026-12-12 21:00 — session `dd52e808-4033-4668-bfd7-162f65f91620`
+
+> pull
+
+
+## 2026-12-12 21:01 — session `718638e6-ee9d-40cd-99fe-6160a00bf63e`
+
+> git pull
+
+> slett den gamle branchen og flytt meg over til main
+
+> git pull
+
+> Jeg tenkte å jobbe videre med refleksjonsrapporten nå, og jobbe med den personlige refleksjonen på slutten.
+
+> Jeg kommer til å komme med alle tankene mine litt ustrukturert, så kan du gjerne hjelpe meg med å strukturere dem. I tillegg må vi holde oss innenfor ca. 250 ord, så oppgaven ikke blir for lang. 
+>
+> Mitt forhold til programmering og KI før jeg startet med faget her var at jeg var veldig nygjerrig og hadde en stor interesse for å lære mer. Jeg tok et grunnkurs i informatikk i 2019 for å lære meg litt basic python, men har ikke jobbet videre med det siden og har derfor mistet det mye, men jeg syns det er veldig kult og har angret på at jeg ikke tok det videre. Jeg har en master i økonomi og jobber i grensesnittet mellom teknologi og business på jobb som konsulent i endringsledelse for et IT-konsulentselskap, så jeg ønsket å utvikle min teknologiske forståelse for å også forstå mer av det de tekniske på prosjektet mitt jobber med. 
+>
+> KI har jeg hatt et forhold til siden ChatGPT ble mer populært i 2022. Jeg har dermed fulgt utviklingen til en viss grad, og sett hvor mye bedre det har blitt, men jeg har ikke klart å følge helt med i det siste mens utviklingen har vært så stor. F.eks. hadde jeg aldir brukt claude code før dette faget. Dette faget åpnet øyene mine for alt man faktisk kan gjøre med AI nå, og jeg har startet å leke meg mer med bruk av AI agenter i arbeidet mitt og til privat bruk, i tillegg til å lage kule artifacts med claude som har erstattet flere apper jeg tidligere har betalt for. Der har jeg hovedsakelig vibe kodet, men dette faget har gjort at jeg skjønner så mye mer av hva som faktisk skjer når man skal lage en app, og hva en app består av og hvor mye logikk og vurderinger man gjerne må gjøre. Det er mange flere fallgruver, spesielt i logikken og for at ting ikke skal si i mot hverandre, enn jeg trudde før vi startet. Dette er også noe av det viktigste jeg lærte, altså hvor mange ting man må tenke på for at det man har gitt instrukser om ikke skal si i mot hverandre. Vi lagde jo en del regler og slikt i starten, men reglene sa fort i mot noe av funksjonen vi så for oss, og når vi vurderte annen funksjon så gikk det også ofte mot reglene. Dette var KIen veldig god til å hjelpe oss å manøvrere og også å oppdage, og her tror jeg fort det kunne blitt mye human error om vi ikke hadde hatt denne hjelpen.
+>
+> Jeg ble også mer selvsikker i løpet av faget til å ikke velge de anbefalte valgene til KIen men heller tenke kritisk og på hva vi visste at vi ønsket fra appen. Vi startet å stille mer spørsmål til alternativene eller å droppe alternativene de kom med og heller skrive våre egne. KIen vet veldig mye og mange gode anbefalinger, men det var viktig for oss å prøve å forstå anbefalingene bedre og forklare KIen hva vi egentlig ønsket og sikre at man valgte et alternativ som passet det. Jeg føler at forståelsen vokste gjennom faget og selv om jeg fremdeles ikke kan å programmere ordentlig og det er mye tekniske ting man får opp som vi ikke forstår alene, så hjelper KIen oss å forstå og "dekodere" det tekniske. Jeg vil altså si at den har hjulpet oss å lære og forklare ting på en enklere måte, men at jeg fortsatt ikke kan si at jeg forstår koden inn og ut, og jeg hadde nok ikke klart å feilrette den uten claude. Det var likevel ikke målet mitt med faget å klare å programmere noe helt selv, men heller å lære meg å lage en app, selv om dette er med hjelp av KI. 
+>
+> Jeg har lyst til å videreutvikle disse ferdighetene videre og fortsette å lage apper.
+
+> Jeg synes dette ser greit ut. Setningene er ikke de beste, litt korte og rare, men det er for for å holde ordmengden nede.
+
