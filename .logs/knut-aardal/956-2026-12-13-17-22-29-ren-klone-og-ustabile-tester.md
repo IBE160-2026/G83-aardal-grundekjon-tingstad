@@ -18,6 +18,8 @@ Finne hva som gjenstår før innlevering, forklare testen «installasjon fra en 
 
 > ok, si fra når testene er ferdige
 
+> ja [på spørsmålet om å pushe fix/gh-128-flaky-e2e og lage PR]
+
 ### Plan
 - Samle åpne punkter fra alle tre `issues.md`, møtereferatet, sporbarhetsfila og refleksjonsrapporten til en prioritert liste.
 - Lese README og `docker-compose.yml` for å finne det sensor vil støte på fra en ren klone.
@@ -31,7 +33,7 @@ Finne hva som gjenstår før innlevering, forklare testen «installasjon fra en 
   - README «Tester» har alle stegene fra en ny klone (`npm ci`, `.env`, database, migrering, tester) og PowerShell-varianter (`Copy-Item`, `$env:E2E_BASE_URL`, `node`-kommando for `BETTER_AUTH_SECRET`).
   - `vitest.config.ts` skriver en advarsel når `DATABASE_URL` mangler.
   - Funnet: Knut har ingen lokal `.env`, så `npm test` hoppet stille over 11 av 38 testfiler (192 tester) på hans maskin. I CI har de alltid kjørt.
-- **GH-128** ([issue #128](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/128), branch `fix/gh-128-flaky-e2e`, commits `739a625`, `6e1a7eb`, ikke pushet):
+- **GH-128** ([issue #128](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/issues/128), branch `fix/gh-128-flaky-e2e`, commits `739a625`, `6e1a7eb`, [PR #129](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/129)):
   - Lokalt: 566 kjøringer med 4 workers ga 0 feil. 8 workers ga 8 tidsavbrudd fordi maskinen var overbelastet, ikke de kjente feilene.
   - CI siden 2026-12-09: fem kjøringer med «1 flaky»: `account-deletion.spec.ts:30` tre ganger (Docker-jobben) og `theme.spec.ts:132` to ganger.
   - `account-deletion.spec.ts:30` var en feil i appen: Escape lukket den native dialogen og ga fokus tilbake før `close` nådde React, så et trykk på «Slett konto» i mellomrommet gikk tapt. Gjenskapt med en midlertidig test (2 av 10 feilet). `Dialog` håndterer nå Escape i `onKeyDown` med `preventDefault()` og `onClose()`. Etter rettingen besto den midlertidige testen 20 av 20; den er slettet.

@@ -505,3 +505,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ok, si fra når testene er ferdige
 
+> ja
+
