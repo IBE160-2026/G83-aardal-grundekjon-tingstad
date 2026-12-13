@@ -556,3 +556,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push
 
+> Kan jeg sjekke lenkene i alle sine KI-styringsfiler?
+
+> merge PR #137
+

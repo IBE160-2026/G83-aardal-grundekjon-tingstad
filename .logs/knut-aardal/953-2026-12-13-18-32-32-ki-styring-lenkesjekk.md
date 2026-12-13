@@ -14,6 +14,10 @@ Check that the links in Knut's AI steering file (`.docs/implementation-artifacts
 
 > push
 
+> Kan jeg sjekke lenkene i alle sine KI-styringsfiler?
+
+> merge PR #137
+
 ### Plan
 - Resolve every relative Markdown link in the file against the file system.
 - Check that the referenced commit hashes exist and that the PR numbers match the content of each example (`gh pr view`).
@@ -24,6 +28,8 @@ Check that the links in Knut's AI steering file (`.docs/implementation-artifacts
 - `ki-styring-knut.md`: "PR #19" (example 12) and "PR #90" (example 20) are now links to GitHub.
 - The edit is unrelated to GH-135, so it was committed on its own branch `docs/ki-styring-knut-lenker` from `origin/main` (commit `ce36d29`) and opened as PR [#137](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/137). A temporary worktree was used because the prompt hook had changed `promptlogg.md`, which blocked switching branches; the file was then restored on `fix/gh-135-fanetekster`.
 - The session log commits on `fix/gh-135-fanetekster` were pushed.
+- Checked `ki-styring-caroline.md` and `ki-styring-emilie.md` the same way: all relative links resolve, all commit hashes exist, and every linked PR is merged and matches its example. The few plain-text PR numbers are linked elsewhere in the same example or sit inside a quote, so nothing was changed.
+- At Knut's request, PR #137 was merged into `main` with a merge commit (`69efd44`) after all CI checks passed.
 
 ### Åpne punkter
 Ingen.
