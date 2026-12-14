@@ -620,3 +620,29 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, push og lag PR
 
+
+## 2026-12-14 14:53 — session `d59bfedf-9246-42c6-931b-d63ae9d8b6f0`
+
+> hvor mange punkter står åpne i våre issues.md-filer nå?
+
+> ja, lukk de to
+
+
+## 2026-12-14 19:43 — session `a0c89537-2944-4539-a9d0-1a94a81ef889`
+
+> git pull
+
+> er det noen issues som nå står som åpne?
+
+> ja, gjør det
+
+> jeg vil at du lukker punktet om å slette vercel-duplikatet. det er tilstrekkelig at dette er koblet fra som det er nå
+
+> ja, push og lag PR
+
+> ja, slett de gamle branchene
+
+> vi dette gjøre det ryddigere i repoet? Kan dette trekke ned på vurderingskriteriet om sporbarhet hvis jeg sletter disse branchene?
+
+> nei, ikke gjennomfør dette
+
