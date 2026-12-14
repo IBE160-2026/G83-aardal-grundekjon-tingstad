@@ -18,7 +18,7 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 
 | Felt                     | Verdi                                               |
 | :----------------------- | :-------------------------------------------------- |
-| Testperiode (fra–til)    | 06.12.2026 \- 12.12.2026                            |
+| Testperiode (fra–til)    | 06.12.2026 \- 14.12.2026                            |
 | Testet av                | Knut Aardal, Caroline Grundekjøn og Emilie Tingstad |
 | Produksjons-URL          | https\://flexpt.vercel.app/                         |
 | Versjon (commit på main) | 0fed8e1                                             |
