@@ -607,3 +607,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push branchen og lag PR
 
+> merge PR-en
+
