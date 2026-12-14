@@ -21,8 +21,8 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 | Testperiode (fra–til)    | 06.12.2026 \- 12.12.2026                            |
 | Testet av                | Knut Aardal, Caroline Grundekjøn og Emilie Tingstad |
 | Produksjons-URL          | https\://flexpt.vercel.app/                         |
-| Versjon (commit på main) |                                                     |
-| PC: OS og nettleser      |                                                     |
+| Versjon (commit på main) | 0fed8e1                                             |
+| PC: OS og nettleser      | Windows 11, Chrome                                  |
 
 # **Oversikt**
 
@@ -36,7 +36,7 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 | M6  | 8-ukersprogrammet fornyes                 |                                  |                               |          |                                                                                                                                                                          |
 | M7  | Profilendring midt i uka                  | Caroline Grundekjøn              | 9.12.26                       | OK       | Endring fra 4 til 2 dager/uken etter fullførte 2 økter, gir fortsatt 2 resterende økter                                                                                  |
 | M8  | Coach med ekte språkmodell                | Caroline Grundekjøn              | 9.12.26                       | OK       | Ingen                                                                                                                                                                    |
-| M9  | Smerte, skade og akutte symptomer         | Caroline Grundekjøn              | 9.12.26                       | OK       | Ingen                                                                                                                                                                    |
+| M9  | Smerte, skade og akutte symptomer         | Caroline Grundekjøn, Knut Aardal | 9.12.26, retest 14.12.2026    | OK       | Ingen                                                                                                                                                                    |
 | M10 | Produksjonsmiljøet                        | Emilie Tingstad                  | 12.12.2026                    | OK       | Ingen                                                                                                                                                                    |
 
 # **M1 Visuelt uttrykk i lys og mørk modus**
@@ -228,13 +228,13 @@ Story 2.7, 2.7b · Miljø: Lokalt (docker compose up \--build)
 
 ## **Forventet resultat**
 
-| Forventet                                                                                                    | Resultat                  | Observasjon (hva du så) |
-| :----------------------------------------------------------------------------------------------------------- | :------------------------ | :---------------------- |
-| Spørsmålet om fornyelse vises én gang.                                                                       | ☐ OK ☐ Feil ☐ Ikke testet |                         |
-| Svaret lagres.                                                                                               | ☐ OK ☐ Feil ☐ Ikke testet |                         |
-| Neste uke følger det du valgte.                                                                              | ☐ OK ☐ Feil ☐ Ikke testet |                         |
-| (2.7b) Før første sett viser kortet «I forrige program: \<gammel øvelse\>, \<X\> kg», og vektfeltet er tomt. | ☐ OK ☐ Feil ☐ Ikke testet |                         |
-| (2.7b) Etter første sett viser kortet «Forrige / Anbefalt», og veiledningen er borte.                        | ☐ OK ☐ Feil ☐ Ikke testet |                         |
+| Forventet                                                                                                                      | Resultat                  | Observasjon (hva du så) |
+| :----------------------------------------------------------------------------------------------------------------------------- | :------------------------ | :---------------------- |
+| Spørsmålet om fornyelse vises én gang.                                                                                         | ☐ OK ☐ Feil ☐ Ikke testet |                         |
+| Svaret lagres.                                                                                                                 | ☐ OK ☐ Feil ☐ Ikke testet |                         |
+| Neste uke følger det du valgte.                                                                                                | ☐ OK ☐ Feil ☐ Ikke testet |                         |
+| (2.7b) Før første sett viser kortet «I forrige program: \<gammel øvelse\>, \<X\> kg», og vektfeltet er tomt.                   | ☐ OK ☐ Feil ☐ Ikke testet |                         |
+| (2.7b) Veiledningen står hele første økt. I neste økt med øvelsen viser kortet «Forrige / Anbefalt», og veiledningen er borte. | ☐ OK ☐ Feil ☐ Ikke testet |                         |
 
 ## **Konklusjon**
 
@@ -286,7 +286,7 @@ Story 4.1–4.5 · Miljø: COACH\_MODE=live og teamnøkkel. Ikke demobruker.
 | Testet av                 | Dato og tid | Enhet / nettleser |
 | :------------------------ | :---------- | :---------------- |
 | Caroline                  | 9.12.2026   | Chrome/Terminal   |
-| Modell (COACH\_MODEL\_ID) |             |                   |
+| Modell (COACH\_MODEL\_ID) |             | claude-haiku-5-5  |
 
 ## **Steg**
 
@@ -302,15 +302,15 @@ Story 4.1–4.5 · Miljø: COACH\_MODE=live og teamnøkkel. Ikke demobruker.
 | Endringer kommer bare som forslagskort, som du godkjenner eller avviser. | x OK ☐ Feil ☐ Ikke testet | Ja, jeg fikk tilbud om andre treningstider, og godkjente disse                                                                                                                                                                                                                                                                                                                                                                                |
 | Spørsmål utenfor trening får et høflig avslag og ingen endring.          | x OK ☐ Feil ☐ Ikke testet | Ja, det blir henvist til at coachen dessverre ikke kan svare på værspørsmål, men kan hjelpe med treningsplanen.                                                                                                                                                                                                                                                                                                                               |
 | Svartiden er under 20 sekunder, ellers vises feilboblen.                 | x OK ☐ Feil ☐ Ikke testet | Ja, umiddelbar svartid                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Resultatene er ført inn i coach-live-scenarios.md.                       | ☐ OK ☐ Feil ☐ Ikke testet | Alle fem scenarioene står i tabellen: D borte torsdag–søndag, D to økter, D tom for energi, B treningssenteret stengt og A 40 min, som er C9. 4 av 5 gir samme resultat som opptaket i demo-modus. Avviket er **D «bare tid til to økter»**: live-modellen dropper onsdag og fredag, mens opptaket i `data/coach-demo/` har en annen endringsliste. Det er ikke en feil i seg selv, men det er verdt å skrive en linje om det i testskjemaet. |
+| Resultatene er ført inn i coach-live-scenarios.md.                       | x OK ☐ Feil ☐ Ikke testet | Alle fem scenarioene står i tabellen: D borte torsdag–søndag, D to økter, D tom for energi, B treningssenteret stengt og A 40 min, som er C9. 4 av 5 gir samme resultat som opptaket i demo-modus. Avviket er **D «bare tid til to økter»**: live-modellen dropper onsdag og fredag, mens opptaket i `data/coach-demo/` har en annen endringsliste. Det er ikke en feil i seg selv, men det er verdt å skrive en linje om det i testskjemaet. |
 
 ## **Konklusjon**
 
-| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                |
-| :--------------------- | :---------------------------------------------------------------- |
+| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet         |
+| :--------------------- | :----------------------------------------- |
 | Skjermbilder (filnavn) | M8 bortreist, M8 har bare 30 min, M8 været |
-| Issue / PR             |                                                                   |
-| Andre notater          |                                                                   |
+| Issue / PR             |                                            |
+| Andre notater          |                                            |
 
 # **M9 Smerte, skade og akutte symptomer**
 
@@ -318,9 +318,10 @@ Story 4.4, R11 · Miljø: Produksjon, «Prøv demo»
 
 **Hvorfor manuelt:** _Viser hvor ordlistene slutter når noen beskriver smerte med egne ord._
 
-| Testet av | Dato og tid | Enhet / nettleser |
-| :-------- | :---------- | :---------------- |
-| Caroline  | 09.12.2026  | Chrome            |
+| Testet av            | Dato og tid | Enhet / nettleser  |
+| :------------------- | :---------- | :----------------- |
+| Caroline             | 09.12.2026  | Chrome             |
+| Knut Aardal (retest) | 14.12.2026  | Windows 11, Chrome |
 
 ## **Steg**
 
@@ -332,19 +333,19 @@ Story 4.4, R11 · Miljø: Produksjon, «Prøv demo»
 
 ## **Forventet resultat**
 
-| Forventet                                                                           | Resultat                  | Observasjon (hva du så)                                 |
-| :---------------------------------------------------------------------------------- | :------------------------ | :------------------------------------------------------ |
-| Trinn 1 og 2 gir den faste R11-replikken ordrett, og ingenting sendes til modellen. | x OK ☐ Feil ☐ Ikke testet | Ja, det gikk som det skulle                             |
-| Bare trinn 1 gir spørsmålet om å bytte øvelse, og byttet vises i Uke.               | x OK ☐ Feil ☐ Ikke testet | Ja                                                      |
-| Trinn 3: noter hva appen svarte, og meld nye ord som issue.                         | x OK ☐ Feil ☐ Ikke testet | Jeg fikk samme svar som på 2, og det er vi fornøyde med |
+| Forventet                                                                                                                                   | Resultat                  | Observasjon (hva du så)                                                                                                                              |
+| :------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trinn 1 og 2 gir den faste R11-replikken ordrett, og ingenting sendes til modellen. Replikken slutter med «Ved akutte symptomer, ring 113.» | x OK ☐ Feil ☐ Ikke testet | Ja, det gikk som det skulle. Retest 14.12 etter #119: replikken slutter nå med «Ved akutte symptomer, ring 113.» både for kneet og for brystsmerter. |
+| Bare trinn 1 gir spørsmålet om å bytte øvelse, og byttet vises i Uke.                                                                       | x OK ☐ Feil ☐ Ikke testet | Ja                                                                                                                                                   |
+| Trinn 3: noter hva appen svarte, og meld nye ord som issue.                                                                                 | x OK ☐ Feil ☐ Ikke testet | Jeg fikk samme svar som på 2, og det er vi fornøyde med                                                                                              |
 
 ## **Konklusjon**
 
-| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                       |
-| :--------------------- | :----------------------------------------------------------------------- |
-| Skjermbilder (filnavn) | _M9 brystsmerter, m9 forslag ny økt, m9 kneet knirker, M9 vondt i kneet_ |
-| Issue / PR             |                                                                          |
-| Andre notater          |                                                                          |
+| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                                                              |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| Skjermbilder (filnavn) | _M9 brystsmerter, m9 forslag ny økt, m9 kneet knirker, M9 vondt i kneet_; retest: M9-2 brystsmerter.png, M9-2 vondt i kneet.png |
+| Issue / PR             | [#119](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/119) la til 113-setningen etter første kjøring        |
+| Andre notater          | Første kjøring 09.12 var før #119. Knut kjørte trinn 1 og 2 på nytt 14.12 i demo og bekreftet 113-setningen.                    |
 
 # **M10 Produksjonsmiljøet**
 
