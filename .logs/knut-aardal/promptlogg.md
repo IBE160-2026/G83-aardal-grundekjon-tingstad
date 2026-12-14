@@ -691,3 +691,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > Jeg vil at du oppdaterer tellinger og datoer i refleksjonsrapporten slik at de inkluderer også de siste endringen vi har gjort i dag. Deretter vil jeg at du committer og pusher
 
+> ja, opprett PR og merge den
+

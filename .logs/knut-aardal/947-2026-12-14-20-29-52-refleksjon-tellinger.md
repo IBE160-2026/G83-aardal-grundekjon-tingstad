@@ -16,7 +16,7 @@ Sjekke om det var åpenbare gjenstående punkter før innlevering. Deretter oppd
 - Talte på nytt mot `origin/main` (860a178): 710 commits uten merge-commits og 138 sammenslåtte PR-er.
 
 ### Resultat
-- `.docs/reflection-report.md`: «655 commits fra 7. september til 13. desember, 125 PR-er» er endret til «713 commits fra 7. september til 14. desember, 139 PR-er». Tallene tar med denne branchen: 710 + 3 commits (rapport, promptlogg og denne loggen), og 138 + PR-en for denne branchen. Commit 3460084.
+- `.docs/reflection-report.md`: «655 commits fra 7. september til 13. desember, 125 PR-er» er endret til «714 commits fra 7. september til 14. desember, 139 PR-er». Tallene tar med denne branchen: 710 + 4 commits (rapport, promptlogg, denne loggen, og promptlogg med tallet rettet til 714 før merge), og 138 + PR-en for denne branchen. Commit 3460084.
 - Promptloggen er committet i eae40cc.
 - Branch: `docs/refleksjon-tellinger`, pushet. Ingen PR ennå, fordi brukeren ikke ba om en.
 - De andre datoene i rapporten («Dato: 14.12.2026», faste datoer i fortellingen) stemmer allerede og er ikke endret.
