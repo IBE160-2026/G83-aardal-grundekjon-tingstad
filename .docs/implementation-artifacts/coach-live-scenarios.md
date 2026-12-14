@@ -1,11 +1,12 @@
 # Coach-scenarier mot live-modellen (Story 4.5)
 
-**Ikke kjørt ennå.** Kjøringen krever en API-nøkkel fra teamet og koster litt penger, så den gjøres av et teammedlem med egen nøkkel, ikke i CI.
+Kjørt 2026-12-09 med modell `claude-haiku-5-5`, profilenes første uke fra mandag 2026-11-23.
+Opptak i demo-modus: 5. «Som opptaket» betyr samme endringsliste som i `data/coach-demo/`.
 
-Slik kjører du den (PowerShell):
-
-```powershell
-$env:COACH_LIVE_SCENARIOS = "1"; $env:ANTHROPIC_API_KEY = "<din nøkkel>"; npx vitest run tests/coach/live-scenarios.test.ts
-```
-
-Testen sender de fem scenarioene (D borte torsdag–søndag, D to økter, D tom for energi, B treningssenteret stengt og C9) til live-modellen med samme forespørsel som appen bruker, kjører svaret gjennom planmotoren og skriver resultatet hit: dato, modell-id, endringene modellen foreslo, resultatet i motoren og om det er det samme som opptaket i `data/coach-demo/`. Commit fila etterpå.
+| Profil | Melding | Live-endringer | Resultat i motoren | Som opptaket |
+| --- | --- | --- | --- | --- |
+| D | Jeg er borte torsdag til søndag | `[{"type":"exclude_days","days":["thursday","friday","saturday","sunday"]}]` | 3 økter, endrede dager: 2026-11-24, 2026-11-27, 2026-11-29 | ja |
+| D | Jeg har bare tid til to økter denne uka | `[{"type":"drop_session","day":"wednesday"},{"type":"drop_session","day":"friday"}]` | 2 økter, endrede dager: 2026-11-25, 2026-11-27 | nei |
+| D | Jeg er helt tom for energi i dag | `[{"type":"reduce_session","reason":"energy"}]` | 4 økter, endrede dager: 2026-11-23 | ja |
+| B | Treningssenteret er stengt, jeg må trene hjemme uten utstyr | `[{"type":"swap_to_bodyweight"}]` | 5 økter, endrede dager: 2026-11-23, 2026-11-24, 2026-11-26, 2026-11-27, 2026-11-28 | ja |
+| A | Må bli ferdig på 40 min i dag | `[{"type":"reduce_session","reason":"time"}]` | 2 økter, endrede dager: 2026-11-24 | ja |

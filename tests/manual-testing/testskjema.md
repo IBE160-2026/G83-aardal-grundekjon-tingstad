@@ -308,7 +308,7 @@ Story 4.1–4.5 · Miljø: COACH\_MODE=live og teamnøkkel. Ikke demobruker.
 
 | Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                |
 | :--------------------- | :---------------------------------------------------------------- |
-| Skjermbilder (filnavn) | M8 bortreist , M8 har bare 30 min , M8 har bare 30 min , M8 været |
+| Skjermbilder (filnavn) | M8 bortreist, M8 har bare 30 min, M8 været |
 | Issue / PR             |                                                                   |
 | Andre notater          |                                                                   |
 
