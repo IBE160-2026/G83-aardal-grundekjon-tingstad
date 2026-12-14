@@ -640,3 +640,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, push og lag PR
 
+> ja, slett de gamle branchene
+

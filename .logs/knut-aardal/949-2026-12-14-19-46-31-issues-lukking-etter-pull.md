@@ -16,6 +16,8 @@ Pull feilet fordi branchen `docs/manuell-test-m9-retest-og-felt` var slettet på
 
 > ja, push og lag PR
 
+> ja, slett de gamle branchene
+
 ### Plan
 - Sjekket åpne GitHub-issues (`gh issue list`): ingen.
 - Sammenlignet de åpne punktene i `issues.md` med `origin/main`. Kriterium 3 er satt til ✅ i `2c54b48`, og påstanden om live-scenarioene er fjernet fra refleksjonsrapporten.
@@ -26,7 +28,7 @@ Pull feilet fordi branchen `docs/manuell-test-m9-retest-og-felt` var slettet på
 - `91a4444` lukker to punkter i `issues.md`: «Manuelle testplaner» (kriterium 3) og refleksjonsrapporten §6.1.
 - Ikke pushet. Den lokale branchen `docs/manuell-test-m9-retest-og-felt` finnes fortsatt.
 - Punktet om Vercel-duplikatet er lukket. Knut besluttet at det er nok at det er koblet fra, så det slettes ikke. `issues.md` har nå ingen åpne punkter.
-- Branchen er pushet, og PR-en er [#144](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/144). De gamle lokale branchene er ikke slettet.
+- Branchen er pushet, og PR-en er [#144](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/144). Etterpå er de lokale branchene `docs/manuell-test-screenshots-m1-m4` og `docs/manuell-test-m9-retest-og-felt` slettet. Den siste ble slettet med `-D`, etter at `git cherry` viste at `0b67bb0` finnes på den nye branchen.
 
 ### Åpne punkter
 Ingen.
