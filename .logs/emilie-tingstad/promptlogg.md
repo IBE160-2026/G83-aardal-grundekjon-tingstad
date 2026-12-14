@@ -1242,3 +1242,7 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > ja, noter det under M8.
 
+> Neida, det går bra. Er det da noe vi mangler før vi kan levere?
+
+> Jeg har ordnet punkt 1, fiks punkt 2-4. Vercel er slettet. Vi gjør ingen endringer i koden nå.
+
