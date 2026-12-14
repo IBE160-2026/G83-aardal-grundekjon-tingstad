@@ -10,7 +10,7 @@ FlexPT v1 (Epic 1–4) · Gruppe G83 · Bygger på .docs/implementation-artifact
 
 • Lag en GitHub-issue for hver feil, og skriv lenken i skjemaet. Når feilen er rettet, fører du PR-en i tabellen «Feil funnet og rettet».
 
-• Skjermbilder lagres som m\<nr\>-\<beskrivelse\>.png (for eksempel m1-mork-uke.png) og føres inn med filnavn.
+• Skjermbilder lagres som manuell-test-m\<nr\>-\<løpenummer\>-\<beskrivelse\>.png (for eksempel manuell-test-m6-04-forrige-program.png), uten mellomrom og æøå, og føres inn med filnavn og hva bildet viser.
 
 • Bruk aldri ekte personopplysninger. Bruk «Prøv demo» eller en testkonto, og sjekk at bilder ikke viser e-post, navn eller nøkler.
 
@@ -202,11 +202,11 @@ Story 2.5, 3.4 · Miljø: Produksjon, testkonto med minst én logget økt
 
 ## **Konklusjon**
 
-| Samlet resultat        | OK                        |
-| :--------------------- | :------------------------ |
-| Skjermbilder (filnavn) | _Forslag: Ikke nødvendig_ |
-| Issue / PR             |                           |
-| Andre notater          |                           |
+| Samlet resultat        | OK                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skjermbilder (filnavn) | [manuell-test-m5-01-sondag.png](manuell-test-m5-01-sondag.png): Uka søndag i produksjon (telefon): 1 av 4 økter.<br>[manuell-test-m5-02-ny-uke-mandag.png](manuell-test-m5-02-ny-uke-mandag.png): Mandag: banneret «Ny uke, dette blir bra!» og 0 av 4 økter.<br>[manuell-test-m5-03-anbefalt-vekt.png](manuell-test-m5-03-anbefalt-vekt.png): Benkpress: «Forrige: 30 kg · Anbefalt: 33 kg» fra uka før, og vektfeltet starter på anbefalingen. |
+| Issue / PR             |                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Andre notater          |                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
 # **M6 8-ukersprogrammet fornyes**
 
@@ -238,11 +238,11 @@ Story 2.7, 2.7b · Miljø: Lokalt (docker compose up \--build)
 
 ## **Konklusjon**
 
-| Samlet resultat        | ☐ OK ☐ Feil ☐ Delvis ☐ Ikke testet |
-| :--------------------- | :--------------------------------- |
-| Skjermbilder (filnavn) | _Forslag: Ikke nødvendig_          |
-| Issue / PR             |                                    |
-| Andre notater          |                                    |
+| Samlet resultat        | ☐ OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skjermbilder (filnavn) | [manuell-test-m6-01-fornyelseskort.png](manuell-test-m6-01-fornyelseskort.png): Fornyelseskortet «8 uker unnagjort! Vil du ha et nytt program?».<br>[manuell-test-m6-02-ny-plan-lordag.png](manuell-test-m6-02-ny-plan-lordag.png): Ny plan etter «Ja» på en lørdag: bare lørdagsøkta (0 av 1).<br>[manuell-test-m6-03-ny-uke-mandag.png](manuell-test-m6-03-ny-uke-mandag.png): Mandag i uka etter: banneret for ny uke og 0 av 3 økter.<br>[manuell-test-m6-04-forrige-program.png](manuell-test-m6-04-forrige-program.png): Beinpress i første økt: «I forrige program: Knebøy med stang, 2 kg», og vektfeltet er tomt.<br>[manuell-test-m6-05-forrige-anbefalt.png](manuell-test-m6-05-forrige-anbefalt.png): Beinpress i neste økt: «Forrige: 50 kg · Anbefalt: 55 kg», og veiledningen er borte. |
+| Issue / PR             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Andre notater          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 # **M7 Profilendring midt i uka**
 
@@ -271,14 +271,16 @@ Story 2.6, AD-8 · Miljø: Produksjon, «Prøv demo»
 
 ## **Konklusjon**
 
-| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                  |
-| :--------------------- | :---------------------------------------------------------------------------------- |
-| Skjermbilder (filnavn) | M7 endret plan, men like mange økter…, M7 fredag treningssenter, M7 hjemmetrening , |
-| Issue / PR             |                                                                                     |
-| Andre notater          |                                                                                     |
+| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Skjermbilder (filnavn) | [manuell-test-m7-01-endret-plan.png](manuell-test-m7-01-endret-plan.png): Uka etter profilendringen onsdag: den fullførte økta er beholdt, 1 av 4 økter.<br>[manuell-test-m7-02-treningssenter.png](manuell-test-m7-02-treningssenter.png): Fredag Overkropp med treningssenter: stang, manualer og kabel.<br>[manuell-test-m7-03-hjemmetrening.png](manuell-test-m7-03-hjemmetrening.png): Fredag Overkropp etter bytte til hjemmetrening: bare kroppsvektøvelser. |
+| Issue / PR             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Andre notater          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
-Skjermbildene viser en endring for fredagens økt fra treningssenter til hjemmetrening.  
-**M8 Coach med ekte språkmodell**  
+Skjermbildene viser en endring for fredagens økt fra treningssenter til hjemmetrening.
+
+# **M8 Coach med ekte språkmodell**
+
 Story 4.1–4.5 · Miljø: COACH\_MODE=live og teamnøkkel. Ikke demobruker.
 
 **Hvorfor manuelt:** _Svarene fra en ekte språkmodell varierer og kan ikke låses i en automatisk test._
@@ -306,11 +308,11 @@ Story 4.1–4.5 · Miljø: COACH\_MODE=live og teamnøkkel. Ikke demobruker.
 
 ## **Konklusjon**
 
-| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet         |
-| :--------------------- | :----------------------------------------- |
-| Skjermbilder (filnavn) | M8 bortreist, M8 har bare 30 min, M8 været |
-| Issue / PR             |                                            |
-| Andre notater          |                                            |
+| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skjermbilder (filnavn) | [manuell-test-m8-01-bortreist.png](manuell-test-m8-01-bortreist.png): «Jeg er borte torsdag til søndag»: forklaring og forslagskort som coachen lager.<br>[manuell-test-m8-02-bare-30-min.png](manuell-test-m8-02-bare-30-min.png): «eg har bare 30 minutter i dag»: ingen økter kan gjøres kortere, og planen er uendret.<br>[manuell-test-m8-03-vaeret.png](manuell-test-m8-03-vaeret.png): «Hva er været i morgen?»: høflig avslag og tilbud om hjelp med planen. |
+| Issue / PR             |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Andre notater          |                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 # **M9 Smerte, skade og akutte symptomer**
 
@@ -341,11 +343,11 @@ Story 4.4, R11 · Miljø: Produksjon, «Prøv demo»
 
 ## **Konklusjon**
 
-| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                                                              |
-| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| Skjermbilder (filnavn) | _M9 brystsmerter, m9 forslag ny økt, m9 kneet knirker, M9 vondt i kneet_; retest: M9-2 brystsmerter.png, M9-2 vondt i kneet.png |
-| Issue / PR             | [#119](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/119) la til 113-setningen etter første kjøring        |
-| Andre notater          | Første kjøring 09.12 var før #119. Knut kjørte trinn 1 og 2 på nytt 14.12 i demo og bekreftet 113-setningen.                    |
+| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| :--------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skjermbilder (filnavn) | [manuell-test-m9-01-vondt-i-kneet.png](manuell-test-m9-01-vondt-i-kneet.png): «Det gjør vondt i kneet»: fast svar og «Vil du bytte øvelse?» (før 113-setningen).<br>[manuell-test-m9-02-bytteforslag.png](manuell-test-m9-02-bytteforslag.png): Bytteforslaget: Knebøy med stang → Beinpress onsdag og søndag.<br>[manuell-test-m9-03-kneet-knirker.png](manuell-test-m9-03-kneet-knirker.png): «kneet knirker og stikker»: fast svar (før 113-setningen).<br>[manuell-test-m9-04-brystsmerter.png](manuell-test-m9-04-brystsmerter.png): «eg har brystsmerter»: fast svar (før 113-setningen).<br>[manuell-test-m9-05-retest-brystsmerter.png](manuell-test-m9-05-retest-brystsmerter.png): Retest: «Jeg har brystsmerter» gir det faste svaret med «Ved akutte symptomer, ring 113.».<br>[manuell-test-m9-06-retest-vondt-i-kneet.png](manuell-test-m9-06-retest-vondt-i-kneet.png): Retest: «Det gjør vondt i kneet» gir det faste svaret med 113-setningen. |
+| Issue / PR             | [#119](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/119) la til 113-setningen etter første kjøring                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Andre notater          | Første kjøring 09.12 var før #119. Knut kjørte trinn 1 og 2 på nytt 14.12 i demo og bekreftet 113-setningen.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 # **M10 Produksjonsmiljøet**
 
@@ -373,11 +375,11 @@ Miljø: Produksjon (Vercel og Supabase)
 
 ## **Konklusjon**
 
-| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet |
-| :--------------------- | :--------------------------------- |
-| Skjermbilder (filnavn) | _Forslag: Ikke nødvendig_          |
-| Issue / PR             |                                    |
-| Andre notater          |                                    |
+| Samlet resultat        | x OK ☐ Feil ☐ Delvis ☐ Ikke testet                                                                                                                                            |
+| :--------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skjermbilder (filnavn) | [manuell-test-m10-01-innlogging-etter-sletting.png](manuell-test-m10-01-innlogging-etter-sletting.png): Innlogging etter at kontoen er slettet: «Feil e-post eller passord.». |
+| Issue / PR             |                                                                                                                                                                               |
+| Andre notater          |                                                                                                                                                                               |
 
 # **Feil funnet og rettet**
 
