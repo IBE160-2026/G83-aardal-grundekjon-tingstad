@@ -618,3 +618,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, bruk siste commit på main. PC OS og nettleser er Windows 11 og Chrome. Jeg har testet M9 på nytt og kan bekrefte at R11-replikken nå inneholder 113-setningen. To nye skjermbilder som dokumenterer dette er lastet opp i manual-testing mappen
 
+> ja, push og lag PR
+

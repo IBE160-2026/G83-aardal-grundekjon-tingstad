@@ -24,7 +24,7 @@ Finne ut hva som gjenstår av de manuelle testene (M1–M10). Deretter fylle inn
   - Fila ble formatert med Prettier. Den var heller ikke Prettier-formatert før.
 - `.docs/sensorveiledning-sporbarhet.md` (commit `87a8872`): raden for kriterium 3 er oppdatert. Nå mangler bare M6, så raden står fortsatt på 🟨.
 - Lukket i `issues.md`: skjermbilder, commit og PC (linje 81), og avklaringen om M8 (linje 91).
-- Ikke pushet, og ingen PR er laget.
+- Pushet og PR [#141](https://github.com/IBE160-2026/G83-aardal-grundekjon-tingstad/pull/141) opprettet mot main etter «ja, push og lag PR».
 
 ### Åpne punkter
 - Sett raden «Manuelle testplaner» (kriterium 3) til ✅ når M6 er ført inn i testskjemaet. Dette finnes allerede som punkt i issues.md og er oppdatert der.
