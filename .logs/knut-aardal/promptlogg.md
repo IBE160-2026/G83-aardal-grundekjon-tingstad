@@ -620,3 +620,10 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, push og lag PR
 
+
+## 2026-12-14 14:53 — session `d59bfedf-9246-42c6-931b-d63ae9d8b6f0`
+
+> hvor mange punkter står åpne i våre issues.md-filer nå?
+
+> ja, lukk de to
+
