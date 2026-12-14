@@ -1,0 +1,26 @@
+# Issues-lukking etter pull
+
+## 2026-12-14 kl. 19:46 — Knut Aardal
+
+### Oppgave
+Pull feilet fordi branchen `docs/manuell-test-m9-retest-og-felt` var slettet på GitHub etter merge. Brukeren ville vite hvilke issues som fortsatt sto åpne, og deretter flytte arbeidet over på `main` og lukke det som allerede var gjort.
+
+### Prompts
+> git pull
+
+> er det noen issues som nå står som åpne?
+
+> ja, gjør det [på forslaget om å bytte til main, pulle, flytte loggcommiten 0b67bb0 til en ny branch og krysse av de to løste punktene]
+
+### Plan
+- Sjekket åpne GitHub-issues (`gh issue list`): ingen.
+- Sammenlignet de åpne punktene i `issues.md` med `origin/main`. Kriterium 3 er satt til ✅ i `2c54b48`, og påstanden om live-scenarioene er fjernet fra refleksjonsrapporten.
+- Lagret `promptlogg.md` i stash, fast-forwardet `main` til `d3fa43c`, opprettet `docs/issues-lukking-krit3-refleksjon`, cherry-picket `0b67bb0` og hentet stashen tilbake.
+
+### Resultat
+- `66bf722` er den cherry-pickede «Logg: issues-telling-og-lukking», tidligere `0b67bb0`.
+- `91a4444` lukker to punkter i `issues.md`: «Manuelle testplaner» (kriterium 3) og refleksjonsrapporten §6.1.
+- Ikke pushet. Den lokale branchen `docs/manuell-test-m9-retest-og-felt` finnes fortsatt.
+
+### Åpne punkter
+- Vercel-duplikatet: Caroline sletter det. Punktet står allerede i `issues.md`.
