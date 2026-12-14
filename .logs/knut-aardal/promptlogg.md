@@ -652,3 +652,12 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > commit og push promptloggen
 
+
+## 2026-12-14 19:57 — session `bbe607b9-a664-46d8-8417-93a09a960d47`
+
+> er det noen åpne punkter i sporbarhetsfilen?
+
+> 3. rydd dette punktet. 1. vi ønsker ikke å fikse dette. vi har heller ikke hatt tradisjon for å opprette github-issues. hvordan kan vi lukke dette punktet? 2. Dette har vi kommentart på i refleksjonsrapporten. Vi har fulgt tempoet til foreleser og vi mener at 78 % av commitene er fra uke 48–49 ikke vitner om en ujevn committ-historikk, men har fulgt tempoet i dette kurset.
+
+> ja, push og lag PR
+
