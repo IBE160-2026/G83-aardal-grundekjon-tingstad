@@ -40,10 +40,12 @@
 - source_spec: `.docs/implementation-artifacts/spec-4-1-talk-to-the-coach.md`
   summary: A coach message left `pending` by a server crash can never be retried; treat `pending` older than about 2 minutes as `failed` in `claim`.
   evidence: `claim` in `src/features/coach/chat.ts` only takes over `failed` rows, so the request id returns `busy` for good. Rejected once in the spec's own triage; exceptions without a crash are fixed in the Epic 4 review patch. See [code-review-epic-4.md](code-review-epic-4.md).
+  decision: 2026-12-14, group: not done before submission. Kept as a known limitation.
 
 - source_spec: `.docs/implementation-artifacts/spec-4-3-approve-or-reject-a-proposal.md`
   summary: Approval and the swap offer read logged sessions with `getDb()` outside the approval transaction, so a session logged in between may be missed (AD-8). Unverified, medium if real.
   evidence: `compute` in `src/features/plan/changes.ts` calls `getLoggedSlotIds` and `getExcludedDays` without `tx`. Settle with a test that logs a session during an approval, or let logging lock `plan_week`.
+  decision: 2026-12-14, group: not done before submission. Kept as a known limitation.
 
 - source_spec: `.docs/implementation-artifacts/spec-4-1-talk-to-the-coach.md`
   summary: Messages over the daily limit are still stored (user message plus limit reply), so the limit stops provider calls but not database writes.
@@ -68,6 +70,7 @@
   summary: Ingen test går gjennom øvelsessiden (`page.tsx`) og sjekker at «I forrige program: …» faktisk vises i et nytt program.
   evidence: Motor, `getSession` og `ExerciseLogger` er testet hver for seg, men koblingen i `src/app/(okt)/okt/[slotId]/[exerciseId]/page.tsx` er bare to linjer uten test. En E2E-test må føre en bruker til uke 9 med injisert dato. Gjort mindre risikabelt ved at `guide`-propen nå er påkrevd, så en glemt prop gir typefeil.
   covered_manually: code review of Story 2.7b (2026-12-04) added step 2 to case M6 in [manuell-testplan.md](manuell-testplan.md), which checks the guidance on the real page until an E2E test can reach week 9.
+  decision: 2026-12-14, group: not done before submission. Kept as a known limitation.
 
 ## Deferred from: code review of Epic 3 del 2 (2026-12-04)
 
@@ -89,9 +92,11 @@
 - source_spec: `.docs/implementation-artifacts/code-review-epic-3.md`
   summary: Ikke etterprøvd (medium hvis det stemmer): «Sett N logget. Neste!» som følger med til neste kort, står i en `role="status"` som er fylt allerede når den vises, og leses kanskje ikke opp.
   evidence: Må sjekkes med NVDA eller VoiceOver. Rettes eventuelt ved å sette teksten etter at kortet er vist.
+  decision: 2026-12-14, group: not done before submission. Kept as a known limitation.
 - source_spec: `.docs/implementation-artifacts/spec-4-5b-demo-coach-understands-more.md`
   summary: Integrasjonstesten «logSets stores nothing when one set is wrong» feiler: en avvist `logSets` legger igjen en rad i `session_log`.
   evidence: Funnet 2026-12-06 mot compose-databasen (`tests/integration/logging.test.ts:296`, venter `[]`, får én rad). `logSets` kom med PR #102 og berøres ikke av Story 4.5 (del 2). Ikke etterprøvd mot `main` alene, og ikke sjekket om CI kjørte testen.
+  resolved: 2026-12-14, the test passes on `main`: CI run 49366097025 (merge of #144) ran `tests/integration/logging.test.ts` with all 38 tests green (666 passed, 1 skipped in total).
 
 - source_spec: `.docs/implementation-artifacts/spec-1-2-register-log-in-and-log-out.md`
   summary: Tab labels break mid-word at 320 px width with 200 % text: «Coach» becomes «Coac / h» without a hyphen, and «Historikk» takes three lines («His- / to- / rikk»).
