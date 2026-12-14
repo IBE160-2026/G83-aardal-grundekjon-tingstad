@@ -638,3 +638,5 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > jeg vil at du lukker punktet om å slette vercel-duplikatet. det er tilstrekkelig at dette er koblet fra som det er nå
 
+> ja, push og lag PR
+
