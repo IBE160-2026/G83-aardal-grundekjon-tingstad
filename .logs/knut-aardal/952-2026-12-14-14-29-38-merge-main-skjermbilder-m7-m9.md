@@ -16,6 +16,10 @@ Hente siste endringer fra GitHub, finne hvor Caroline har lagt skjermbildene for
 
 > push branchen og lag PR
 
+> merge PR-en
+
+> slett den gamle branchen
+
 ### Plan
 - `git pull` → feilet fordi `chore/logg-ki-styring-lenkesjekk` ikke har upstream (finnes ikke på origin); fetch gikk likevel gjennom.
 - Fant skjermbildene via `git show --stat` på Carolines commits og `git ls-tree origin/main tests/manual-testing/`.
@@ -26,6 +30,8 @@ Hente siste endringer fra GitHub, finne hvor Caroline har lagt skjermbildene for
 - `origin/main` (9acd231, PR #138 og #139) merget inn i `chore/logg-ki-styring-lenkesjekk` uten konflikter.
 - Harmonisering av filnavn vurdert, ikke gjort. Ingen ekte lenker peker på M7–M9-bildene, bare ren tekst i `testskjema.md`, så den tekniske risikoen er lav. Men Caroline har allerede avvist en KI-foreslått omdøping (se `../caroline-grundekjon/975-…-skjermbilder-m7-m9.md`), og M1–M4 følger heller ikke skjemaets navneregel. Anbefaling: la navnene stå, eventuelle kosmetiske rettelser avtales med Caroline.
 - Branchen er pushet og PR #140 er opprettet (bare filer i `.logs/knut-aardal/`).
+- PR #140 merget med merge-commit `0fed8e1` (mergeable/CLEAN, Vercel-sjekk grønn). Lokal `main` satt til `origin/main`; denne logg-oppdateringen ligger på branchen `chore/logg-merge-pr-140`.
+- Gammel branch `chore/logg-ki-styring-lenkesjekk` slettet lokalt og på origin.
 
 ### Åpne punkter
 Ingen.

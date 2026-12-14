@@ -607,3 +607,16 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push branchen og lag PR
 
+> merge PR-en
+
+> slett den gamle branchen
+
+
+## 2026-12-14 14:38 — session `b4b5a7c7-21fe-4d89-b6af-f2c4f0fcf9ee`
+
+> hva gjenstår å gjøre av de manuelle testene?
+
+> ja, bruk siste commit på main. PC OS og nettleser er Windows 11 og Chrome. Jeg har testet M9 på nytt og kan bekrefte at R11-replikken nå inneholder 113-setningen. To nye skjermbilder som dokumenterer dette er lastet opp i manual-testing mappen
+
+> ja, push og lag PR
+
