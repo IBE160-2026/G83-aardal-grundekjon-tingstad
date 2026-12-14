@@ -603,3 +603,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > merge main inn i branchen
 
+> Bør vi harmonisere filnavnene på skjermbildene og oppdatere linker, eller innebærer det en risiko nå rett før innlevering?
+
+> push branchen og lag PR
+
