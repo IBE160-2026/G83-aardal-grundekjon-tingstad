@@ -1,0 +1,25 @@
+# Merge main – skjermbilder M7–M9
+
+## 2026-12-14 kl. 14:29 — Knut Aardal
+
+### Oppgave
+Hente siste endringer fra GitHub, finne hvor Caroline har lagt skjermbildene for manuell test M7–M9, og merge main inn i den lokale branchen.
+
+### Prompts
+> git pull
+
+> Hvor har caroline lagt skjermbildene for manuell test M7-M9?
+
+> merge main inn i branchen
+
+### Plan
+- `git pull` → feilet fordi `chore/logg-ki-styring-lenkesjekk` ikke har upstream (finnes ikke på origin); fetch gikk likevel gjennom.
+- Fant skjermbildene via `git show --stat` på Carolines commits og `git ls-tree origin/main tests/manual-testing/`.
+- `git merge origin/main --no-edit`.
+
+### Resultat
+- Skjermbildene ligger i `tests/manual-testing/` (PR #139), med filnavn fra testskjemaet: `M7 fredag treningssenter.png`, `M7 hjemmetrening.png`, `M7 endret plan, men like mange økter….png`, `M8 bortreist.png`, `M8 har bare 30 min.png`, `M8 været.png`, `M9 brystsmerter.png`, `M9 vondt i kneet.png`, `m9 forslag ny økt.png`, `m9 kneet knirker.png`.
+- `origin/main` (9acd231, PR #138 og #139) merget inn i `chore/logg-ki-styring-lenkesjekk` uten konflikter. Branchen er fortsatt ikke pushet.
+
+### Åpne punkter
+Ingen.

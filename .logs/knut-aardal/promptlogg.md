@@ -582,3 +582,24 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, gjør det
 
+> <pasted_content id="faff">
+>  jeg har notert med disse gjenståend punktene:
+>   Gjennomføre resten av de manuelle testene
+>       Oppdater dette punktet i sporbarhetsfilen
+>   Hver av oss retter issues.md
+>   Slette (ikke bare koble fra) vercel-prosjektet til Caroline
+>   Oppdatere Refleksjonsrapporten før innlevering med siste oppdaterte tellinger og datoer
+>   . Er det noe annet som gjenstår eller vil dette dekke det viktigste før innlevering?
+> </pasted_content id="faff">
+
+> anta at vi gjør disse punktene i tillegg til listen min. hvordan vurderer du måloppnåelse opp mot sensorveiledningen basert på det vi ligger an til å levere inn?
+
+
+## 2026-12-14 14:18 — session `ed2be352-bf98-4f89-9615-d9b8f758d170`
+
+> git pull
+
+> Hvor har caroline lagt skjermbildene for manuell test M7-M9?
+
+> merge main inn i branchen
+
