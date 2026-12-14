@@ -12,6 +12,8 @@ Pull feilet fordi branchen `docs/manuell-test-m9-retest-og-felt` var slettet på
 
 > ja, gjør det [på forslaget om å bytte til main, pulle, flytte loggcommiten 0b67bb0 til en ny branch og krysse av de to løste punktene]
 
+> jeg vil at du lukker punktet om å slette vercel-duplikatet. det er tilstrekkelig at dette er koblet fra som det er nå
+
 ### Plan
 - Sjekket åpne GitHub-issues (`gh issue list`): ingen.
 - Sammenlignet de åpne punktene i `issues.md` med `origin/main`. Kriterium 3 er satt til ✅ i `2c54b48`, og påstanden om live-scenarioene er fjernet fra refleksjonsrapporten.
@@ -21,6 +23,7 @@ Pull feilet fordi branchen `docs/manuell-test-m9-retest-og-felt` var slettet på
 - `66bf722` er den cherry-pickede «Logg: issues-telling-og-lukking», tidligere `0b67bb0`.
 - `91a4444` lukker to punkter i `issues.md`: «Manuelle testplaner» (kriterium 3) og refleksjonsrapporten §6.1.
 - Ikke pushet. Den lokale branchen `docs/manuell-test-m9-retest-og-felt` finnes fortsatt.
+- Punktet om Vercel-duplikatet er lukket. Knut besluttet at det er nok at det er koblet fra, så det slettes ikke. `issues.md` har nå ingen åpne punkter.
 
 ### Åpne punkter
-- Vercel-duplikatet: Caroline sletter det. Punktet står allerede i `issues.md`.
+Ingen.
