@@ -192,7 +192,7 @@ For oss var KI helt nødvendig, og en nyttig og morsom samarbeidspartner. Vi fø
 ### 6.1 Kodekvalitet og vedlikehold
 - Koden ligger i tydelige mapper med lint-regler som håndhever grensene. Logiske feil (samtidighet, grensetilfeller) var vanskeligst å finne, og der hjalp bare tester og uavhengig gjennomgang.
 - KI gjentok seg selv på tvers av stories. Retrospektivene fant fire håndskrevne kopier av samme varselkomponent i Epic 2. Hver story fikk god kontekst, men ikke oversikt over hva tidligere stories hadde laget, og det gjør vedlikehold dyrere.
-- Kjente begrensninger etter retrospektivene: ingen felles grense for antall forsøk på innlogging og coachmeldinger, lengste løpetur som ikke følger en senket profilverdi sent i uka, skjermleser er ikke testet på ekte telefon, og live-scenarioene for coachen er ikke dokumentert.
+- Kjente begrensninger etter retrospektivene: ingen felles grense for antall forsøk på innlogging og coachmeldinger, lengste løpetur som ikke følger en senket profilverdi sent i uka, og skjermleser er ikke testet på ekte telefon.
 - Om KI-koden er like forståelig som kode skrevet av mennesker, kan vi ikke vurdere, siden vi ikke leser kode. Det er i seg selv et vedlikeholdsproblem: vi må stole på at tester og gjennomganger fanger det vi ikke ser.
 
 ### 6.2 Standarder og beste praksis
