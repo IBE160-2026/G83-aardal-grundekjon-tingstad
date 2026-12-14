@@ -642,3 +642,7 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, slett de gamle branchene
 
+> vi dette gjøre det ryddigere i repoet? Kan dette trekke ned på vurderingskriteriet om sporbarhet hvis jeg sletter disse branchene?
+
+> nei, ikke gjennomfør dette
+
