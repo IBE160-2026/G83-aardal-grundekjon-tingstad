@@ -646,3 +646,9 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > nei, ikke gjennomfør dette
 
+> list opp hvor mange punkter i våre issues.md filer som nå står som åpne og lukkede
+
+> hva med nå? PR #144 skal være merget
+
+> commit og push promptloggen
+
