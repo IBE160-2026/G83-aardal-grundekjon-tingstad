@@ -1226,3 +1226,19 @@ Til forskjell fra arkivet er refleksjonsrapport-økta (03.12) tatt med her. Prom
 
 > ja, rett de to småtingene også
 
+> gå til main
+
+> Yes, jeg er klar for å gjøre ferdig manuelle tester
+
+> Jeg har fortsatt terminalen fra lørdag åpen. Skal jeg likevel bruke "docker compose up -d"?
+
+> Jeg har nå lagt inn skjermbildene i mappen. Får du disse opp?
+
+> Ja, du kan gjøre det om du kanskje legger inn i testskjema hva hvert skjermbilde viser istedenfor?
+
+> Det sto ikke i testplanen at jeg skulle teste fortsett, men jeg kan teste det også. Kan du sende meg instruksjonene på nytt isåfall?
+
+> Valgte fortsette nå, men siden jeg allerede hadde registrert dagens økt først, så ble det sånn her:
+
+> ja, noter det under M8.
+
