@@ -556,3 +556,54 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > push
 
+> Kan jeg sjekke lenkene i alle sine KI-styringsfiler?
+
+> merge PR #137
+
+
+## 2026-12-13 18:43 — session `2a78aeef-ce36-4d00-8271-10289823434c`
+
+> jeg har notert med disse gjenståend punktene: 
+>
+> <pasted_content id="d662">
+> Gjennomføre resten av de manuelle testene
+>     Oppdater dette punktet i sporbarhetsfilen
+> Hver av oss retter issues.md
+> Slette (ikke bare koble fra) vercel-prosjektet til Caroline
+> Oppdatere Refleksjonsrapporten før innlevering med siste oppdaterte tellinger og datoer
+> </pasted_content id="d662">
+>
+> . Er det noe annet som gjenstår eller vil dette dekke det viktigste før innlevering?
+
+
+## 2026-12-13 18:44 — session `2a1e4511-8bac-41f1-a63a-0e316cfd509f`
+
+> git pull
+
+> ja, gjør det
+
+> <pasted_content id="faff">
+>  jeg har notert med disse gjenståend punktene:
+>   Gjennomføre resten av de manuelle testene
+>       Oppdater dette punktet i sporbarhetsfilen
+>   Hver av oss retter issues.md
+>   Slette (ikke bare koble fra) vercel-prosjektet til Caroline
+>   Oppdatere Refleksjonsrapporten før innlevering med siste oppdaterte tellinger og datoer
+>   . Er det noe annet som gjenstår eller vil dette dekke det viktigste før innlevering?
+> </pasted_content id="faff">
+
+> anta at vi gjør disse punktene i tillegg til listen min. hvordan vurderer du måloppnåelse opp mot sensorveiledningen basert på det vi ligger an til å levere inn?
+
+
+## 2026-12-14 14:18 — session `ed2be352-bf98-4f89-9615-d9b8f758d170`
+
+> git pull
+
+> Hvor har caroline lagt skjermbildene for manuell test M7-M9?
+
+> merge main inn i branchen
+
+> Bør vi harmonisere filnavnene på skjermbildene og oppdatere linker, eller innebærer det en risiko nå rett før innlevering?
+
+> push branchen og lag PR
+
