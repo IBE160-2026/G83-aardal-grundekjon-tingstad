@@ -661,3 +661,15 @@ Prompts are quoted exactly as typed, typos included. Times are local (Europe/Osl
 
 > ja, push og lag PR
 
+> merge PR-en
+
+> jeg merget PRen manuelt i github
+
+> bytt til main og pull
+
+> Er det noen flere åpne punkter vi bør lukke nå før innlevering?
+
+> sjekk linkene i KI-styring-filene til emilie og caroline
+
+> ja, lag PR med de fire endringene
+
